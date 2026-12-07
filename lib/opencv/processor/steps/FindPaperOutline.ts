@@ -9,6 +9,13 @@ import StepName from "./StepName";
 import ContourPoints, { pointsFrom } from "@/lib/data/contour/ContourPoints";
 import { drawAllContours } from "../../util/contours/Drawing";
 import PreviousData from "../PreviousData";
+import Point from "@/lib/data/Point";
+import {
+  isQuadrilateral,
+  refineCorners,
+  toImagePixels,
+} from "../ManualCorners";
+import { contourShapeOf } from "../../util/contours/Drawing";
 
 interface ContourResult {
   index: number;
@@ -19,6 +26,8 @@ interface ContourResult {
 type FindPaperOutlineSettings = {
   filterSimilarOutlines: boolean;
   similarityThreshold: number;
+  manualCorners: Point[];
+  refineManualCorners: boolean;
 };
 
 const PAPER_NOT_FOUND_MESSAGE =
@@ -29,6 +38,9 @@ const findPaperOutline: Process<FindPaperOutlineSettings> = async (
   settings: FindPaperOutlineSettings,
   previous: PreviousData
 ): Promise<ProcessFunctionResult> => {
+  if (isQuadrilateral(settings.manualCorners)) {
+    return manualPaperOutline(image, settings, previous);
+  }
   const imageContours = paperContoursOf(image);
 
   const contours = imageContours.contours;
@@ -65,6 +77,31 @@ const findPaperOutline: Process<FindPaperOutlineSettings> = async (
       return { outline: it };
     });
   return { image: result, contours: resultPoints };
+};
+
+// Reference rectangle picked by the user (grid mat, tiled sheet, any object
+// of known size) replaces automatic paper edge detection.
+const manualPaperOutline = async (
+  image: cv.Mat,
+  settings: FindPaperOutlineSettings,
+  previous: PreviousData
+): Promise<ProcessFunctionResult> => {
+  let corners = toImagePixels(settings.manualCorners, image.cols, image.rows);
+  if (settings.refineManualCorners) {
+    const gray = await previous.intermediateImageOf(StepName.GRAY_SCALE);
+    try {
+      corners = refineCorners(gray, corners);
+    } finally {
+      gray.delete();
+    }
+  }
+  const outline = { points: corners };
+  const result = contourShapeOf([
+    { points: corners.map((it) => ({ x: Math.round(it.x), y: Math.round(it.y) })) },
+  ])
+    .withStrokeWidth(Math.max(2, Math.round(image.cols / 400)))
+    .drawImageOfSize(image.size());
+  return { image: result, contours: [{ outline }] };
 };
 
 const paperOutlineThreshold = (image: cv.Mat) => {
@@ -146,6 +183,8 @@ const findPaperOutlineStep: ProcessingStep<FindPaperOutlineSettings> = {
   settings: {
     filterSimilarOutlines: true,
     similarityThreshold: 0.01,
+    manualCorners: [],
+    refineManualCorners: true,
   },
   config: {
     filterSimilarOutlines: {
@@ -158,6 +197,13 @@ const findPaperOutlineStep: ProcessingStep<FindPaperOutlineSettings> = {
       max: 1,
       step: 0.01,
       tooltip: "Similarity threshold in percentage based on image pixel count",
+    },
+    refineManualCorners: {
+      type: "checkbox",
+      tooltip:
+        "Snap the clicked reference points to the nearest grid intersection or corner",
+      display: (settings) =>
+        isQuadrilateral(settings[StepName.FIND_PAPER_OUTLINE]?.manualCorners),
     },
   },
   imageColorSpace: () => ColorSpace.GRAY_SCALE,

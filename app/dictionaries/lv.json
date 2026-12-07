@@ -15,7 +15,17 @@
     "width": "Platums",
     "height": "Garums",
     "skipPaperDetection": "Izlaist Papīra Konstatēšanu",
-    "findOutline": "Atrast Kontūru"
+    "findOutline": "Atrast Kontūru",
+    "referenceMode": "Atskaite",
+    "referencePaper": "Papīra lapa (automātiski atrast malas)",
+    "referencePoints": "Režģis / atskaites punkti (4 stūri)",
+    "referencePointsHelp": "Uzklikšķiniet uz 4 zināma izmēra taisnstūra stūriem ap detaļu: režģa krustpunktiem vai izdrukāta kalibrēšanas rāmja iekšējiem stūriem. Platums ir kreisā-labā attālums fotoattēlā.",
+    "gridPitch": "Režģa solis (mm)",
+    "squaresX": "Rūtiņas horizontāli",
+    "squaresY": "Rūtiņas vertikāli",
+    "referenceWidth": "Atskaites platums (mm)",
+    "referenceHeight": "Atskaites augstums (mm)",
+    "printCalibrationSheet": "Izdrukāt lielu vai vairāklapu kalibrēšanas lapu"
   },
   "orientation": {
     "landscape": "Ainava",
@@ -25,7 +35,11 @@
     "a4": "A4",
     "a3": "A3",
     "us-letter": "US Letter",
-    "us-legal": "US Legal"
+    "us-legal": "US Legal",
+    "a2": "A2",
+    "a1": "A1",
+    "us-tabloid": "Tabloid (11x17 in)",
+    "ansi-c": "ANSI C (17x22 in)"
   },
   "threshold": {
     "adaptive": "Adaptīvs",
@@ -56,7 +70,8 @@
       "adaptiveThreshold": "Adaptīvais Kontrasts",
       "binaryThreshold": "Binārais Kontrasts",
       "closeCorners": "Close Contours",
-      "closeCornersPaper": "Close Contours Paper"
+      "closeCornersPaper": "Close Contours Paper",
+      "removeGridLines": "Noņemt Režģa Līnijas"
     },
     "stepSettings": {
       "bilateralFilterPixelDiameter": "Bilateral Filter Pixel Diameter",
@@ -98,7 +113,11 @@
       "upperThreshold": "Upper Area Threshold",
       "lowerThreshold": "Lower Area Threshold",
       "skipPaperDetection": "Izlaist Papīra Konstatēšanu",
-      "maxImageResolution": "Maksimālā attēla izšķirtspēja"
+      "maxImageResolution": "Maksimālā attēla izšķirtspēja",
+      "removeGridLines": "Noņemt Režģa Līnijas",
+      "gridLineWidth": "Režģa Līnijas Platums (mm)",
+      "gridLineColor": "Režģa Līnijas Krāsa",
+      "refineManualCorners": "Piesaistīt Punktus Stūriem"
     },
     "simpleSettings": {
       "title": "Iestatījumi",
@@ -175,5 +194,29 @@
     "items": "Elementi",
     "actions": "Darbības",
     "properties": "Rekvizīti"
+  },
+  "gridLineColor": {
+    "dark": "Tumšas līnijas",
+    "light": "Gaišas līnijas",
+    "both": "Tumšas un gaišas līnijas"
+  },
+  "calibrationSheet": {
+    "title": "Kalibrēšanas Lapa",
+    "description": "Make a calibration target larger than one sheet of paper. It prints a black frame whose inner edge is exactly the reference size, either tiled across several A4/Letter pages (trim, align the marks, tape) or as one large page for a plotter or print shop.",
+    "interiorWidth": "Atskaites platums (mm)",
+    "interiorHeight": "Atskaites augstums (mm)",
+    "pageSize": "Drukāt uz",
+    "tiledOn": "Sadalīts uz",
+    "singleSheet": "Viena liela lapa (ploteris / tipogrāfija)",
+    "gridPitch": "Grid inside frame (mm, 0 = none)",
+    "frameWidth": "Frame width (mm)",
+    "printerMargin": "Printer margin (mm)",
+    "overlap": "Overlap between sheets (mm)",
+    "pages": "lapas",
+    "singlePage": "Single page",
+    "landscape": "landscape",
+    "portrait": "portrait",
+    "howToUse": "After printing: lay the part inside the frame and take the photo. On the Details screen choose \"Grid / reference points\", click the 4 inner frame corners and enter the reference size. If you printed a grid, turn on \"Remove Grid Lines\" in Find Object.",
+    "download": "Lejupielādēt PDF"
   }
 }

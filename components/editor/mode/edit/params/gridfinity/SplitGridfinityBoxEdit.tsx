@@ -6,6 +6,7 @@ import ItemType from "@/lib/replicad/model/ItemType";
 import GridfinityGrid from "./grid/GridfinityGrid";
 import Gridfinity from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import { SplitModification } from "@/lib/replicad/model/item/gridfinity/SplitModification";
+import PrinterBedSplit from "./PrinterBedSplit";
 
 type Props = {
   item: Item & SplitModification;
@@ -26,6 +27,7 @@ const SplitGridfinityBoxEdit = ({ item, onItemChange }: Props) => {
           xCount={gridfinity!.params.xSize}
           yCount={gridfinity!.params.ySize}
         ></GridfinityGrid>
+        <PrinterBedSplit params={gridfinity!.params}></PrinterBedSplit>
       </div>
     </>
   );

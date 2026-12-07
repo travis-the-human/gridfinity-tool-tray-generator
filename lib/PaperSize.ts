@@ -5,6 +5,10 @@ enum PaperSize {
   A3 = "a3",
   US_LETTER = "us-letter",
   US_LEGAL = "us-legal",
+  A2 = "a2",
+  A1 = "a1",
+  US_TABLOID = "us-tabloid",
+  ANSI_C = "ansi-c",
 }
 
 export const PaperDimensions = {
@@ -23,6 +27,22 @@ export const PaperDimensions = {
   [PaperSize.US_LEGAL]: {
     width: 215.9,
     height: 355.6,
+  },
+  [PaperSize.A2]: {
+    width: 420,
+    height: 594,
+  },
+  [PaperSize.A1]: {
+    width: 594,
+    height: 841,
+  },
+  [PaperSize.US_TABLOID]: {
+    width: 279.4,
+    height: 431.8,
+  },
+  [PaperSize.ANSI_C]: {
+    width: 431.8,
+    height: 558.8,
   },
 };
 

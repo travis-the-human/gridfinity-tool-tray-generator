@@ -16,6 +16,7 @@ import {
   useStepChangeHandler,
 } from "../../fields/ChangeHandler";
 import bilateralFilterStep from "@/lib/opencv/processor/steps/BilateralFilter";
+import removeGridLinesStep from "@/lib/opencv/processor/steps/RemoveGridLines";
 
 const PIXEL_DIAMETER = "pixelDiameter";
 
@@ -24,6 +25,9 @@ const THRESHOLD_TYPE = "thresholdType";
 const BLOCK_SIZE = "blockSize";
 const THRESHOLD = "threshold";
 const INVERSE_THRESHOLD = "inverseThreshold";
+const REMOVE_GRID_LINES = "removeGridLines";
+const GRID_LINE_WIDTH = "gridLineWidth";
+const GRID_LINE_COLOR = "gridLineColor";
 
 type Props = {
   dictionary: Dictionary;
@@ -53,6 +57,14 @@ const FindObjectSettings = ({
     settings,
     onSettingsChange
   );
+
+  const onRemoveGridLinesChange = useStepChangeHandler(
+    StepName.REMOVE_GRID_LINES,
+    settings,
+    onSettingsChange
+  );
+
+  const gridSettings = settings[StepName.REMOVE_GRID_LINES];
 
   const onNestedThresholdChange = useNestedStepChangeHandler(
     StepName.OBJECT_THRESHOLD,
@@ -89,6 +101,36 @@ const FindObjectSettings = ({
             onChange={onBlurChange(BLUR_WIDTH)}
             dictionary={dictionary}
           ></StepSettingField>
+        )}
+
+        {gridSettings && (
+          <>
+            <StepSettingField
+              value={gridSettings[REMOVE_GRID_LINES]}
+              name={REMOVE_GRID_LINES}
+              config={removeGridLinesStep.config![REMOVE_GRID_LINES]}
+              onChange={onRemoveGridLinesChange(REMOVE_GRID_LINES)}
+              dictionary={dictionary}
+            ></StepSettingField>
+            {gridSettings[REMOVE_GRID_LINES] && (
+              <>
+                <StepSettingField
+                  value={gridSettings[GRID_LINE_WIDTH]}
+                  name={GRID_LINE_WIDTH}
+                  config={removeGridLinesStep.config![GRID_LINE_WIDTH]}
+                  onChange={onRemoveGridLinesChange(GRID_LINE_WIDTH)}
+                  dictionary={dictionary}
+                ></StepSettingField>
+                <StepSettingField
+                  value={gridSettings[GRID_LINE_COLOR]}
+                  name={GRID_LINE_COLOR}
+                  config={removeGridLinesStep.config![GRID_LINE_COLOR]}
+                  onChange={onRemoveGridLinesChange(GRID_LINE_COLOR)}
+                  dictionary={dictionary}
+                ></StepSettingField>
+              </>
+            )}
+          </>
         )}
 
         <StepSettingField

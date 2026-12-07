@@ -24,6 +24,14 @@ import { idQuery } from "@/lib/utils/UrlParams";
 import { useSavedFile } from "@/lib/SavedFile";
 import CheckboxField from "../fields/CheckboxField";
 import PaperSettings from "@/lib/opencv/PaperSettings";
+import Point from "@/lib/data/Point";
+import ReferencePointPicker from "./ReferencePointPicker";
+import Link from "next/link";
+
+export enum ReferenceMode {
+  PAPER = "paper",
+  POINTS = "points",
+}
 
 type Props = {
   dictionary: any;
@@ -35,6 +43,11 @@ type Form = {
   width: number;
   height: number;
   skipPaperDetection: boolean;
+  referenceMode: ReferenceMode;
+  manualCorners: Point[];
+  gridPitch: number;
+  squaresX: number;
+  squaresY: number;
 };
 
 const paperSettingsOf = (context: Context) => {
@@ -66,12 +79,20 @@ const initialFormDataOf = (context: Context): Form => {
   const skipPaperDetection = previousSettings
     ? previousSettings.skipPaperDetection === true
     : false;
+  const manualCorners: Point[] =
+    context?.settings?.[StepName.FIND_PAPER_OUTLINE]?.manualCorners ?? [];
   return {
     name: "",
     orientation: paperSettings.orientation,
     width: paperSettings.width,
     height: paperSettings.height,
     skipPaperDetection: skipPaperDetection,
+    referenceMode:
+      manualCorners.length == 4 ? ReferenceMode.POINTS : ReferenceMode.PAPER,
+    manualCorners: manualCorners,
+    gridPitch: 10,
+    squaresX: Math.round(paperSettings.width / 10),
+    squaresY: Math.round(paperSettings.height / 10),
   };
 };
 
@@ -100,7 +121,8 @@ const DetailsForm = ({ dictionary }: Props) => {
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    setFormData({ ...formData, [event.target.name]: event.target.value });
+    const { name, value } = event.target;
+    setFormData((current) => ({ ...current, [name]: value }));
   };
 
   const handlePaperChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -132,21 +154,80 @@ const DetailsForm = ({ dictionary }: Props) => {
     });
   };
 
+  const usesPoints = formData.referenceMode == ReferenceMode.POINTS;
+
+  const handleReferenceModeChange = (
+    event: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const mode = event.target.value as ReferenceMode;
+    if (mode == ReferenceMode.POINTS) {
+      setPaperSize("custom");
+      setFormData({
+        ...formData,
+        referenceMode: mode,
+        skipPaperDetection: false,
+        orientation: Orientation.PORTRAIT,
+        width: formData.squaresX * formData.gridPitch,
+        height: formData.squaresY * formData.gridPitch,
+      });
+    } else {
+      setFormData({ ...formData, referenceMode: mode });
+    }
+  };
+
+  const handleGridChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const name = event.target.name;
+    const value = Number.parseFloat(event.target.value);
+    setFormData((current) => {
+      const updated = { ...current, [name]: value };
+      if (
+        [updated.gridPitch, updated.squaresX, updated.squaresY].every(
+          (it) => it > 0
+        )
+      ) {
+        updated.width =
+          Math.round(updated.squaresX * updated.gridPitch * 1000) / 1000;
+        updated.height =
+          Math.round(updated.squaresY * updated.gridPitch * 1000) / 1000;
+      }
+      return updated;
+    });
+  };
+
   const onFormSave = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (usesPoints && formData.manualCorners.length != 4) {
+      showError(new Error("Pick all 4 reference corners on the photo first."));
+      return;
+    }
     setLoading(true);
 
     const settings = detailsContext?.settings || defaultSettings();
     settings.extractPaper.paperSettings = {
-      width: formData.width,
-      height: formData.height,
-      orientation: formData.orientation as Orientation,
+      width: Number(formData.width),
+      height: Number(formData.height),
+      orientation: (usesPoints
+        ? Orientation.PORTRAIT
+        : formData.orientation) as Orientation,
     };
-    settings.input.skipPaperDetection = formData.skipPaperDetection;
+    settings.input.skipPaperDetection = usesPoints
+      ? false
+      : formData.skipPaperDetection;
+    settings[StepName.FIND_PAPER_OUTLINE] = {
+      ...defaultSettings()[StepName.FIND_PAPER_OUTLINE],
+      ...settings[StepName.FIND_PAPER_OUTLINE],
+      manualCorners: usesPoints ? formData.manualCorners : [],
+    };
+    if (usesPoints) {
+      settings.extractPaper.paperIndex = 0;
+      settings.extractPaper.shrinkPaper = 0;
+    }
     const newContext: Context = {
       details: {
-        ...formData,
-        orientation: formData.orientation as Orientation,
+        name: formData.name,
+        width: Number(formData.width),
+        height: Number(formData.height),
+        orientation: settings.extractPaper.paperSettings.orientation,
       },
       settings: settings,
       addDate: new Date(),
@@ -179,7 +260,17 @@ const DetailsForm = ({ dictionary }: Props) => {
       className="m-4 flex flex-col gap-3 max-w-[60vh] mx-auto"
       onSubmit={onFormSave}
     >
-      <ImageField dictionary={dictionary} blob={imageBlob}></ImageField>
+      {usesPoints ? (
+        <ReferencePointPicker
+          blob={imageBlob}
+          points={formData.manualCorners}
+          onChange={(points) =>
+            setFormData((current) => ({ ...current, manualCorners: points }))
+          }
+        ></ReferencePointPicker>
+      ) : (
+        <ImageField dictionary={dictionary} blob={imageBlob}></ImageField>
+      )}
 
       <InputField
         value={formData.name}
@@ -191,6 +282,69 @@ const DetailsForm = ({ dictionary }: Props) => {
         required
       ></InputField>
 
+      <SelectField
+        className="w-full"
+        label={dictionary.details.referenceMode}
+        name={"referenceMode"}
+        options={[
+          { value: ReferenceMode.PAPER, label: dictionary.details.referencePaper },
+          { value: ReferenceMode.POINTS, label: dictionary.details.referencePoints },
+        ]}
+        value={formData.referenceMode}
+        onChange={handleReferenceModeChange}
+      ></SelectField>
+
+      {usesPoints && (
+        <>
+          <p className="text-sm">{dictionary.details.referencePointsHelp}</p>
+          <div className="flex flex-col xl:flex-row w-full gap-2">
+            <NumberField
+              className="w-full"
+              value={formData.gridPitch}
+              onChange={handleGridChange}
+              label={dictionary.details.gridPitch}
+              name={"gridPitch"}
+              numberRange={{ min: 0.1, max: 1000, step: 0.01 }}
+            ></NumberField>
+            <NumberField
+              className="w-full"
+              value={formData.squaresX}
+              onChange={handleGridChange}
+              label={dictionary.details.squaresX}
+              name={"squaresX"}
+              numberRange={{ min: 1, max: 10000, step: 1 }}
+            ></NumberField>
+            <NumberField
+              className="w-full"
+              value={formData.squaresY}
+              onChange={handleGridChange}
+              label={dictionary.details.squaresY}
+              name={"squaresY"}
+              numberRange={{ min: 1, max: 10000, step: 1 }}
+            ></NumberField>
+          </div>
+          <div className="flex flex-col xl:flex-row w-full gap-2">
+            <NumberField
+              className="w-full"
+              value={formData.width}
+              onChange={handleChange}
+              label={dictionary.details.referenceWidth}
+              name={"width"}
+              numberRange={paperSizeNumberRange}
+            ></NumberField>
+            <NumberField
+              className="w-full"
+              value={formData.height}
+              onChange={handleChange}
+              label={dictionary.details.referenceHeight}
+              name={"height"}
+              numberRange={paperSizeNumberRange}
+            ></NumberField>
+          </div>
+        </>
+      )}
+
+      {!usesPoints && (
       <div className="flex flex-col xl:flex-row w-full gap-2">
         <SelectField
           className="w-full"
@@ -210,7 +364,9 @@ const DetailsForm = ({ dictionary }: Props) => {
         ></SelectField>
       </div>
 
-      {paperSize == "custom" && (
+      )}
+
+      {!usesPoints && paperSize == "custom" && (
         <div className="flex flex-col xl:flex-row w-full gap-2">
           <NumberField
             className="w-full"
@@ -230,12 +386,17 @@ const DetailsForm = ({ dictionary }: Props) => {
           ></NumberField>
         </div>
       )}
-      <CheckboxField
-        value={formData.skipPaperDetection}
-        onChange={handleSkipPaperDetectionChange}
-        label={dictionary.details.skipPaperDetection}
-        name="skipPaperDetection"
-      ></CheckboxField>
+      {!usesPoints && (
+        <CheckboxField
+          value={formData.skipPaperDetection}
+          onChange={handleSkipPaperDetectionChange}
+          label={dictionary.details.skipPaperDetection}
+          name="skipPaperDetection"
+        ></CheckboxField>
+      )}
+      <Link className="underline text-sm" href="/calibration-sheet" target="_blank">
+        {dictionary.details.printCalibrationSheet}
+      </Link>
       <Button className="mt-4">
         <label>{dictionary.details.findOutline}</label>
       </Button>

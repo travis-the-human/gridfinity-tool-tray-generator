@@ -9,6 +9,7 @@ import PreferencesModal from "./preferences/PreferencesModal";
 import OpenDetailedSettings from "./preferences/OpenDetailedSettings";
 import StepName from "@/lib/opencv/processor/steps/StepName";
 import CalibrationSettingStep from "./settings/CalibrationSettingStep";
+import { isQuadrilateral } from "@/lib/opencv/processor/ManualCorners";
 
 type Props = {
   dictionary: Dictionary;
@@ -56,13 +57,17 @@ const SimpleSettingsEditor = ({
               settings={settings}
               onSettingsChange={onChange}
             />
-            <CloseCornerSettings
-              dictionary={dictionary}
-              settings={settings}
-              onSettingsChange={onChange}
-              stepName={StepName.CLOSE_CORNERS_PAPER}
-              settingStep={CalibrationSettingStep.CLOSE_CORNERS_PAPER}
-            />
+            {!isQuadrilateral(
+              settings[StepName.FIND_PAPER_OUTLINE]?.manualCorners
+            ) && (
+              <CloseCornerSettings
+                dictionary={dictionary}
+                settings={settings}
+                onSettingsChange={onChange}
+                stepName={StepName.CLOSE_CORNERS_PAPER}
+                settingStep={CalibrationSettingStep.CLOSE_CORNERS_PAPER}
+              />
+            )}
           </>
         )}
 

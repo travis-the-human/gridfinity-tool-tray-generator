@@ -45,12 +45,14 @@ const imageOptionsFor = (
       return [
         imageEntryFor(StepName.RESIZE_IMAGE, dictionary),
         imageEntryFor(StepName.OBJECT_THRESHOLD, dictionary),
+        imageEntryFor(StepName.REMOVE_GRID_LINES, dictionary),
         imageEntryFor(StepName.BLUR_OBJECT, dictionary),
         imageEntryFor(StepName.CANNY_OBJECT, dictionary),
       ];
     } else {
       return [
         imageEntryFor(StepName.OBJECT_THRESHOLD, dictionary),
+        imageEntryFor(StepName.REMOVE_GRID_LINES, dictionary),
         imageEntryFor(StepName.BLUR_OBJECT, dictionary),
         imageEntryFor(StepName.CANNY_OBJECT, dictionary),
         imageEntryFor(StepName.EXTRACT_PAPER, dictionary),

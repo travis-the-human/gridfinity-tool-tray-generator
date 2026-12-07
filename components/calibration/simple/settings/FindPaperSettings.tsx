@@ -12,11 +12,14 @@ import bilateralFilterStep from "@/lib/opencv/processor/steps/BilateralFilter";
 import extractPaperStep from "@/lib/opencv/processor/steps/ExtractPaper";
 import CalibrationSettingStep from "./CalibrationSettingStep";
 import { useStepChangeHandler } from "../../fields/ChangeHandler";
+import findPaperOutlineStep from "@/lib/opencv/processor/steps/FindPaperOutline";
+import { isQuadrilateral } from "@/lib/opencv/processor/ManualCorners";
 
 const PIXEL_DIAMETER = "pixelDiameter";
 const BLUR_WIDTH = "blurWidth";
 const BLOCK_SIZE = "blockSize";
 const PAPER_INDEX = "paperIndex";
+const REFINE_MANUAL_CORNERS = "refineManualCorners";
 
 type Props = {
   dictionary: Dictionary;
@@ -51,6 +54,35 @@ const FindPaperSettings = ({
     settings,
     onSettingsChange
   );
+
+  const onFindPaperOutlineChange = useStepChangeHandler(
+    StepName.FIND_PAPER_OUTLINE,
+    settings,
+    onSettingsChange
+  );
+
+  const usesManualCorners = isQuadrilateral(
+    settings[StepName.FIND_PAPER_OUTLINE]?.manualCorners
+  );
+
+  if (usesManualCorners) {
+    return (
+      <SettingGroup
+        dictionary={dictionary}
+        name="findPaper"
+        settingStep={CalibrationSettingStep.FIND_PAPER}
+        settings={settings}
+      >
+        <StepSettingField
+          value={settings[StepName.FIND_PAPER_OUTLINE][REFINE_MANUAL_CORNERS]}
+          name={REFINE_MANUAL_CORNERS}
+          config={findPaperOutlineStep.config![REFINE_MANUAL_CORNERS]}
+          onChange={onFindPaperOutlineChange(REFINE_MANUAL_CORNERS)}
+          dictionary={dictionary}
+        ></StepSettingField>
+      </SettingGroup>
+    );
+  }
 
   return (
     <>

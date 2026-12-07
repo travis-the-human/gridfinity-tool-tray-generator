@@ -21,6 +21,7 @@ let cacheableSteps = [
   StepName.FIND_PAPER_OUTLINE,
   StepName.EXTRACT_PAPER,
   StepName.BLUR_OBJECT,
+  StepName.REMOVE_GRID_LINES,
   StepName.OBJECT_THRESHOLD,
   StepName.FIND_PAPER_OUTLINE,
   StepName.FIND_OBJECT_OUTLINES,

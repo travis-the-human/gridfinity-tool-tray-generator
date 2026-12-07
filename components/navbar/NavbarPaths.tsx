@@ -15,6 +15,10 @@ const navbarPaths = (dictionary: Dictionary): NavbarPath[] => {
       name: dictionary.models.title,
     },
     {
+      path: "/calibration-sheet",
+      name: dictionary.calibrationSheet.title,
+    },
+    {
       path: "/instructions",
       name: dictionary.instructions.title,
     },

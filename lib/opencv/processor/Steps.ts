@@ -16,6 +16,7 @@ import extractPaperStep from "./steps/ExtractPaper";
 import findObjectOutlinesStep from "./steps/FindObjectOutlines";
 import { INPUT } from "./steps/Input";
 import resizeImageStep from "./steps/ResizeImage";
+import removeGridLinesStep from "./steps/RemoveGridLines";
 
 const withStepName = (
   stepName: StepName,
@@ -71,6 +72,7 @@ const PAPER_DETECTION_STEPS = (): ProcessingStep<any>[] => {
 const OBJECT_DETECTION_STEPS = (): ProcessingStep<any>[] => {
   return [
     withStepName(StepName.GRAY_SCALE_OBJECT, grayScaleStep),
+    removeGridLinesStep,
     withStepName(
       StepName.BLUR_OBJECT,
       withDisplayOverride(

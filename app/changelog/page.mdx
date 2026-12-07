@@ -4,6 +4,19 @@
 
 # Changelog
 
+## Unreleased (fork) - large calibration and printer bed splitting
+
+### Calibration
+
+- Reference points mode: click 4 corners of any rectangle of known size (cutting mat grid, grid sheet, printed frame) instead of detecting a paper sheet. Clicks snap to the nearest grid intersection or corner
+- Remove Grid Lines step erases printed grid / cutting mat lines before the object is traced
+- Calibration Sheet page: printable PDF with an exact-size frame, tiled over several A4 / Letter / A3 / Tabloid pages or as one large page
+- More paper size presets: A2, A1, Tabloid, ANSI C
+
+### Editor
+
+- Split grid: printer bed size setting, automatic split into the fewest pieces that fit the bed, and a per-piece size check
+
 ## Version 1.5.4 - 09.10.2026
 
 ### Calibration
