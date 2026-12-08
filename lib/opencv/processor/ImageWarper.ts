@@ -15,8 +15,10 @@ const imageWarper = () => {
   return {
     withPaperSize: (paperSize: PaperDimensions) => {
       return {
-        andPaperContour: (contour: Point[]) => {
-          const imageCorners = coordinatesOfImage(contour);
+        andPaperContour: (contour: Point[], ordered = false) => {
+          const imageCorners = ordered
+            ? orderedCoordinatesOf(contour)
+            : coordinatesOfImage(contour);
           return {
             warpImage: (image: cv.Mat) => {
               const scaleFactor = scaleFactorOf(image.size(), paperSize);
@@ -64,6 +66,9 @@ const imageWarper = () => {
     },
   };
 };
+
+const orderedCoordinatesOf = (corners: Point[]) =>
+  cv.matFromArray(4, 1, cv.CV_32FC2, corners.flatMap((it) => [it.x, it.y]));
 
 const coordinatesOfImage = (paperCorners: Point[]) => {
   // Sort the corners in order: top-left, top-right, bottom-right, bottom-left

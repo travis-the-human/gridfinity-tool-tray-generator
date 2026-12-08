@@ -18,14 +18,18 @@
     "findOutline": "Find Outline",
     "referenceMode": "Reference",
     "referencePaper": "Paper sheet (detect edges automatically)",
-    "referencePoints": "Grid / reference points (click 4 corners)",
-    "referencePointsHelp": "Click 4 corners of a rectangle of known size around your part: grid intersections on a cutting mat or grid sheet, or the inner corners of a printed calibration frame. Width is the left-right span as seen in the photo.",
+    "referencePoints": "Grid / reference points (auto-detect or click 4 corners)",
+    "referencePointsHelp": "The grid is detected automatically. Enter its pitch (spacing between lines). Otherwise click 4 corners of a rectangle of known size around your part: grid intersections, or the inner corners of a printed calibration frame. Width is the left-right span as seen in the photo.",
     "gridPitch": "Grid pitch (mm)",
     "squaresX": "Squares across",
     "squaresY": "Squares down",
     "referenceWidth": "Reference width (mm)",
     "referenceHeight": "Reference height (mm)",
-    "printCalibrationSheet": "Print a large or multi-page calibration sheet"
+    "printCalibrationSheet": "Print a large or multi-page calibration sheet",
+    "detectGrid": "Detect grid",
+    "detectingGrid": "Looking for the grid…",
+    "gridFound": "Found a grid of {across} × {down} squares from {crossings} crossings (fit error about {error} mm). Check that the blue dots sit on every grid line. If they only mark the thicker lines, enter that spacing as the grid pitch. You can drag the corners or click your own.",
+    "gridNotFound": "No grid detected: {reason} Click the 4 corners yourself."
   },
   "orientation": {
     "landscape": "Landscape",

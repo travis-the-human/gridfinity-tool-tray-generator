@@ -12,6 +12,7 @@ import React, {
 
 type Props = {
   blob?: Blob;
+  dots?: Point[];
   points: Point[];
   onChange: (points: Point[]) => void;
 };
@@ -22,7 +23,9 @@ const GRAB_RADIUS = 0.025;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-const ReferencePointPicker = ({ blob, points, onChange }: Props) => {
+const MAX_DOTS = 4000;
+
+const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
   const imageRef = useRef<HTMLImageElement>(null);
   const loupeRef = useRef<HTMLCanvasElement>(null);
   const [url, setUrl] = useState<string>();
@@ -167,6 +170,16 @@ const ReferencePointPicker = ({ blob, points, onChange }: Props) => {
             onPointerUp={onPointerUp}
             onPointerLeave={() => dragIndex == undefined && setHover(undefined)}
           >
+            {dots?.slice(0, MAX_DOTS).map((it, index) => (
+              <circle
+                key={`dot-${index}`}
+                cx={it.x * size.width}
+                cy={it.y * size.height}
+                r={markerRadius * 0.45}
+                fill="#1296b6"
+                fillOpacity={0.85}
+              />
+            ))}
             {points.length == 4 ? (
               <polygon
                 points={polygon}

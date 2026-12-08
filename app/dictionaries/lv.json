@@ -18,14 +18,18 @@
     "findOutline": "Atrast Kontūru",
     "referenceMode": "Atskaite",
     "referencePaper": "Papīra lapa (automātiski atrast malas)",
-    "referencePoints": "Režģis / atskaites punkti (4 stūri)",
-    "referencePointsHelp": "Uzklikšķiniet uz 4 zināma izmēra taisnstūra stūriem ap detaļu: režģa krustpunktiem vai izdrukāta kalibrēšanas rāmja iekšējiem stūriem. Platums ir kreisā-labā attālums fotoattēlā.",
+    "referencePoints": "Režģis / atskaites punkti (automātiski vai 4 stūri)",
+    "referencePointsHelp": "Režģis tiek atrasts automātiski, ievadiet tā soli. Vai arī uzklikšķiniet uz 4 zināma izmēra taisnstūra stūriem ap detaļu.",
     "gridPitch": "Režģa solis (mm)",
     "squaresX": "Rūtiņas horizontāli",
     "squaresY": "Rūtiņas vertikāli",
     "referenceWidth": "Atskaites platums (mm)",
     "referenceHeight": "Atskaites augstums (mm)",
-    "printCalibrationSheet": "Izdrukāt lielu vai vairāklapu kalibrēšanas lapu"
+    "printCalibrationSheet": "Izdrukāt lielu vai vairāklapu kalibrēšanas lapu",
+    "detectGrid": "Atrast režģi",
+    "detectingGrid": "Meklē režģi…",
+    "gridFound": "Atrasts režģis {across} × {down} rūtiņas no {crossings} krustpunktiem (kļūda ap {error} mm). Pārbaudiet, vai zilie punkti ir uz katras režģa līnijas. Ja tie iezīmē tikai biezākās līnijas, ievadiet to atstatumu kā režģa soli.",
+    "gridNotFound": "Režģis netika atrasts: {reason} Uzklikšķiniet uz 4 stūriem paši."
   },
   "orientation": {
     "landscape": "Ainava",

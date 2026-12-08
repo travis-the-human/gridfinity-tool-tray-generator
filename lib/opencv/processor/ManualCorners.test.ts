@@ -47,3 +47,29 @@ describe("refineCornersIn", () => {
 test("toImagePixels scales normalized points", () => {
   expect(toImagePixels([{ x: 0.5, y: 0.25 }], 200, 100)).toEqual([{ x: 100, y: 25 }]);
 });
+
+import { orderReferenceCorners } from "./ManualCorners";
+
+describe("orderReferenceCorners", () => {
+  const square = [
+    { x: 0, y: 0 },
+    { x: 100, y: 0 },
+    { x: 100, y: 60 },
+    { x: 0, y: 60 },
+  ];
+  test("orders any click order as TL, TR, BR, BL", () => {
+    const shuffled = [square[2], square[0], square[3], square[1]];
+    expect(orderReferenceCorners(shuffled)).toEqual(square);
+  });
+  test("keeps the most horizontal edge first when rotated 40 degrees", () => {
+    const a = (40 * Math.PI) / 180;
+    const rotated = square.map((p) => ({
+      x: p.x * Math.cos(a) - p.y * Math.sin(a),
+      y: p.x * Math.sin(a) + p.y * Math.cos(a),
+    }));
+    const ordered = orderReferenceCorners([rotated[3], rotated[1], rotated[0], rotated[2]]);
+    const edge = { x: ordered[1].x - ordered[0].x, y: ordered[1].y - ordered[0].y };
+    expect(Math.hypot(edge.x, edge.y)).toBeCloseTo(100);
+    expect(edge.x).toBeGreaterThan(0);
+  });
+});

@@ -4,12 +4,19 @@ This is a modified copy of [georgslazdans/outline-app](https://github.com/georgs
 (AGPL-3.0). It adds:
 
 1. **Calibration larger than A4/Letter**
-   - **Reference points mode** (Details screen → *Reference* → *Grid / reference points*): click the
-     4 corners of any rectangle of known size around the part, such as cutting-mat grid
-     intersections, a printed grid, or the inner corners of a printed frame. Enter the size as
-     *grid pitch × squares* or directly in mm. A magnifier helps place each click, markers can be
-     dragged, and the processing step snaps each click to the true intersection with sub-pixel
-     accuracy (toggle: *Find Paper → Snap Points To Corners*).
+   - **Automatic grid detection** (Details screen → *Reference* → *Grid / reference points*):
+     as soon as the mode is chosen, the photo is searched for a grid of crossing lines. It works
+     with light or dark lines, any rotation, strong perspective, thick major lines, printed
+     numbers, 45° guide lines, and part of the grid hidden under the part. You enter only the
+     grid **pitch**. The app fills in the 4 corners of the largest fully visible grid rectangle,
+     the number of squares across and down, and the reference size. Detected crossings appear as
+     blue dots so you can check them, and a status line reports the fit error in mm. *Detect grid*
+     re-runs it.
+   - **Manual fallback, same mode:** drag any corner, or *Clear* and click 4 corners of any
+     rectangle of known size (grid intersections, or the inner corners of a printed frame). Enter
+     the size as *grid pitch × squares* or directly in mm. A magnifier helps place each click,
+     and the processing step snaps each click to the true intersection with sub-pixel accuracy
+     (toggle: *Find Paper → Snap Points To Corners*).
    - **Remove Grid Lines** (Calibration → *Find Object*): morphological filter that erases thin
      grid lines (dark, light or both, width in mm) before the object is traced, so parts can be
      photographed directly on a cutting mat.
@@ -64,10 +71,15 @@ npm run ui-test      # Playwright end-to-end (needs `npx playwright install chro
 ### Part on a cutting mat / grid background
 
 1. Photograph the part on the mat from directly above, filling the frame. Avoid strong glare.
-2. Upload it. On *Details* choose **Grid / reference points**.
-3. Click 4 grid intersections forming a rectangle around the part. Enter the grid pitch and how
-   many squares the rectangle spans across and down. *Across* means the left-right direction as
-   seen in the photo.
+   Make sure grid is visible all around the part.
+2. Upload it. On *Details* choose **Grid / reference points**. Detection runs automatically
+   (about 1 s after the first run).
+3. Enter the **grid pitch**: the spacing between adjacent lines, e.g. 10 mm, or 12.7 mm for a
+   ½-inch mat. Check the blue dots sit on *every* grid line. If they mark only the thicker
+   major lines, enter the major spacing as the pitch.
+   If no grid is found (status line says why), click 4 grid intersections around the part
+   yourself and enter how many squares the rectangle spans across and down. *Across* means the
+   left-right direction as seen in the photo.
 4. On *Calibration → Find Object* turn on **Remove Grid Lines**. Set the line colour (e.g.
    *Light lines* for a green mat with white lines) and a line width slightly above the real width
    (1 mm suits most mats).
@@ -85,7 +97,41 @@ npm run ui-test      # Playwright end-to-end (needs `npx playwright install chro
 4. Photograph the part inside the frame. On *Details* choose **Grid / reference points**, click
    the 4 inner frame corners and enter the reference size printed on the sheet.
 
-## Measured accuracy (synthetic test)
+## How grid detection works
+
+`lib/opencv/grid/` runs in its own Web Worker, so the page doesn't freeze:
+
+1. **Candidates**: the photo is reduced to 1600 px with area averaging. OpenCV's
+   `goodFeaturesToTrack` then finds corner-like points, and each is snapped to its exact crossing
+   with the same least-squares sub-pixel solver used for manual clicks.
+2. **Spacing and directions**: peaks of the neighbour-distance histogram give spacing
+   hypotheses (extra points from guide lines or text can fool a plain median). For each one,
+   the two dominant neighbour directions are measured.
+3. **Lattice growth**: starting from points near the centre, neighbours are found by
+   extrapolating the local step, which follows perspective. Each point gets integer grid
+   coordinates.
+4. **Fit**: a projective transform (homography) from grid coordinates to pixels is fitted to
+   *all* linked crossings. Points off the model are discarded with a cut-off capped at 8% of a
+   square. Gauss lattice reduction makes sure the two axes are real grid axes, not a diagonal.
+   Fits with error above 6% of a square are rejected, never reported as a grid.
+5. **Rectangle**: the largest grid rectangle whose 4 corners were detected and whose edges are
+   at least 60% covered becomes the reference. Its corners are computed from the fitted
+   transform (an average over hundreds of crossings), not from single detections.
+
+## Measured accuracy (synthetic tests)
+
+Automatic detection, no clicks, scored against ground truth:
+
+| Test photo | Grid found | Corner error vs true crossing | Traced part (true size) |
+|---|---|---|---|
+| Green mat, light 10 mm lines, perspective | 40 × 30, exact | ≤ 0.12 mm | 120.3 × 40.3 mm (120 × 40), hole 14.9 (15) |
+| White paper, dark 5 mm lines, rotated 15°, strong perspective | 55 × 38, exact | ≤ 0.09 mm | – |
+| ½-inch mat with numbers and 45° guide lines, clipped by photo edge | 30 × 19, exact | ≤ 0.08 mm | 120.1 × 40.5 mm, hole 14.8 |
+| 4000 px photo, heavy noise and blur, low contrast | 40 × 30, exact | ≤ 0.22 mm | 120.6 × 40.6 mm |
+| Grid rotated 40° | 28 × 28, exact | ≤ 0.12 mm | 136.6 × 34.7 mm (136 × 34) |
+| No grid (plain paper) | correctly rejected | – | – |
+
+Earlier manual-click test:
 
 A photo of a 120 × 40 mm bar with a 15 mm hole on a 10 mm-grid mat, shot at an angle, with clicks
 deliberately up to ~20 px off, produced an outline of 119.6 × 40.1 mm and a 14.8–14.9 mm hole. The
@@ -93,6 +139,16 @@ classic paper-sheet workflow produces byte-identical output to upstream on the p
 image.
 
 ## Known limitations
+
+- Grid detection assumes a flat grid and a lens without strong barrel distortion. If the fit
+  error is too large it refuses and asks for manual corners rather than guessing.
+- Detection cannot know the pitch. If only the thick major lines are visible in the photo, it
+  locks onto them, and the pitch you enter must be their spacing. The blue dots show which lines
+  were used.
+- Very fine grids photographed from far away (crossings less than ~6 px apart at 1600 px) may
+  not be detected. Shoot closer, or click the corners manually.
+- Corner ordering for reference points now uses the edge closest to horizontal as *across*. This
+  works for any click order and rotations up to 45°.
 
 - A grid line running exactly along an edge of the part merges into the outline (a few tenths
   of a mm). Lines crossing the edge are removed. Part features thinner than the *Grid Line
@@ -104,11 +160,13 @@ image.
 
 ## Files changed
 
-New: `lib/calibration/CalibrationSheet.ts`, `lib/opencv/processor/ManualCorners.ts`,
+New: `lib/opencv/grid/` (GridLattice, GridDetector, GridWorker, useGridDetection + tests),
+`lib/calibration/CalibrationSheet.ts`, `lib/opencv/processor/ManualCorners.ts`,
 `lib/opencv/processor/steps/RemoveGridLines.ts`, `lib/replicad/model/item/gridfinity/BedSplit.ts`
 (+ tests), `components/details/ReferencePointPicker.tsx`,
 `components/calibration-sheet/CalibrationSheetGenerator.tsx`, `app/calibration-sheet/page.tsx`,
 `components/editor/mode/edit/params/gridfinity/PrinterBedSplit.tsx`.
 
-Modified: Details form, Find Paper / Find Object settings, paper-outline step, step list,
+Modified: Details form, Find Paper / Find Object settings, paper-outline step, paper-extract
+step and image warper (ordered reference corners; paper mode unchanged), step list,
 paper sizes, split panel, navbar, dictionaries (en, lv), changelog.

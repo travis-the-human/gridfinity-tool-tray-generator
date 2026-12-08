@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import InputField from "../fields/InputField";
 import Button from "../Button";
 import SelectField from "../fields/SelectField";
@@ -27,6 +27,26 @@ import PaperSettings from "@/lib/opencv/PaperSettings";
 import Point from "@/lib/data/Point";
 import ReferencePointPicker from "./ReferencePointPicker";
 import Link from "next/link";
+import useGridDetection from "@/lib/opencv/grid/useGridDetection";
+
+type GridDetectionState =
+  | { status: "idle" }
+  | { status: "running" }
+  | {
+      status: "found";
+      across: number;
+      down: number;
+      crossings: number;
+      relativeError: number;
+      dots: Point[];
+    }
+  | { status: "failed"; reason: string; dots: Point[] };
+
+const fillTemplate = (template: string, values: { [key: string]: string | number }) =>
+  Object.entries(values).reduce(
+    (text, [key, value]) => text.replaceAll(`{${key}}`, `${value}`),
+    template
+  );
 
 export enum ReferenceMode {
   PAPER = "paper",
@@ -113,6 +133,52 @@ const DetailsForm = ({ dictionary }: Props) => {
     initialFormDataOf(detailsContext)
   );
 
+  const detect = useGridDetection();
+  const [gridDetection, setGridDetection] = useState<GridDetectionState>({
+    status: "idle",
+  });
+
+  const runGridDetection = useCallback(() => {
+    if (!imageBlob) return;
+    setGridDetection({ status: "running" });
+    detect(imageBlob).then(
+      (result) => {
+        if (!result.found) {
+          setGridDetection({ status: "failed", reason: result.reason, dots: [] });
+          return;
+        }
+        setFormData((current) => ({
+          ...current,
+          manualCorners: result.corners,
+          squaresX: result.squaresAcross,
+          squaresY: result.squaresDown,
+          width: Math.round(result.squaresAcross * current.gridPitch * 1000) / 1000,
+          height: Math.round(result.squaresDown * current.gridPitch * 1000) / 1000,
+        }));
+        setGridDetection({
+          status: "found",
+          across: result.squaresAcross,
+          down: result.squaresDown,
+          crossings: result.inliers.length,
+          relativeError: result.relativeError ?? 0,
+          dots: result.inliers,
+        });
+      },
+      (error) => {
+        console.error("Grid detection failed", error);
+        setGridDetection({ status: "failed", reason: `${error}`, dots: [] });
+      }
+    );
+  }, [detect, imageBlob]);
+
+  const isPointsMode = formData.referenceMode == ReferenceMode.POINTS;
+  const hasCorners = formData.manualCorners.length > 0;
+  useEffect(() => {
+    if (isPointsMode && imageBlob && !hasCorners && gridDetection.status == "idle") {
+      runGridDetection();
+    }
+  }, [isPointsMode, imageBlob, hasCorners, gridDetection.status, runGridDetection]);
+
   // Remove loading from previous screen, but not on form save
   useEffect(() => {
     setLoading(false);
@@ -154,7 +220,7 @@ const DetailsForm = ({ dictionary }: Props) => {
     });
   };
 
-  const usesPoints = formData.referenceMode == ReferenceMode.POINTS;
+  const usesPoints = isPointsMode;
 
   const handleReferenceModeChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -251,8 +317,9 @@ const DetailsForm = ({ dictionary }: Props) => {
   };
 
   const paperSizeNumberRange = {
-    min: 1,
+    min: 0.001,
     max: 1000000,
+    step: 0.001,
   };
 
   return (
@@ -263,6 +330,7 @@ const DetailsForm = ({ dictionary }: Props) => {
       {usesPoints ? (
         <ReferencePointPicker
           blob={imageBlob}
+          dots={"dots" in gridDetection ? gridDetection.dots : undefined}
           points={formData.manualCorners}
           onChange={(points) =>
             setFormData((current) => ({ ...current, manualCorners: points }))
@@ -296,7 +364,40 @@ const DetailsForm = ({ dictionary }: Props) => {
 
       {usesPoints && (
         <>
-          <p className="text-sm">{dictionary.details.referencePointsHelp}</p>
+          <div className="flex flex-row items-start gap-2">
+            <p className="text-sm grow">{dictionary.details.referencePointsHelp}</p>
+            <button
+              id="detect-grid"
+              type="button"
+              className="px-4 py-1 rounded-[32px] border-4 border-black dark:border-white whitespace-nowrap"
+              onClick={runGridDetection}
+              disabled={gridDetection.status == "running" || !imageBlob}
+            >
+              {dictionary.details.detectGrid}
+            </button>
+          </div>
+          {gridDetection.status != "idle" && (
+            <p
+              id="grid-detection-status"
+              className={
+                "text-sm p-2 rounded-lg border-2 " +
+                (gridDetection.status == "failed" ? "border-red" : "border-blue")
+              }
+            >
+              {gridDetection.status == "running" && dictionary.details.detectingGrid}
+              {gridDetection.status == "found" &&
+                fillTemplate(dictionary.details.gridFound, {
+                  across: gridDetection.across,
+                  down: gridDetection.down,
+                  crossings: gridDetection.crossings,
+                  error: (gridDetection.relativeError * formData.gridPitch).toFixed(2),
+                })}
+              {gridDetection.status == "failed" &&
+                fillTemplate(dictionary.details.gridNotFound, {
+                  reason: gridDetection.reason,
+                })}
+            </p>
+          )}
           <div className="flex flex-col xl:flex-row w-full gap-2">
             <NumberField
               className="w-full"
@@ -304,7 +405,7 @@ const DetailsForm = ({ dictionary }: Props) => {
               onChange={handleGridChange}
               label={dictionary.details.gridPitch}
               name={"gridPitch"}
-              numberRange={{ min: 0.1, max: 1000, step: 0.01 }}
+              numberRange={{ min: 0.001, max: 1000, step: 0.001 }}
             ></NumberField>
             <NumberField
               className="w-full"

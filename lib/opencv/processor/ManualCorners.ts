@@ -100,5 +100,32 @@ export const refineCorners = (gray: cv.Mat, corners: Point[]): Point[] =>
     corners
   );
 
+// Puts the 4 reference corners in the order top-left, top-right,
+// bottom-right, bottom-left, where the first edge is the one closest to
+// horizontal. Works for any click order and for grids rotated up to 45°,
+// unlike sorting by height alone.
+export const orderReferenceCorners = (corners: Point[]): Point[] => {
+  if (corners.length != 4) return corners;
+  const cx = corners.reduce((acc, p) => acc + p.x, 0) / 4;
+  const cy = corners.reduce((acc, p) => acc + p.y, 0) / 4;
+  const clockwise = [...corners].sort(
+    (a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx)
+  );
+  let start = 0;
+  let bestScore = -Infinity;
+  for (let k = 0; k < 4; k++) {
+    const a = clockwise[k];
+    const b = clockwise[(k + 1) % 4];
+    const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    // Rightward and horizontal edge, preferring the upper one of the pair.
+    const score = (b.x - a.x) / length - 1e-6 * (a.y + b.y);
+    if (score > bestScore) {
+      bestScore = score;
+      start = k;
+    }
+  }
+  return [0, 1, 2, 3].map((n) => clockwise[(start + n) % 4]);
+};
+
 export const isQuadrilateral = (corners?: Point[]): corners is Point[] =>
   !!corners && corners.length == 4;

@@ -12,6 +12,7 @@ import PreviousData from "../PreviousData";
 import Point from "@/lib/data/Point";
 import {
   isQuadrilateral,
+  orderReferenceCorners,
   refineCorners,
   toImagePixels,
 } from "../ManualCorners";
@@ -95,6 +96,7 @@ const manualPaperOutline = async (
       gray.delete();
     }
   }
+  corners = orderReferenceCorners(corners);
   const outline = { points: corners };
   const result = contourShapeOf([
     { points: corners.map((it) => ({ x: Math.round(it.x), y: Math.round(it.y) })) },

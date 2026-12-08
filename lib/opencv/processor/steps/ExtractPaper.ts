@@ -16,6 +16,7 @@ import ContourPoints, {
   queryContour,
 } from "@/lib/data/contour/ContourPoints";
 import PreviousData from "../PreviousData";
+import { isQuadrilateral } from "../ManualCorners";
 
 export enum ReuseStep {
   BLUR = StepName.BLUR,
@@ -52,10 +53,14 @@ const extractPaperFrom: Process<ExtractPaperSettings> = async (
 
   const previousStep = stepNameOfReuseStep(settings.reuseStep);
   const previousImage = await previous.intermediateImageOf(previousStep);
+  const usesReferencePoints = isQuadrilateral(
+    previous.settingsOf(StepName.FIND_PAPER_OUTLINE)?.manualCorners
+  );
   const result = warpedImageOf(
     scaledPoints.points,
     previousImage,
-    settings.paperSettings
+    settings.paperSettings,
+    usesReferencePoints
   );
   previousImage.delete();
   return { image: result, contours: [{ outline: scaledPoints }] };
@@ -73,11 +78,12 @@ const stepNameOfReuseStep = (reuseStep: ReuseStep) => {
 const warpedImageOf = (
   cornerPoints: Point[],
   src: cv.Mat,
-  paperSettings: PaperSettings
+  paperSettings: PaperSettings,
+  ordered: boolean
 ): cv.Mat => {
   return imageWarper()
     .withPaperSize(paperDimensionsOf(paperSettings))
-    .andPaperContour(cornerPoints)
+    .andPaperContour(cornerPoints, ordered)
     .warpImage(src);
 };
 
