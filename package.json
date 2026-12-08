@@ -9,7 +9,7 @@
     "lint": "next lint",
     "test": "vitest",
     "ui-test": "npx playwright test",
-    "postinstall": "cp node_modules/replicad-opencascadejs/dist/replicad_single.wasm public/"
+    "postinstall": "node -e \"require('fs').copyFileSync('node_modules/replicad-opencascadejs/dist/replicad_single.wasm', 'public/replicad_single.wasm')\""
   },
   "dependencies": {
     "@emotion/react": "^11.11.4",
