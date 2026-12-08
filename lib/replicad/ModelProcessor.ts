@@ -10,12 +10,21 @@ import processBooleanOperation from "./transform/BooleanOperation";
 import cutModel from "./CutModel";
 import Gridfinity from "./model/item/gridfinity/Gridfinity";
 import { SplitModification } from "./model/item/gridfinity/SplitModification";
+import Canvas from "./model/item/canvas/Canvas";
+import { migrateModelData } from "./model/Migration";
+import {
+  organizerOffsetOf,
+  organizersOf,
+} from "./model/item/canvas/CanvasLayout";
+
+type Organizer = Item & Gridfinity;
 
 const modelOf = (item: Item): ReplicadModelData | undefined => {
   let model;
   if (
     item.type == ItemType.GridfinitySplit ||
-    item.type == ItemType.ContourShell
+    item.type == ItemType.ContourShell ||
+    item.type == ItemType.Canvas
   ) {
     return;
   }
@@ -25,6 +34,8 @@ const modelOf = (item: Item): ReplicadModelData | undefined => {
     } else {
       return;
     }
+  } else if (item.type == ItemType.Gridfinity) {
+    model = organizerModelOf(item);
   } else {
     model = drawItem(item);
   }
@@ -51,32 +62,55 @@ const processItems = (items: Item[]) => {
   return base;
 };
 
-const processModifications = (
-  data: ModelData,
-  result: ReplicadModelData
-): ReplicadModelData[] => {
-  const gridfinity = data.items.find(
-    (it) => it.type == ItemType.Gridfinity
-  ) as Item & Gridfinity;
-  const params = gridfinity?.params;
-  const splitModification = gridfinity?.modifications?.find(
+// The bin with every child applied in order (cutouts cut, raised items
+// fused), in the organizer's own frame.
+const organizerModelOf = (organizer: Organizer): ReplicadModelData => {
+  let result = drawItem(organizer) as Shape3D;
+  (organizer.items ?? []).forEach((child) => {
+    const model = modelOf(child);
+    if (model) {
+      result = processBooleanOperation(
+        result,
+        model as Shape3D,
+        child.booleanOperation
+      ) as Shape3D;
+    }
+  });
+  return result;
+};
+
+const splitOf = (organizer: Organizer) =>
+  organizer.modifications?.find(
     (it) => it.type == ItemType.GridfinitySplit
-  ) as Item & SplitModification;
-  if (params && splitModification && splitModification.cuts.length > 0) {
-    return cutModel(result, splitModification.cuts, params);
-  } else {
-    return [result];
-  }
+  ) as (Item & SplitModification) | undefined;
+
+// One printable part per organizer, or per split piece, placed where the
+// organizer sits on the canvas.
+const organizerPartsOf = (
+  canvas: Canvas,
+  organizer: Organizer
+): ReplicadModelData[] => {
+  const model = organizerModelOf(organizer);
+  const split = splitOf(organizer);
+  const parts =
+    split && split.cuts.length > 0
+      ? cutModel(model, split.cuts, organizer.params)
+      : [model];
+  const offset = organizerOffsetOf(canvas.params, organizer);
+  return parts.map(
+    (it) => (it as Shape3D).translate([offset.x, offset.y, offset.z]) as Shape3D
+  );
 };
 
 export const processModelData = (data: ModelData): ReplicadModelData[] => {
   if (!data.items || data.items.length <= 0) {
     throw new Error("No items passed");
   }
-  if (data.items[0].type != ItemType.Gridfinity) {
-    console.warn("First item is not a gridfinity box!");
+  const migrated = migrateModelData(data);
+  const canvas = migrated.items[0] as Item & Canvas;
+  const organizers = organizersOf(canvas);
+  if (organizers.length == 0) {
+    throw new Error("Add an organizer to the canvas first.");
   }
-
-  const result = processItems(data.items)!;
-  return processModifications(data, result);
+  return organizers.flatMap((it) => organizerPartsOf(canvas, it));
 };

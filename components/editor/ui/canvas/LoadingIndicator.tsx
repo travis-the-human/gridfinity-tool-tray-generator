@@ -11,11 +11,11 @@ const LoadingIndicator = ({}: Props) => {
   return (
     <>
       {isLoading && (
-        <div className="ml-2 mt-2">
+        <div className="ml-1 mt-1">
           <TailSpin
             visible={true}
-            height="48"
-            width="48"
+            height="24"
+            width="24"
             ariaLabel="tail-spin-loading"
             radius="1"
             strokeWidth={5}

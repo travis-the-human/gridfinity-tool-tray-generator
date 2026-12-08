@@ -4,6 +4,7 @@ import { LoadingProvider } from "@/context/LoadingContext";
 import { getDictionary } from "./dictionaries";
 import dynamic from "next/dynamic";
 import Navbar from "@/components/navbar/Navbar";
+import MainContainer from "@/components/MainContainer";
 import { ErrorProvider } from "@/components/error/ErrorContext";
 
 const IndexedDbContext = dynamic(() => import("@/db/IndexedDbContext"), {
@@ -30,17 +31,15 @@ export default async function RootLayout({
     <html lang="en">
       <body>
         <Navbar dictionary={dictionary} />
-        <main className="flex min-h-full flex-col items-center justify-between p-4">
-          <div className="z-10 w-full max-w-5xl items-center justify-between">
-            <LoadingProvider dictionary={dictionary}>
-              <IndexedDbContext></IndexedDbContext>
+        <MainContainer>
+          <LoadingProvider dictionary={dictionary}>
+            <IndexedDbContext></IndexedDbContext>
 
-              <ErrorProvider dictionary={dictionary}>
-                <DetailsProvider>{children}</DetailsProvider>
-              </ErrorProvider>
-            </LoadingProvider>
-          </div>
-        </main>
+            <ErrorProvider dictionary={dictionary}>
+              <DetailsProvider>{children}</DetailsProvider>
+            </ErrorProvider>
+          </LoadingProvider>
+        </MainContainer>
       </body>
     </html>
   );

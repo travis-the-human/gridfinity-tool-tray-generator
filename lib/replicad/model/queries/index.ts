@@ -6,7 +6,8 @@ import doesItemFor from "./DoesItem";
 import _findAlignedItems from "./FindAlignedItems";
 import findById from "./FindById";
 import findByType from "./FindByType";
-import findParentGroupId from "./FindParentId";
+import findParentGroupId, { findModificationOwnerId } from "./FindParentId";
+import { isContainer } from "../Children";
 import _parentTotalHeight from "./ParentTotalHeight";
 
 const queriesFor = (data: ModelData) => {
@@ -28,11 +29,24 @@ const queriesFor = (data: ModelData) => {
       return findByType(data, type);
     },
     doesItem: doesItemFor(data),
+    findModificationOwnerId: (id: string): string | undefined => {
+      return findModificationOwnerId(data, id);
+    },
+    // New items go into the selected group or organizer, next to the
+    // selected item, or into the first organizer. Never directly into the
+    // canvas, which only holds organizers.
     getParentIdForObjectCreation: (selectedItem?: Item): string | undefined => {
-      if (selectedItem) {
-        if (selectedItem.type == ItemType.Group) return selectedItem.id;
-        return forModelData(data).findParentId(selectedItem.id);
+      const firstOrganizer = () =>
+        findByType(data, ItemType.Gridfinity)[0]?.id;
+      if (!selectedItem || selectedItem.type == ItemType.Canvas) {
+        return firstOrganizer();
       }
+      if (isContainer(selectedItem)) return selectedItem.id;
+      const ownerId = findModificationOwnerId(data, selectedItem.id);
+      const parentId = findParentGroupId(data, ownerId ?? selectedItem.id);
+      const parent = parentId ? findById(data, parentId) : undefined;
+      if (!parent || parent.type == ItemType.Canvas) return firstOrganizer();
+      return parentId;
     },
     findAlignedItems: _findAlignedItems(data),
     parentTotalHeight: _parentTotalHeight(data),

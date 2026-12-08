@@ -17,14 +17,14 @@ type Props = {
 const STYLES = {
   primary: "bg-black dark:bg-white text-white dark:text-black",
   secondary:
-    "bg-white dark:bg-black text-black dark:text-white border-4 border-black dark:border-white",
-  red: "bg-white dark:bg-black text-red border-4 border-red",
-  disabled: "bg-white dark:bg-black text-gray border-4 border-gray",
+    "bg-white dark:bg-black text-black dark:text-white border-2 border-black dark:border-white",
+  red: "bg-white dark:bg-black text-red border-2 border-red",
+  disabled: "bg-white dark:bg-black text-gray border-2 border-gray",
 };
 
 const SIZES = {
-  big: "w-full rounded-[64px] p-4 ",
-  medium: "rounded-[32px] p-2",
+  big: "w-full rounded-lg px-4 py-2 font-semibold",
+  medium: "rounded-md px-2 py-1 text-sm",
   none: "",
 };
 

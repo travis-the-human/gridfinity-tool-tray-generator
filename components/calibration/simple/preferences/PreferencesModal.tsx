@@ -33,7 +33,7 @@ const PreferencesModal = ({
     <>
       <IconButton
         id={OPEN_PREFERENCES_BUTTON}
-        className="w-12 h-12"
+        className="w-8 h-8"
         onClick={() => {
           setIsOpen(true);
         }}

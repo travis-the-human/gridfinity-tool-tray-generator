@@ -34,7 +34,7 @@ const RedoButton = ({}: Props) => {
       {canRedo() && (
         <IconButton
           id={id}
-          className="px-3 py-3 mr-auto mt-2 ml-2"
+          className="mr-auto mt-1 ml-1"
           onClick={redo}
           {...withHotkey("y", true)}
         >

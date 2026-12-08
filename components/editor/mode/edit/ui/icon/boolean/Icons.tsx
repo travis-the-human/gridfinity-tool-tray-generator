@@ -12,7 +12,7 @@ const ICONS = {
       fill="#DA4167"
       stroke="currentColor"
       strokeWidth={1.5}
-      className="size-6"
+      className="size-4"
     >
       <path
         strokeLinecap="round"
@@ -43,7 +43,7 @@ const ICONS = {
       fill="none"
       stroke="currentColor"
       strokeWidth={1.5}
-      className="size-6"
+      className="size-4"
     >
       <path
         strokeLinecap="round"
@@ -82,7 +82,7 @@ const ICONS = {
       fill="none"
       stroke="currentColor"
       strokeWidth={1.5}
-      className="size-6"
+      className="size-4"
     >
       <path
         strokeLinecap="round"

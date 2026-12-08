@@ -35,6 +35,31 @@ This is a modified copy of [georgslazdans/outline-app](https://github.com/georgs
    *Download STEP* produce one file per piece in a zip, as before. The bed size is remembered in
    the browser.
 
+3. **Canvas → Organizer → Cutout editor** (Models → open or *Create model*):
+   - **Canvas** (top of the tree, one per model) is the drawer or toolbox: number of grid cells X/Y,
+     grid size (42 mm standard) and usable depth. The editor shows it as a floor with grid cells
+     and the walls up to the depth, and fits the camera to it.
+   - **Organizers** (bins) sit on the canvas. *Add → Organizer* drops a new bin in the first free
+     spot. Each organizer has a cell position, size in cells, height (the label shows the maximum
+     that fits the canvas depth), lip, magnets and so on. Grid size is inherited from the canvas.
+     The properties warn when organizers overlap, stick out of the canvas or are too tall.
+   - **Cutouts** live inside an organizer (*Add → Cutout* picks a traced outline). Each has
+     depth, **clearance** (offset around the outline), **lead-in chamfer** (45° around the top
+     edge) and an optional **finger notch** (diameter, depth, X/Y offset from the outline centre).
+     Holes in an outline stay as islands. Cutouts from older models have no options until
+     *Cutout options* is ticked, so their geometry stays exactly as before.
+   - **Split lines are picked in the 3D view.** Select an organizer, click *Split*, then click the
+     grid lines floating above that bin. Hovering previews the cut, and clicking adds or removes
+     it. *Auto split for bed* still fills them in from the printer bed size.
+   - *Render* shows the finished parts in place. *Download STL / STEP* gives one file per
+     organizer, or per split piece.
+   - Older single-bin models open as a canvas holding one organizer with the old items inside,
+     and produce the same geometry.
+4. **Desktop layout:** item tree on the left, the 3D view taking all remaining space, actions as a
+   horizontal bar under it, and the selected item's properties below that in columns. Buttons,
+   icons, fields and labels are smaller across the app, and the editor and calibration screens use
+   the full window width.
+
 ## Run it locally
 
 Requirements: **Node.js 20 or 22 LTS** (includes npm) and **git**. Any OS works.
@@ -140,6 +165,13 @@ image.
 
 ## Known limitations
 
+- The canvas only arranges organizers on whole grid cells. Free-form placement of bins is not
+  supported.
+- The finger notch is a round vertical pocket. Other shapes, such as a slot across the tool, are
+  not offered yet.
+- Chamfer and clearance use rounded offsets of the traced outline. Very small details (below the
+  clearance) are smoothed over.
+
 - Grid detection assumes a flat grid and a lens without strong barrel distortion. If the fit
   error is too large it refuses and asks for manual corners rather than guessing.
 - Detection cannot know the pitch. If only the thick major lines are visible in the photo, it
@@ -159,6 +191,15 @@ image.
 - The fit check uses nominal grid size (cells × 42 mm), which is slightly conservative.
 
 ## Files changed
+
+New (editor): `lib/replicad/model/item/canvas/` (Canvas, CanvasLayout),
+`lib/replicad/model/Children.ts`, `lib/replicad/model/Migration.ts` (+ tests),
+`lib/replicad/model/item/contour/CutoutParams.ts`, `lib/replicad/draw/Cutout.ts`,
+`components/editor/mode/edit/EditPanels.tsx`, `components/editor/mode/edit/canvas/CanvasFloor.tsx`,
+`components/editor/mode/edit/params/canvas/CanvasEdit.tsx`,
+`components/editor/mode/edit/modifications/SplitCutPicker.tsx` + `useSplitCutInteraction.ts`,
+`components/editor/scene/FitCameraToCanvas.tsx`, `components/MainContainer.tsx`,
+`components/editor/mode/edit/ui/action/add/AddOrganizer.tsx`.
 
 New: `lib/opencv/grid/` (GridLattice, GridDetector, GridWorker, useGridDetection + tests),
 `lib/calibration/CalibrationSheet.ts`, `lib/opencv/processor/ManualCorners.ts`,

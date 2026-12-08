@@ -65,7 +65,7 @@ const ObjectOutlineFilterField = ({
             id={`${name}-${index}`}
             checked={isSelected(index)}
             onChange={() => handleCheckboxChange(index)}
-            className="border-4 rounded-[64px] bg-white dark:bg-black 
+            className="border rounded-md bg-white dark:bg-black 
           border-black dark:border-white p-1.5 pl-6 mr-6 w-8 h-8 my-auto ml-auto "
           />
         </div>

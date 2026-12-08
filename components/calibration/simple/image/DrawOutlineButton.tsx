@@ -55,7 +55,7 @@ const DrawOutlineButton = ({ icon, onClick, className }: Props) => {
     <>
       <IconButton
         id={TOGGLE_OUTLINE_BUTTON}
-        className={`px-3 py-3 ${className ?? ""}`}
+        className={`${className ?? ""}`}
         onClick={onClick}
         hotkey="h"
       >

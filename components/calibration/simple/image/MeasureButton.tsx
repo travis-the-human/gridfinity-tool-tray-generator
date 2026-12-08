@@ -39,7 +39,7 @@ const MeasureButton = ({ active, onClick, tooltip }: Props) => {
       <IconButton
         id={MEASURE_BUTTON}
         dataTestId="measure-button"
-        className={`px-3 py-3 ${
+        className={`${
           active ? "!bg-blue-600 !border-blue-600 !text-white" : ""
         }`}
         onClick={onClick}

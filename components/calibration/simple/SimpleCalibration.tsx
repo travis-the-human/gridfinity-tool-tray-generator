@@ -35,7 +35,7 @@ const SimpleCalibration = ({
     <>
       <SettingStepProvider settings={settings}>
         <div className="flex flex-col gap-4 xl:flex-row flex-grow">
-          <div className="xl:w-1/2">
+          <div className="xl:w-2/3">
             <OutlineImageSelector
               dictionary={dictionary}
               settings={settings}
@@ -45,7 +45,7 @@ const SimpleCalibration = ({
               <ExportFileButtons dictionary={dictionary}></ExportFileButtons>
             </div>
           </div>
-          <div className="xl:h-[calc(100vh-15rem)] overflow-auto xl:w-1/2">
+          <div className="xl:h-[calc(100vh-12rem)] overflow-auto xl:w-1/3">
             <SimpleSettingsEditor
               dictionary={dictionary}
               settings={settings}

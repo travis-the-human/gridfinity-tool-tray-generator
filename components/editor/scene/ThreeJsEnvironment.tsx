@@ -3,6 +3,8 @@
 import { Dictionary } from "@/app/dictionaries";
 import React, { ForwardedRef, forwardRef, ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
+import { useEditorContext } from "../EditorContext";
+import EditorMode from "../mode/EditorMode";
 
 import { Sky } from "@react-three/drei";
 import { Object3D, Vector3 } from "three";
@@ -11,6 +13,20 @@ import CameraControls from "./CameraControls";
 type Props = {
   dictionary: Dictionary;
   children: ReactNode;
+};
+
+// The millimetre grid helps when editing contour points; elsewhere the
+// canvas floor shows the drawer grid instead.
+const SceneGrid = () => {
+  const { editorMode } = useEditorContext();
+  if (editorMode != EditorMode.CONTOUR_EDIT) return null;
+  return (
+    <gridHelper
+      args={[100, 200]}
+      scale={[0.1, 0.1, 0.1]}
+      rotation={[Math.PI / 2, 0, 0]}
+    ></gridHelper>
+  );
 };
 
 const ThreeJsEnvironment = forwardRef(function ThreeJsEnvironment(
@@ -36,11 +52,7 @@ const ThreeJsEnvironment = forwardRef(function ThreeJsEnvironment(
         {children}
 
         <Sky />
-        <gridHelper
-          args={[100, 200]}
-          scale={[0.1, 0.1, 0.1]}
-          rotation={[Math.PI / 2, 0, 0]}
-        ></gridHelper>
+        <SceneGrid></SceneGrid>
       </Canvas>
     </>
   );

@@ -17,6 +17,7 @@ import { Context } from "@/context/DetailsContext";
 import { useUserPreference } from "@/lib/preferences/useUserPreference";
 import UserPreference from "@/lib/preferences/UserPreference";
 import { modifyContourList } from "@/lib/data/contour/ContourPoints";
+import { defaultCutoutParams } from "@/lib/replicad/model/item/contour/CutoutParams";
 
 type Props = {
   dictionary: Dictionary;
@@ -49,12 +50,17 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
       forModelData(modelData);
 
     const parentId = parentIdForObjectCreation(selectedItem);
-    let item = contourItemFromContext(detailsContext, contourIndex, height);
-    if (!parentId) {
-      const gridfinityHeight = gridfinityHeightOf(modelData);
+    let item = {
+      ...contourItemFromContext(detailsContext, contourIndex, height),
+      name: detailsContext.details.name || "Cutout",
+      cutout: defaultCutoutParams(),
+    };
+    const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
+    if (parent?.type == ItemType.Gridfinity) {
+      // Cutouts start at the top surface of their organizer.
       item = {
         ...item,
-        translation: { x: 0, y: 0, z: gridfinityHeight },
+        translation: { x: 0, y: 0, z: gridfinityHeightOf(modelData, parentId) },
       };
     }
     if (autoScale) {
@@ -76,8 +82,8 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
         id={"add-contour-button"}
         onClick={openContourDialog}
         icon={getItemTypeIconFor(ItemType.Contour)}
-        label="Contour"
-        tooltip="Add Contour"
+        label="Cutout"
+        tooltip="Add a traced outline as a cutout in the selected organizer"
       ></ActionButton>
 
       <ContourImportDialog

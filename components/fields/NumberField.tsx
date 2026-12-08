@@ -77,14 +77,14 @@ const NumberField = ({
   return (
     <div className={"flex flex-col " + className}>
       {label && (
-        <label className="ml-4 mb-0.5" htmlFor={name}>
+        <label className="ml-1 mb-0.5" htmlFor={name}>
           {label}
         </label>
       )}
       <div className="flex flex-row">
         {slider && (
           <input
-            className="flex-grow ml-2 mr-4"
+            className="flex-grow mr-2"
             type="range"
             id={name + sliderSuffix}
             name={name + sliderSuffix}
@@ -98,8 +98,8 @@ const NumberField = ({
 
         <input
           className={
-            `border-4 rounded-[64px] bg-white dark:bg-black border-black dark:border-white 
-          p-1.5 pl-4 w-20 ` + inputClass
+            `border rounded-md bg-white dark:bg-black border-black dark:border-white 
+          px-2 py-0.5 text-sm ` + inputClass
           }
           id={name}
           type="number"

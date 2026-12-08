@@ -1,4 +1,5 @@
 enum ItemType {
+  Canvas = "canvas",
   Primitive = "primitive",
   Contour = "contour",
   Gridfinity = "gridfinity",

@@ -5,6 +5,7 @@ import { useEditorContext } from "../../EditorContext";
 import { Select } from "@react-three/drei";
 import { useModelDataContext } from "../../ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
+import ItemType from "@/lib/replicad/model/ItemType";
 
 type Props = {
   children: ReactNode;
@@ -35,6 +36,14 @@ const CanvasSelection = ({ children }: Props) => {
       const { haveSameParentsAs, haveNestedSibling } =
         forModelData(modelData).doesItem(itemId);
       const parentId = forModelData(modelData).findParentId(itemId);
+      const parent = parentId
+        ? forModelData(modelData).findById(parentId)
+        : undefined;
+      // Organizers sit directly on the canvas: one click selects them.
+      if (parent?.type == ItemType.Canvas) {
+        setSelectedId(itemId);
+        return;
+      }
       if (parentId) {
         if (parentId == selectedId) {
           setSelectedId(itemId);

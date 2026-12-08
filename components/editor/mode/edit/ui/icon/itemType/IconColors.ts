@@ -1,6 +1,7 @@
 import ItemType from "@/lib/replicad/model/ItemType";
 
 const COLORS = {
+  [ItemType.Canvas]: "#0D0D0E",
   [ItemType.Gridfinity]: "#DA4167",
   [ItemType.Primitive]: "#1296b6",
   [ItemType.Contour]: "#2c7d94",

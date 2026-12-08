@@ -58,7 +58,7 @@ const ExportDropdown = ({ context, dictionary }: Props) => {
     };
   }, []);
 
-  const buttonClass = "h-16 p-0";
+  const buttonClass = "h-8 px-2 py-0 text-sm font-semibold";
   return (
     <>
       <Button

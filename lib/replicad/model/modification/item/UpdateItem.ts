@@ -1,30 +1,24 @@
 import Item from "../../Item";
-import Modification from "../../item/Modification";
-import ItemType from "../../ItemType";
+import {
+  childItemsOf,
+  modificationsOf,
+  withChildItems,
+  withModifications,
+} from "../../Children";
 
 const updateItem = (item: Item, items: Item[]): Item[] => {
   return items.map((it) => {
     if (it.id == item.id) {
       return item;
-    } else {
-      if (it.type == ItemType.Group) {
-        return {
-          ...it,
-          items: updateItem(item, it.items),
-        };
-      } else if (
-        (it.type == ItemType.Gridfinity || it.type == ItemType.Contour) &&
-        it.modifications
-      ) {
-        return {
-          ...it,
-          modifications: updateItem(item, it.modifications) as (Item &
-            Modification)[],
-        };
-      } else {
-        return it;
-      }
     }
+    let result = it;
+    const children = childItemsOf(result);
+    if (children) result = withChildItems(result, updateItem(item, children));
+    const modifications = modificationsOf(result);
+    if (modifications) {
+      result = withModifications(result, updateItem(item, modifications));
+    }
+    return result;
   });
 };
 

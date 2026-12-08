@@ -8,15 +8,26 @@ import { drawPrimitive } from "./Primitives";
 import ReplicadModelData from "./ReplicadModelData";
 import { drawText } from "replicad";
 import TextItem from "../model/item/TextItem";
+import BooleanOperation from "../model/BooleanOperation";
+import { drawCutout } from "./Cutout";
 
-type DrawableItem = Gridfinity | Contour | Primitive | TextItem;
+type DrawableItem = (Gridfinity | Contour | Primitive | TextItem) & {
+  booleanOperation?: BooleanOperation;
+};
+
+const isPocket = (item: DrawableItem) =>
+  item.booleanOperation == undefined || item.booleanOperation == BooleanOperation.CUT;
 
 export const drawItem = (item: DrawableItem): ReplicadModelData => {
   switch (item.type) {
     case ItemType.Gridfinity:
       return gridfinityBox(item.params);
     case ItemType.Contour:
-      const { points, height, modifications } = item;
+      const { points, height, modifications, cutout } = item;
+      const hasShell = modifications && modifications.length > 0;
+      if (cutout && !hasShell && isPocket(item)) {
+        return drawCutout(points, height, cutout);
+      }
       return drawShadow(points, height, modifications);
     case ItemType.Primitive:
       return drawPrimitive(item.params);

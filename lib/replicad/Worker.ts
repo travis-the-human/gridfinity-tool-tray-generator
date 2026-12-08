@@ -37,6 +37,9 @@ const processItem = async (item: Item) => {
   if (item.type == ItemType.ContourShell) {
     throw new Error("Contour Shell is not supported!");
   }
+  if (item.type == ItemType.Canvas) {
+    throw new Error("Canvas is drawn by the viewer, not the CAD worker!");
+  }
   console.debug("Processing item", item.id, item.type);
 
   return asResult([drawItem(item)]);

@@ -1,6 +1,5 @@
 import Item from "./Item";
-import ItemGroup from "./item/ItemGroup";
-import ItemType from "./ItemType";
+import { childItemsOf } from "./Children";
 
 type ModelData = {
   items: Item[];
@@ -12,9 +11,8 @@ export const ungroupedItemsOf = (groupedItems: Item[]): Item[] => {
   const addItems = (items: Item[]) => {
     items.forEach((item) => {
       ungroupedItems.push(item);
-      if (item.type == ItemType.Group) {
-        addItems(item.items);
-      }
+      const children = childItemsOf(item);
+      if (children) addItems(children);
     });
   };
   addItems(groupedItems);
@@ -26,24 +24,7 @@ export const findById = (
   id?: string
 ): Item | undefined => {
   if (!id) return;
-
-  const find = (items: Item[]): Item | undefined => {
-    const result = items.find((it) => it.id == id);
-    if (result) {
-      return result;
-    } else {
-      const groups: (Item & ItemGroup)[] = items
-        .filter((it) => it.type == ItemType.Group)
-        .map((it) => it as Item & ItemGroup);
-      const groupItems = groups
-        .map((it) => find(it.items))
-        .filter((it) => !!it);
-      if (groupItems.length > 0) {
-        return groupItems[0];
-      }
-    }
-  };
-  return find(modelData.items);
+  return ungroupedItemsOf(modelData.items).find((it) => it.id == id);
 };
 
 export default ModelData;

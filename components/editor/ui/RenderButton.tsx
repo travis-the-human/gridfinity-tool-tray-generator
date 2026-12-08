@@ -28,11 +28,12 @@ const RenderButton = ({ dictionary }: Props) => {
     <>
       <Button
         id={id}
-        className="mt-2"
+        size="medium"
+        className="px-4"
         onClick={onFullRenderButton}
         {...withHotkey("r", true)}
       >
-        <label>{editorMode == EditorMode.RESULT ? "Edit" : "Render"}</label>
+        <span>{editorMode == EditorMode.RESULT ? "Back to edit" : "Render"}</span>
         <Tooltip anchorSelect={"#" + id} place="top">
           {editorMode == EditorMode.RESULT ? "Edit" : "Render"} (Ctrl + R)
         </Tooltip>

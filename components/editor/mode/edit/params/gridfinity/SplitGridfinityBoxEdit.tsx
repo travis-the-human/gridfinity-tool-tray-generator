@@ -2,32 +2,28 @@
 
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import Item from "@/lib/replicad/model/Item";
-import ItemType from "@/lib/replicad/model/ItemType";
-import GridfinityGrid from "./grid/GridfinityGrid";
-import Gridfinity from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import { SplitModification } from "@/lib/replicad/model/item/gridfinity/SplitModification";
 import PrinterBedSplit from "./PrinterBedSplit";
+import { activeOrganizerOf } from "../../GridfinitySplitContext";
 
 type Props = {
   item: Item & SplitModification;
   onItemChange: (item: Item) => void;
 };
 
-const SplitGridfinityBoxEdit = ({ item, onItemChange }: Props) => {
+const SplitGridfinityBoxEdit = ({ item }: Props) => {
   const { modelData } = useModelDataContext();
-  const gridfinity = modelData.items.find(
-    (it) => it.type == ItemType.Gridfinity
-  ) as Item & Gridfinity;
+  const gridfinity = activeOrganizerOf(modelData, item.id);
+  if (!gridfinity) return null;
 
   return (
     <>
-      <h2 className="">Split Grid</h2>
-      <div className="p-4">
-        <GridfinityGrid
-          xCount={gridfinity!.params.xSize}
-          yCount={gridfinity!.params.ySize}
-        ></GridfinityGrid>
-        <PrinterBedSplit params={gridfinity!.params}></PrinterBedSplit>
+      <p className="span-all text-sm">
+        Click the grid lines on top of the organizer in the 3D view to add or
+        remove split lines, or let the printer bed size decide.
+      </p>
+      <div className="span-all">
+        <PrinterBedSplit params={gridfinity.params}></PrinterBedSplit>
       </div>
     </>
   );

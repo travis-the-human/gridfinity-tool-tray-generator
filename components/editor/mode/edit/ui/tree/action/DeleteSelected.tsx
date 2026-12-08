@@ -21,8 +21,9 @@ const DeleteSelected = ({ dictionary, item }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
   const { setSelectedId, withHotkey } = useEditorContext();
 
+  // The canvas is the root of every model and cannot be removed.
   const isGridfinity = () => {
-    return item?.type == ItemType.Gridfinity;
+    return item?.type == ItemType.Canvas;
   };
 
   const onRemoveItem = () => {
@@ -38,7 +39,7 @@ const DeleteSelected = ({ dictionary, item }: Props) => {
       {item && !isGridfinity() && (
         <Button
           id={id}
-          className="!w-8 !p-1 !text-red"
+          className="!w-6 !h-6 !p-0.5 !text-red"
           onClick={onRemoveItem}
           {...withHotkey("Delete")}
         >

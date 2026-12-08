@@ -12,12 +12,14 @@ import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import GroupedItem from "./GroupedItem";
 import TreeElementList from "./TreeElementList";
 import ModelData from "@/lib/replicad/model/ModelData";
+import { childItemsOf, modificationsOf } from "@/lib/replicad/model/Children";
 
 type Props = {
   dictionary: Dictionary;
 };
 
 const NON_DRAGGABLE_TYPES = [
+  ItemType.Canvas,
   ItemType.Gridfinity,
   ItemType.GridfinitySplit,
   ItemType.ContourShell,
@@ -34,6 +36,7 @@ const nonDraggableIdsOf = (modelData: ModelData) => {
       .map((it) => it.id);
   };
   return [
+    ...itemIdsWith(ItemType.Canvas),
     ...itemIdsWith(ItemType.Gridfinity),
     ...itemIdsWith(ItemType.GridfinitySplit),
     ...itemIdsWith(ItemType.ContourShell),
@@ -54,14 +57,13 @@ const ItemTree = ({ dictionary }: Props) => {
           localIndex: localIndex,
         });
         localIndex += 1;
-        if (item.type == ItemType.Gridfinity && item.modifications) {
-          processGroup(item.modifications, groupLevel + 1);
+        const modifications = modificationsOf(item);
+        if (modifications) {
+          processGroup(modifications, groupLevel + 1);
         }
-        if (item.type == ItemType.Contour && item.modifications) {
-          processGroup(item.modifications, groupLevel + 1);
-        }
-        if (item.type == ItemType.Group) {
-          processGroup(item.items, groupLevel + 1);
+        const children = childItemsOf(item);
+        if (children) {
+          processGroup(children, groupLevel + 1);
         }
       });
     };
@@ -77,7 +79,8 @@ const ItemTree = ({ dictionary }: Props) => {
     const { getById, moveToGroup, moveToNewGroup } = forModelData(modelData);
     const item = getById(sourceId);
     const targetItem = getById(targetId);
-    if (targetItem.type == ItemType.Group) {
+    if (targetItem.type == ItemType.Canvas) return;
+    if (targetItem.type == ItemType.Group || targetItem.type == ItemType.Gridfinity) {
       setModelData(
         moveToGroup(item, targetItem),
         EditorHistoryType.OBJ_REORDER
@@ -99,6 +102,10 @@ const ItemTree = ({ dictionary }: Props) => {
       return;
     }
     const parentId = findParentId(targetItem.id);
+    // Only organizers live directly on the canvas.
+    if (parentId && getById(parentId).type == ItemType.Canvas) {
+      return;
+    }
 
     let updatedData: ModelData;
     if (doesItem(sourceItem.id).haveSameParentsAs(targetItem.id)) {
@@ -109,20 +116,15 @@ const ItemTree = ({ dictionary }: Props) => {
       );
     } else {
       if (parentId) {
-        const group = getById(parentId) as Item & ItemGroup;
-        const lastElementIndex = group.items.length;
+        const group = getById(parentId);
+        const lastElementIndex = (childItemsOf(group) ?? []).length;
         updatedData = forModelData(modelData)
           .useChaining()
           .moveToGroup(sourceItem, group)
           .reorderItems(lastElementIndex, target.localIndex, group.id)
           .getData();
       } else {
-        const lastElementIndex = modelData.items.length;
-        updatedData = forModelData(modelData)
-          .useChaining()
-          .moveToRoot(sourceItem)
-          .reorderItems(lastElementIndex, target.localIndex)
-          .getData();
+        return;
       }
     }
     setModelData(updatedData, EditorHistoryType.OBJ_REORDER);
@@ -173,7 +175,7 @@ const ItemTree = ({ dictionary }: Props) => {
 
   return (
     <>
-      <div className="w-full border rounded h-[12.4rem] overflow-y-scroll">
+      <div className="w-full h-full overflow-y-auto">
         <DragDropContext onDragEnd={onDragEnd}>
           <Droppable droppableId="item-tree" isCombineEnabled={true}>
             {(provided, snapshot) => (

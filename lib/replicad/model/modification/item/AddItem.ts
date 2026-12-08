@@ -1,19 +1,15 @@
 import Item from "../../Item";
-import ItemGroup from "../../item/ItemGroup";
+import { childItemsOf, withChildItems } from "../../Children";
 import updateItem from "./UpdateItem";
 
-const addItem = (
-  item: Item,
-  items: Item[],
-  group?: Item & ItemGroup,
-): Item[] => {
+const addItem = (item: Item, items: Item[], group?: Item): Item[] => {
   if (!group) {
     return [...items, item];
   } else {
-    const updatedGroup = {
-      ...group,
-      items: [...group.items, item],
-    };
+    const updatedGroup = withChildItems(group, [
+      ...(childItemsOf(group) ?? []),
+      item,
+    ]);
     return updateItem(updatedGroup, items);
   }
 };

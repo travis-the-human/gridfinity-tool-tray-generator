@@ -73,7 +73,7 @@ const SettingGroup = ({
         <h3 className="my-auto">{settingLabel(name)}</h3>
         {!expanded && !isDisabled() ? (
           <IconButton
-            className="ml-auto w-10 justify-center font-bold text-2xl"
+            className="ml-auto w-7 h-7 justify-center font-bold"
             onClick={onStepSelected}
           >
             <ChevronDownIcon />

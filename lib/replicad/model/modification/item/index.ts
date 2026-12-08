@@ -27,7 +27,7 @@ const itemModificationsFor = (data: ModelData) => {
     addItem: (item: Item, groupId?: string): ModelData => {
       let group;
       if (groupId) {
-        group = forModelData(data).findById(groupId) as Item & ItemGroup;
+        group = forModelData(data).findById(groupId);
       }
       return {
         ...data,

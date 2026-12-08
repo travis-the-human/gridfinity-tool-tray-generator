@@ -23,7 +23,7 @@ const EditGridfinityGroup = ({ dictionary, selectedItem }: Props) => {
   return (
     <>
       {selectedItem && canAddModification() && (
-        <ActionGroup dictionary={dictionary} name={"Gridfinity"}>
+        <ActionGroup dictionary={dictionary} name={"Organizer"}>
           <SplitGridfinityBox
             dictionary={dictionary}
             item={selectedItem as Item & Gridfinity}

@@ -79,11 +79,12 @@ const SaveModel = ({ dictionary, canvasRef }: Props) => {
     <>
       <Button
         id={id}
-        className="mt-2"
+        size="medium"
+        className="px-4"
         onClick={onSaveModel}
         {...withHotkey("s", true)}
       >
-        <label>Save Model</label>
+        <span>Save</span>
         <Tooltip anchorSelect={"#" + id} place="top">
           Save Model (Ctrl + S)
         </Tooltip>

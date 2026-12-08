@@ -18,7 +18,10 @@ import Item from "@/lib/replicad/model/Item";
 import deepEqual from "@/lib/utils/Objects";
 import ModelData from "@/lib/replicad/model/ModelData";
 import Point from "@/lib/data/Point";
-import Gridfinity from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import Gridfinity, {
+  organizerOf,
+} from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import { useEditorContext } from "../../EditorContext";
 import { SplitModification } from "@/lib/replicad/model/item/gridfinity/SplitModification";
 import Modification from "@/lib/replicad/model/item/Modification";
 
@@ -39,12 +42,18 @@ const GridfinitySplitContext = createContext<
   GridfinitySplitContextType | undefined
 >(undefined);
 
+// The organizer being split: the one owning the selected item (usually
+// its split modification), or the first organizer.
+export const activeOrganizerOf = (
+  modelData: ModelData,
+  selectedId?: string
+): (Item & Gridfinity) | undefined => organizerOf(modelData, selectedId);
+
 const getSplitItem = (
-  modelData: ModelData
+  modelData: ModelData,
+  selectedId?: string
 ): Modification & SplitModification => {
-  const gridfinity = modelData.items.find(
-    (it) => it.type == ItemType.Gridfinity
-  ) as Item & Gridfinity;
+  const gridfinity = activeOrganizerOf(modelData, selectedId);
   const split = gridfinity?.modifications?.find(
     (it) => it.type == ItemType.GridfinitySplit
   ) as Modification & SplitModification;
@@ -60,19 +69,18 @@ export const GridfinitySplitContextProvider = ({
   const [selected, setSelected] = useState<SplitCut[]>([]);
 
   const { modelData, setModelData } = useModelDataContext();
+  const { selectedId } = useEditorContext();
 
   useEffect(() => {
-    const split = getSplitItem(modelData);
+    const split = getSplitItem(modelData, selectedId);
     if (split && !deepEqual(split.cuts, selected)) {
       setSelected(split.cuts);
     }
-  }, [modelData, selected]);
+  }, [modelData, selected, selectedId]);
 
   const updateHighlight = useCallback(
     (modelData: ModelData, splitCuts: SplitCut[]) => {
-      const gridfinity = modelData.items.find(
-        (it) => it.type == ItemType.Gridfinity
-      ) as Item & Gridfinity;
+      const gridfinity = activeOrganizerOf(modelData, selectedId);
       const gridfinityParams = gridfinity?.params;
       if (gridfinityParams && highlighted) {
         const { xSize, ySize } = gridfinityParams;
@@ -98,13 +106,13 @@ export const GridfinitySplitContextProvider = ({
         }
       }
     },
-    [highlighted]
+    [highlighted, selectedId]
   );
 
   const updateSelected = useCallback(
     (splitCuts: SplitCut[]) => {
       const { updateItem } = forModelData(modelData);
-      const split = getSplitItem(modelData);
+      const split = getSplitItem(modelData, selectedId);
       const updatedSplit = { ...split, cuts: splitCuts } as Item &
         SplitModification;
       setModelData(
@@ -114,7 +122,7 @@ export const GridfinitySplitContextProvider = ({
       );
       updateHighlight(modelData, splitCuts);
     },
-    [modelData, setModelData, updateHighlight]
+    [modelData, selectedId, setModelData, updateHighlight]
   );
 
   return (

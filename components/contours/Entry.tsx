@@ -55,7 +55,7 @@ const Entry = ({ context, dictionary, onDelete }: Props) => {
   };
 
   const dateString = context.addDate?.toLocaleDateString();
-  const buttonClass = "h-16 p-0";
+  const buttonClass = "h-8 px-2 py-0 text-sm font-semibold";
   return (
     <div className="flex flex-col border border-black dark:border-white rounded-[16px] p-3 w-full h-full">
       <div className="flex flex-row grow">

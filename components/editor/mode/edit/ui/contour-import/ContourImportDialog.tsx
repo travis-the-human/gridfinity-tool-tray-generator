@@ -77,7 +77,7 @@ const ContourImportDialog = ({
           onSelect={onDetailsContextSelect}
         ></DetailsContextContourSelect>
         <NumberField
-          label={"Shadow Height"}
+          label={"Cutout depth (mm)"}
           name={"shadow-height"}
           value={shadowHeight}
           onChange={onHeightChange}
@@ -89,7 +89,7 @@ const ContourImportDialog = ({
           onClick={onImport}
           style={detailsContext ? "primary" : "disabled"}
         >
-          <label>Import Contour</label>
+          <span>Add cutout</span>
         </Button>
       </Modal>
     </>

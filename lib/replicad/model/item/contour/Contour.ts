@@ -18,6 +18,7 @@ import {
 import Point from "@/lib/data/Point";
 import { paperDimensionsOfDetailsContext } from "@/lib/opencv/PaperSettings";
 import { ItemModification } from "../Modification";
+import CutoutParams from "./CutoutParams";
 
 type Contour = {
   type: ItemType.Contour;
@@ -26,6 +27,8 @@ type Contour = {
   offset: Point;
   detailsContextId?: number;
   modifications?: ItemModification[];
+  // Pocket options; absent on contours from older models.
+  cutout?: CutoutParams;
 };
 
 const offsetOf = (contourOutline: ContourOutline, context: Context): Point => {

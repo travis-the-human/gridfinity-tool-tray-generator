@@ -1,7 +1,6 @@
 "use client";
 
 import { Dictionary } from "@/app/dictionaries";
-import Button from "@/components/Button";
 import React, { ReactNode } from "react";
 import { Tooltip } from "react-tooltip";
 
@@ -15,8 +14,10 @@ type Props = {
   className?: string;
   hotkey?: string;
   hotkeyCtrl?: boolean;
+  disabled?: boolean;
 };
 
+// Compact toolbar button: small icon with the label beside it.
 const ActionButton = ({
   id,
   onClick,
@@ -24,29 +25,44 @@ const ActionButton = ({
   label,
   tooltip,
   className,
-  dictionary,
   hotkey,
   hotkeyCtrl,
+  disabled,
 }: Props) => {
+  React.useEffect(() => {
+    if (!hotkey || disabled) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const ctrlMatches = hotkeyCtrl ? event.ctrlKey : true;
+      if (event.key === hotkey && ctrlMatches) {
+        event.preventDefault();
+        onClick();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [hotkey, hotkeyCtrl, onClick, disabled]);
+
   return (
     <>
-      <Button
+      <button
         id={id}
+        type="button"
         onClick={onClick}
-        style="secondary"
-        size="medium"
-        className={"w-24 hover:bg-gray " + className}
-        hotkey={hotkey}
-        hotkeyCtrl={hotkeyCtrl}
+        disabled={disabled}
+        className={
+          "flex flex-row items-center gap-1 h-8 px-2 rounded-md border border-black/20 dark:border-white/30 " +
+          "text-sm whitespace-nowrap hover:bg-gray/30 disabled:opacity-40 " +
+          (className ?? "")
+        }
       >
-        <div className="size-12 mx-auto">{icon}</div>
-        <span>{label}</span>
-        {tooltip && (
-          <Tooltip anchorSelect={"#" + id} place="top">
-            {tooltip}
-          </Tooltip>
-        )}
-      </Button>
+        {icon && <span className="size-5 shrink-0">{icon}</span>}
+        {label && <span>{label}</span>}
+      </button>
+      {tooltip && (
+        <Tooltip anchorSelect={"#" + id} place="top">
+          {tooltip}
+        </Tooltip>
+      )}
     </>
   );
 };

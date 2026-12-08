@@ -80,11 +80,10 @@ const PrinterBedSplit = ({ params }: Props) => {
   const tooLarge = currentPieces.filter((it) => !it.fits).length;
 
   return (
-    <div className="flex flex-col gap-2 mt-2" id="printer-bed-split">
-      <h3>Printer bed</h3>
-      <div className="flex flex-row gap-2">
+    <div className="flex flex-row flex-wrap items-start gap-x-6 gap-y-2" id="printer-bed-split">
+      <div className="flex flex-row items-end gap-2">
         <EditField
-          className="w-full"
+          className="w-24"
           value={bed.width}
           onChange={handleChange("width")}
           label={"Bed X (mm)"}
@@ -92,39 +91,26 @@ const PrinterBedSplit = ({ params }: Props) => {
           numberRange={{ min: 10, max: 2000, step: 1 }}
         ></EditField>
         <EditField
-          className="w-full"
+          className="w-24"
           value={bed.depth}
           onChange={handleChange("depth")}
           label={"Bed Y (mm)"}
           name={"bedDepth"}
           numberRange={{ min: 10, max: 2000, step: 1 }}
         ></EditField>
-      </div>
-      <EditField
-        value={bed.margin}
-        onChange={handleChange("margin")}
-        label={"Edge margin (mm)"}
-        name={"bedMargin"}
-        numberRange={{ min: 0, max: 100, step: 0.5 }}
-        tooltip="Space kept free on each side of the bed (skirt, brim, clips)."
-      ></EditField>
-
-      <p className="text-sm">
-        {plan.possible
-          ? plan.pieces.length == 1
-            ? "The bin fits on this bed without splitting."
-            : `Fits in ${plan.pieces.length} pieces: columns ${plan.columns
-                .map(format)
-                .join(" + ")} × rows ${plan.rows.map(format).join(" + ")} cells.`
-          : "A single grid cell does not fit on this bed."}
-      </p>
-
-      <div className="flex flex-row gap-2">
+        <EditField
+          className="w-24"
+          value={bed.margin}
+          onChange={handleChange("margin")}
+          label={"Margin (mm)"}
+          name={"bedMargin"}
+          numberRange={{ min: 0, max: 100, step: 0.5 }}
+          tooltip="Space kept free on each side of the bed (skirt, brim, clips)."
+        ></EditField>
         <Button
           id="auto-split-bed"
           type="button"
           size="medium"
-          className="grow"
           style={plan.possible ? "primary" : "disabled"}
           onClick={plan.possible ? onAutoSplit : undefined}
         >
@@ -142,22 +128,29 @@ const PrinterBedSplit = ({ params }: Props) => {
       </div>
 
       <div className="text-sm" id="split-pieces">
-        <p className="font-semibold">
-          {currentPieces.length} piece{currentPieces.length == 1 ? "" : "s"}
-          {tooLarge > 0 ? ` (${tooLarge} too large for the bed)` : ""}
+        <p>
+          {plan.possible
+            ? plan.pieces.length == 1
+              ? "Fits the bed without splitting."
+              : `Bed needs ${plan.pieces.length} pieces (columns ${plan.columns
+                  .map(format)
+                  .join(" + ")} × rows ${plan.rows.map(format).join(" + ")} cells).`
+            : "A single grid cell does not fit on this bed."}
         </p>
-        <ul>
-          {currentPieces.map((it, index) => (
-            <li
-              key={`${it.minX}-${it.minY}`}
-              className={it.fits ? "" : "text-red"}
-            >
-              {index + 1}: {format(it.maxX - it.minX)}×{format(it.maxY - it.minY)} cells ·{" "}
-              {format(it.widthMm)}×{format(it.depthMm)} mm
-              {it.fits ? (it.rotated ? " · rotate 90° on bed" : "") : " · too large"}
-            </li>
-          ))}
-        </ul>
+        <p className="font-semibold">
+          Now {currentPieces.length} piece{currentPieces.length == 1 ? "" : "s"}
+          {tooLarge > 0 ? ` (${tooLarge} too large for the bed)` : ""}:{" "}
+          <span className="font-normal">
+            {currentPieces
+              .map(
+                (it, index) =>
+                  `${index + 1}) ${format(it.maxX - it.minX)}×${format(it.maxY - it.minY)} cells, ` +
+                  `${format(it.widthMm)}×${format(it.depthMm)} mm` +
+                  (it.fits ? (it.rotated ? " rotated" : "") : " TOO LARGE")
+              )
+              .join(" · ")}
+          </span>
+        </p>
       </div>
     </div>
   );

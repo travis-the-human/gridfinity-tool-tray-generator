@@ -8,6 +8,7 @@ import BooleanOperation, {
 } from "@/lib/replicad/model/BooleanOperation";
 import Item from "@/lib/replicad/model/Item";
 import ItemGroup from "@/lib/replicad/model/item/ItemGroup";
+import ItemType from "@/lib/replicad/model/ItemType";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import React, { ChangeEvent } from "react";
 
@@ -23,7 +24,12 @@ const BooleanOperationEdit = ({ dictionary, item, onItemChange }: Props) => {
   const isFirstElementOfGroup = (): boolean => {
     const parentId = forModelData(modelData).findParentId(item.id);
     if (parentId) {
-      const group = forModelData(modelData).getById(parentId) as ItemGroup;
+      const parent = forModelData(modelData).getById(parentId);
+      // Inside an organizer the bin itself is the base shape, so every
+      // child can choose to cut or add.
+      if (parent.type == ItemType.Gridfinity) return false;
+      if (parent.type == ItemType.Canvas) return true;
+      const group = parent as Item & ItemGroup;
       return group.items[0].id == item.id;
     } else {
       return modelData.items[0].id == item.id;

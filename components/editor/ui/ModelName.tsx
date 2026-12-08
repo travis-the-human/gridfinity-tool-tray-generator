@@ -37,6 +37,7 @@ const ModelName = ({ dictionary }: Props) => {
         onNameChanged={handleNameChange}
         onBlur={handleBlur}
         onFocus={handleFocus}
+        compact
       ></NameEditField>
     </>
   );

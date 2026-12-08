@@ -34,8 +34,9 @@ const AddPrimitive = ({ dictionary, selectedItem }: Props) => {
 
     const parentId = parentIdForObjectCreation(selectedItem);
     let primitive = primitiveOf(PrimitiveType.BOX);
-    if (!parentId) {
-      const gridfinityHeight = gridfinityHeightOf(modelData);
+    const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
+    if (!parentId || parent?.type == ItemType.Gridfinity) {
+      const gridfinityHeight = gridfinityHeightOf(modelData, parentId);
       primitive = {
         ...primitive,
         translation: defaultTranslationOf(primitive.params, gridfinityHeight),

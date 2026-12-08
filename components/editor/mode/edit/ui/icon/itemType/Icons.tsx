@@ -1,6 +1,23 @@
 import ItemType from "@/lib/replicad/model/ItemType";
 
 const ICONS = {
+  // Drawer / toolbox outline with a grid inside.
+  [ItemType.Canvas]: (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      strokeWidth={1.5}
+      stroke="currentColor"
+    >
+      <rect x="2.75" y="4.75" width="18.5" height="14.5" rx="1.5" />
+      <path
+        strokeLinecap="round"
+        d="M8.9 4.75v14.5M15.1 4.75v14.5M2.75 12h18.5"
+        strokeOpacity={0.6}
+      />
+    </svg>
+  ),
   [ItemType.Gridfinity]: (
     <svg
       xmlns="http://www.w3.org/2000/svg"

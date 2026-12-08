@@ -43,7 +43,7 @@ const TreeElement = ({
     return item.id == selectedId ? " bg-gray " : "";
   };
 
-  const groupLevelMargin = () => `${groupLevel * 2}rem`;
+  const groupLevelMargin = () => `${groupLevel * 0.9}rem`;
   const getGroupStyle: CSSProperties = {
     marginLeft: groupLevelMargin(),
   };
@@ -66,19 +66,19 @@ const TreeElement = ({
       style={getGroupStyle}
       onClick={onSelected}
     >
-      <div className="flex flex-row ml-2 mr-2">
+      <div className="flex flex-row items-center ml-1 mr-1 py-0.5 text-sm">
         {showBooleanIcon() && (
           <BooleanOperationIcon
-            className="my-auto mr-2"
+            className="my-auto mr-1"
             operation={item.booleanOperation!}
             onClick={onGroupClick}
           ></BooleanOperationIcon>
         )}
-        {!showBooleanIcon() && <div className="size-6 mr-2"></div>}
+        {!showBooleanIcon() && <div className="size-4 mr-1"></div>}
 
         <ItemTypeIcon
           className={
-            "my-auto mr-2 " +
+            "my-auto mr-1 " +
             (item.id == selectedId
               ? "dark:text-black "
               : "text-black dark:text-white")

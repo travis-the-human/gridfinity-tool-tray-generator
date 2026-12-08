@@ -235,7 +235,7 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
         </p>
         <button
           type="button"
-          className="px-4 py-1 rounded-[32px] border-4 border-black dark:border-white"
+          className="px-3 py-0.5 text-sm rounded-md border border-black dark:border-white"
           onClick={() => onChange(points.slice(0, -1))}
           disabled={points.length == 0}
         >
@@ -243,7 +243,7 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
         </button>
         <button
           type="button"
-          className="px-4 py-1 rounded-[32px] border-4 border-black dark:border-white"
+          className="px-3 py-0.5 text-sm rounded-md border border-black dark:border-white"
           onClick={() => onChange([])}
           disabled={points.length == 0}
         >

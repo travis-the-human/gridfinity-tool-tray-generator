@@ -275,7 +275,7 @@ export const OutlineImageSelector = ({ settings, dictionary }: Props) => {
         ></SelectField>
       </div>
       <OutlineImageViewer
-        className="max-h-[30vh] xl:max-h-[45vh]"
+        className="max-h-[30vh] xl:max-h-[calc(100vh-15rem)]"
         displayImageInfo={displayImageInfo}
         outlinePoints={outlinePoints}
         dictionary={dictionary}

@@ -23,7 +23,7 @@ const duplicateDocumentSvg = (
     viewBox="0 0 24 24"
     strokeWidth={1.5}
     stroke="currentColor"
-    className="size-6"
+    className="size-4"
   >
     <path
       strokeLinecap="round"
@@ -63,7 +63,7 @@ const DuplicateItem = ({ selectedItem }: Props) => {
       {canDuplicate() && (
         <Button
           id={id}
-          className="!w-8 !p-1"
+          className="!w-6 !h-6 !p-0.5"
           onClick={() => onItemDuplicate()}
           {...withHotkey("d", true)}
         >

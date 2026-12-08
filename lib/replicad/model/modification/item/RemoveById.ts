@@ -1,31 +1,24 @@
 import Item from "../../Item";
-import ItemType from "../../ItemType";
+import {
+  childItemsOf,
+  modificationsOf,
+  withChildItems,
+  withModifications,
+} from "../../Children";
 
 const deleteById = (id: string, items: Item[]): Item[] => {
   return items
+    .filter((it) => it.id != id)
     .map((it) => {
-      if (it.id == id) {
-        return null;
-      } else {
-        if (it.type == ItemType.Group) {
-          return {
-            ...it,
-            items: deleteById(id, it.items),
-          };
-        } else if (
-          (it.type == ItemType.Gridfinity || it.type == ItemType.Contour) &&
-          it.modifications
-        ) {
-          return {
-            ...it,
-            modifications: deleteById(id, it.modifications),
-          };
-        } else {
-          return it;
-        }
+      let result = it;
+      const children = childItemsOf(result);
+      if (children) result = withChildItems(result, deleteById(id, children));
+      const modifications = modificationsOf(result);
+      if (modifications) {
+        result = withModifications(result, deleteById(id, modifications));
       }
-    })
-    .filter((it) => it != null) as Item[];
+      return result;
+    });
 };
 
 export default deleteById;

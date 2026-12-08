@@ -1,6 +1,6 @@
 import { reorder } from "@/lib/utils/Arrays";
 import { forModelData } from "../../ForModelData";
-import ItemType from "../../ItemType";
+import { childItemsOf, withChildItems } from "../../Children";
 import ModelData from "../../ModelData";
 
 const reorderItems = (data: ModelData) => {
@@ -12,13 +12,13 @@ const reorderItems = (data: ModelData) => {
     const reorderGroup = (groupId: string): ModelData => {
       const { getById, updateItem } = forModelData(data);
       const groupItem = getById(groupId);
-      if (!groupItem || groupItem.type != ItemType.Group) {
+      const children = groupItem ? childItemsOf(groupItem) : undefined;
+      if (!groupItem || !children) {
         throw new Error("Group not found with Id: " + groupId);
       }
-      return updateItem({
-        ...groupItem,
-        items: reorder(groupItem.items, sourceIndex, endIndex),
-      });
+      return updateItem(
+        withChildItems(groupItem, reorder(children, sourceIndex, endIndex))
+      );
     };
     
     if (groupId) {

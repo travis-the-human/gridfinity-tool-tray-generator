@@ -28,8 +28,9 @@ const AddText = ({ dictionary, selectedItem }: Props) => {
 
     const parentId = getParentIdForObjectCreation(selectedItem);
     let textItem = textItemOf();
-    if (!parentId) {
-      const gridfinityHeight = gridfinityHeightOf(modelData);
+    const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
+    if (!parentId || parent?.type == ItemType.Gridfinity) {
+      const gridfinityHeight = gridfinityHeightOf(modelData, parentId);
       textItem = {
         ...textItem,
         translation: { x: 0, y: 0, z: gridfinityHeight },

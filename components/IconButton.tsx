@@ -45,9 +45,9 @@ const IconButton = ({
       id={id}
       data-testid={dataTestId}
       onClick={onClick}
-      className={`flex items-center border-4 rounded-full 
+      className={`flex items-center justify-center border-2 rounded-full p-1
         text-white dark:text-black border-white dark:border-black bg-black dark:bg-white 
-        hover:text-neutral-500 hover:border-neutral-500 ${className}`}
+        hover:text-neutral-500 hover:border-neutral-500 [&_svg]:w-5 [&_svg]:h-5 ${className}`}
     >
       {children}
     </button>

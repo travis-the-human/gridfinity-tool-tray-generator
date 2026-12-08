@@ -1,7 +1,6 @@
 "use client";
 
 import { Dictionary } from "@/app/dictionaries";
-import { wrap } from "module";
 import React, { ReactNode } from "react";
 
 type Props = {
@@ -10,11 +9,14 @@ type Props = {
   children: ReactNode;
 };
 
-const ActionGroup = ({ dictionary, name, children }: Props) => {
+// A labelled run of toolbar buttons, laid out horizontally.
+const ActionGroup = ({ name, children }: Props) => {
   return (
-    <div>
-      <h2 className="">{name}</h2>
-      <div className="ml-2 flex flex-row gap-2">{children}</div>
+    <div className="flex flex-row items-center gap-1">
+      <span className="text-xs font-semibold uppercase tracking-wide opacity-60 mr-1">
+        {name}
+      </span>
+      {children}
     </div>
   );
 };

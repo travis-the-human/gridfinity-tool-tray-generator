@@ -1,9 +1,6 @@
 import { forModelData } from "../ForModelData";
 import Item from "../Item";
-import Contour from "../item/contour/Contour";
-import Gridfinity from "../item/gridfinity/Gridfinity";
-import ItemGroup from "../item/ItemGroup";
-import ItemType from "../ItemType";
+import { childItemsOf, modificationsOf } from "../Children";
 import ModelData from "../ModelData";
 
 const doesItemFor = (data: ModelData) => {
@@ -25,10 +22,10 @@ const doesItemFor = (data: ModelData) => {
         const parentId = findParentId(itemId);
         if (parentId) {
           if (otherId) {
-            const parent = getById(parentId) as ItemGroup;
-            const sibling = forModelData({ items: parent.items }).findById(
-              otherId
-            );
+            const parent = getById(parentId);
+            const sibling = forModelData({
+              items: childItemsOf(parent) ?? [],
+            }).findById(otherId);
             return !!sibling;
           } else {
             return false;
@@ -39,42 +36,19 @@ const doesItemFor = (data: ModelData) => {
         }
       },
       hasChild: (otherId?: string): boolean => {
-        const checkItems = (items: Item[]): boolean => {
-          if (items.some((it) => it.id == otherId)) {
-            return true;
-          } else {
-            const subGroups = items.filter(
-              (it) => it.type == ItemType.Group
-            ) as (Item & ItemGroup)[];
-            for (const group of subGroups) {
-              const result = checkItems(group.items);
-              if (result) return true;
-            }
-
-            const gridfinity = items.find(
-              (it) => it.type == ItemType.Gridfinity
-            ) as Item & Gridfinity;
-            if (gridfinity && gridfinity.modifications) {
-              const result = checkItems(gridfinity.modifications);
-              if (result) return true;
-            }
-
-            const contours = items.filter(
-              (it) => it.type == ItemType.Contour && it.modifications
-            ) as (Item & Contour)[];
-            const result = contours.find((it) => checkItems(it.modifications!));
-            if (result) return true;
-          }
-          return false;
-        };
-
+        const checkItems = (items: Item[]): boolean =>
+          items.some(
+            (it) =>
+              it.id == otherId ||
+              checkItems(childItemsOf(it) ?? []) ||
+              checkItems(modificationsOf(it) ?? [])
+          );
         const item = forModelData(data).findById(itemId);
-        if (item && item.type == ItemType.Group) {
-          return checkItems(item.items);
-        } else {
-          // Root elements
-          return false;
-        }
+        if (!item) return false;
+        return (
+          checkItems(childItemsOf(item) ?? []) ||
+          checkItems(modificationsOf(item) ?? [])
+        );
       },
     };
   };

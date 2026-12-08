@@ -57,15 +57,28 @@ const ResultToolbar = ({ dictionary }: Props) => {
 
   return (
     <>
-      <div className="flex flex-col gap-4">
-        <Button id="download-stl-model" onClick={() => onStlDownload()}>
-          <label>Download STL</label>
+      <div className="flex flex-row items-center gap-2">
+        <span className="text-sm opacity-70 mr-2">
+          One file per organizer, or per split piece.
+        </span>
+        <Button
+          id="download-stl-model"
+          size="medium"
+          className="px-4"
+          onClick={() => onStlDownload()}
+        >
+          <span>Download STL</span>
           <Tooltip anchorSelect={"#download-stl-model"} place="top">
             Download STL Model
           </Tooltip>
         </Button>
-        <Button id="download-step-model" onClick={() => onStepDownload()}>
-          <label>Download STEP</label>
+        <Button
+          id="download-step-model"
+          size="medium"
+          className="px-4"
+          onClick={() => onStepDownload()}
+        >
+          <span>Download STEP</span>
           <Tooltip anchorSelect={"#download-step-model"} place="top">
             Download STEP Model
           </Tooltip>

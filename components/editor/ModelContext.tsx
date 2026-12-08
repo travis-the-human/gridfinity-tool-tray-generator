@@ -9,8 +9,7 @@ import React, {
     useRef,
 } from "react";
 import Model from "@/lib/Model";
-import {defaultGridfinityParams} from "@/lib/replicad/model/item/gridfinity/GridfinityParams";
-import {gridfinityItemOf} from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import {migrateModelData, newModelData} from "@/lib/replicad/model/Migration";
 import {useIndexedDB} from "react-indexed-db-hook";
 import {useErrorModal} from "@/components/error/ErrorContext";
 import {useSearchParams} from "next/navigation";
@@ -28,7 +27,7 @@ export const ModelProvider = ({children}: { children: ReactNode }) => {
 
     const defaultModel = {
         name: "Untitled",
-        modelData: {items: [gridfinityItemOf(defaultGridfinityParams())]},
+        modelData: newModelData(),
         addDate: new Date(),
     };
     const [model, setModelContext] = useState<Model>(defaultModel);
@@ -44,7 +43,14 @@ export const ModelProvider = ({children}: { children: ReactNode }) => {
                 getByID(id).then(
                     dbModel => {
                         if (dbModel) {
-                            setModelContext(dbModel)
+                            // Older single-bin models open as a canvas
+                            // with one organizer.
+                            const migrated = {
+                                ...dbModel,
+                                modelData: migrateModelData(dbModel.modelData),
+                            };
+                            setModelContext(migrated);
+                            modelRef.current = migrated;
                         }
                     }
                 )

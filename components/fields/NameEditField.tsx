@@ -10,9 +10,17 @@ type Props = {
   onNameChanged: (name: string) => void;
   onFocus: () => void;
   onBlur: () => void;
+  compact?: boolean;
 };
 
-const ModelName = ({ title, value, onNameChanged, onBlur, onFocus }: Props) => {
+const ModelName = ({
+  title,
+  value,
+  onNameChanged,
+  onBlur,
+  onFocus,
+  compact,
+}: Props) => {
   const [isEditing, setIsEditing] = useState<boolean>(false);
 
   const handleNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -35,8 +43,14 @@ const ModelName = ({ title, value, onNameChanged, onBlur, onFocus }: Props) => {
 
   return (
     <>
-      <h1 className="text-center p-2 flex flex-col xl:flex-row mb-2 mt-2 max-w-64 xl:max-w-full mx-auto">
-        <span className="xl:ml-auto">{title}</span>
+      <h1
+        className={
+          compact
+            ? "flex flex-row items-center gap-1 text-base"
+            : "text-center p-2 flex flex-col xl:flex-row mb-2 mt-2 max-w-64 xl:max-w-full mx-auto"
+        }
+      >
+        <span className={compact ? "opacity-60" : "xl:ml-auto"}>{title}</span>
         <span className="px-1 hidden xl:block">-</span>
         {isEditing ? (
           <InputField
@@ -54,7 +68,11 @@ const ModelName = ({ title, value, onNameChanged, onBlur, onFocus }: Props) => {
           <span
             id="model-name-field"
             onClick={handleEditClick}
-            className="ml-2 xl:mr-auto cursor-pointer hover:bg-gray"
+            className={
+              compact
+                ? "ml-1 cursor-pointer hover:bg-gray"
+                : "ml-2 xl:mr-auto cursor-pointer hover:bg-gray"
+            }
           >
             {value}
           </span>

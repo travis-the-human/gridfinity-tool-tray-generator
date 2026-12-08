@@ -88,7 +88,7 @@ const DuplicateModel = ({ dictionary, canvasRef }: Props) => {
     <>
       <IconButton
         id={id}
-        className="px-2 py-2 mr-auto mt-1 ml-1"
+        className="mr-auto mt-1 ml-1"
         onClick={onDuplicateModel}
       >
         {duplicateIcon}

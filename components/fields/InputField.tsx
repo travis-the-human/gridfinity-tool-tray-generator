@@ -28,19 +28,19 @@ const InputField = ({
   required = false,
   onBlur,
   onFocus,
-  padding = "p-1.5"
+  padding = "py-1"
 }: Props) => {
   return (
     <div className={"flex flex-col " + className}>
       {label && (
-        <label className="ml-4 mb-0.5" htmlFor={name}>
+        <label className="ml-1 mb-0.5" htmlFor={name}>
           {label}
         </label>
       )}
       <div className="flex flex-row">
         <input
-          className={`border-4 rounded-[64px] bg-white dark:bg-black 
-          border-black dark:border-white ${padding} pl-6 w-full`}
+          className={`border rounded-md bg-white dark:bg-black 
+          border-black dark:border-white ${padding} px-2 text-sm w-full`}
           id={name}
           type={type ? type : "text"}
           value={value ? value : ""}

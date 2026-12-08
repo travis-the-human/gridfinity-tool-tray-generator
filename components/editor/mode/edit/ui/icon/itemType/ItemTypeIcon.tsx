@@ -23,7 +23,7 @@ const ItemTypeIcon = ({ itemType, className }: Props) => {
       }
       style={{ color: getColorFor(itemType) }}
     >
-      <div className="size-6">{getItemTypeIconFor(itemType)}</div>
+      <div className="size-4">{getItemTypeIconFor(itemType)}</div>
 
       <Tooltip anchorSelect={"." + iconClassOf(itemType)} place="top">
         {nameItemTypeOf(itemType)}

@@ -7,7 +7,7 @@ import _alignItem from "./AlignItem";
 const _alignWithGridfinity = (data: ModelData) => {
   const getParentHeight = _parentTotalHeight(data)
   return (item: Item) => {
-    const gridfinityHeight = gridfinityHeightOf(data);
+    const gridfinityHeight = gridfinityHeightOf(data, item.id);
     const parentHeight = getParentHeight(item.id);
     return _alignItem(item, gridfinityHeight - parentHeight);
   };

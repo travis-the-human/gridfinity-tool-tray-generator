@@ -9,6 +9,7 @@ import Item from "@/lib/replicad/model/Item";
 import { useModelDataContext } from "../../ModelDataContext";
 import CanvasSelection from "./CanvasSelection";
 import SplitCutCanvasItem from "./modifications/SplitCutCanvasItem";
+import FitCameraToCanvas from "../../scene/FitCameraToCanvas";
 
 type Props = {
   dictionary: Dictionary;
@@ -37,6 +38,7 @@ const EditCanvas = ({ dictionary }: Props) => {
         ></CanvasItemList>
       </CanvasSelection>
       <SplitCutCanvasItem></SplitCutCanvasItem>
+      <FitCameraToCanvas></FitCameraToCanvas>
     </>
   );
 };

@@ -19,15 +19,9 @@ const CheckboxField = ({
   onChange,
 }: Props) => {
   return (
-    <div className={"flex flex-row " + className}>
-      {label && (
-        <label className="ml-4 mb-0.5 w-full" htmlFor={name}>
-          {label}
-        </label>
-      )}
+    <div className={"flex items-center gap-2 py-1 " + className}>
       <input
-        className="border-4 rounded-[64px] bg-white dark:bg-black 
-          border-black dark:border-white p-1.5 pl-6 mr-6 w-8 h-8 mt-6 "
+        className="w-4 h-4 accent-black dark:accent-white"
         id={name}
         type={"checkbox"}
         checked={value}
@@ -35,6 +29,11 @@ const CheckboxField = ({
         placeholder={placeholder}
         onChange={(event) => onChange(event)}
       />
+      {label && (
+        <label className="w-full cursor-pointer" htmlFor={name}>
+          {label}
+        </label>
+      )}
     </div>
   );
 };

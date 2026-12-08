@@ -1,5 +1,7 @@
 "use client";
 
+import FitCameraToCanvas from "../../scene/FitCameraToCanvas";
+
 import { Dictionary } from "@/app/dictionaries";
 import React, { useEffect, useState } from "react";
 import ReplicadMesh from "../../scene/ReplicadMesh";
@@ -52,6 +54,7 @@ const ResultViewer = ({ dictionary }: Props) => {
             ></ReplicadMesh>
           );
         })}
+      <FitCameraToCanvas></FitCameraToCanvas>
     </>
   );
 };

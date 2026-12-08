@@ -3,39 +3,44 @@ import Item from "../../Item";
 import ItemType from "../../ItemType";
 import ModelData from "../../ModelData";
 import { forModelData } from "../../ForModelData";
-import { ItemModification } from "../../item/Modification";
+import {
+  childItemsOf,
+  modificationsOf,
+  withChildItems,
+  withModifications,
+} from "../../Children";
+import { findFreeCell } from "../../item/canvas/CanvasLayout";
+import Canvas from "../../item/canvas/Canvas";
+
+const duplicateFor = (item: Item): Item => {
+  let result: Item = { ...item, id: randomUUID() };
+  const children = childItemsOf(result);
+  if (children) result = withChildItems(result, children.map(duplicateFor));
+  const modifications = modificationsOf(result);
+  if (modifications) {
+    result = withModifications(result, modifications.map(duplicateFor));
+  }
+  return result;
+};
 
 const duplicateItemFor = (data: ModelData) => {
-  const duplicateItem = (item: Item): Item => {
-    if (item.type == ItemType.Group) {
-      return {
-        ...item,
-        id: randomUUID(),
-        items: item.items.map(duplicateItem),
-      };
-    }
-    if (item.type == ItemType.Contour && item.modifications) {
-      return {
-        ...item,
-        id: randomUUID(),
-        modifications: item.modifications.map(
-          duplicateItem
-        ) as ItemModification[],
-      };
-    }
-    return {
-      ...item,
-      id: randomUUID(),
-    };
-  };
-
   return (item: Item, onNewItem?: (item: Item) => void): ModelData => {
-    const duplicate = duplicateItem(item);
+    if (item.type == ItemType.Canvas) return data;
+    let duplicate = duplicateFor(item);
+    const { addItem, findParentId, findById } = forModelData(data);
+    const parentId = findParentId(item.id);
+    if (duplicate.type == ItemType.Gridfinity && parentId) {
+      // A copied organizer goes to the next free spot on the canvas.
+      const canvas = findById(parentId) as Item & Canvas;
+      if (canvas?.type == ItemType.Canvas) {
+        const cell = findFreeCell(canvas, duplicate.params);
+        duplicate = { ...duplicate, cell: cell ?? duplicate.cell };
+      }
+    }
     if (onNewItem) {
       onNewItem(duplicate);
     }
-    const { addItem, findParentId } = forModelData(data);
-    return addItem(duplicate, findParentId(item.id));
+    return addItem(duplicate, parentId);
   };
 };
 

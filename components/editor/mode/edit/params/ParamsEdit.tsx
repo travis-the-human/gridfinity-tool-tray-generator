@@ -12,6 +12,7 @@ import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import TextItemEdit from "./TextItemEdit";
 import SplitGridfinityBoxEdit from "./gridfinity/SplitGridfinityBoxEdit";
 import ShellModificationEdit from "./contour/ShellModificationEdit";
+import CanvasEdit from "./canvas/CanvasEdit";
 
 type Props = {
   dictionary: Dictionary;
@@ -31,6 +32,8 @@ const ParamsEdit = ({ dictionary, item }: Props) => {
 
   const propertiesComponentFor = () => {
     switch (item.type) {
+      case ItemType.Canvas:
+        return <CanvasEdit dictionary={dictionary} item={item}></CanvasEdit>;
       case ItemType.Gridfinity:
         return (
           <GridfinityEdit dictionary={dictionary} item={item}></GridfinityEdit>

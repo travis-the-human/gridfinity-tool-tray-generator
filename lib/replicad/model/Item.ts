@@ -7,6 +7,7 @@ import Contour from "./item/contour/Contour";
 import TextItem from "./item/TextItem";
 import ItemType from "./ItemType";
 import Modification from "./item/Modification";
+import Canvas from "./item/canvas/Canvas";
 
 type Item = {
   id: string;
@@ -14,23 +15,51 @@ type Item = {
   translation?: Point3D;
   rotation?: Point3D;
   booleanOperation?: BooleanOperation;
-} & (Gridfinity | Contour | Primitive | ItemGroup | TextItem | Modification);
+} & (
+  | Canvas
+  | Gridfinity
+  | Contour
+  | Primitive
+  | ItemGroup
+  | TextItem
+  | Modification
+);
 
 export const withoutItemData = (
   item: Item
-): Gridfinity | Primitive | Contour | ItemGroup | TextItem | Modification => {
+):
+  | Canvas
+  | Gridfinity
+  | Primitive
+  | Contour
+  | ItemGroup
+  | TextItem
+  | Modification => {
   if (item.type == ItemType.Gridfinity) {
+    // The box mesh depends only on its parameters, not on its contents,
+    // name or position on the canvas.
     const {
       id,
+      name,
       translation,
       rotation,
       booleanOperation,
       modifications,
+      items,
+      cell,
       ...rest
     } = item;
     return { ...rest, modifications: [] };
+  } else if (item.type == ItemType.Canvas) {
+    const { id, translation, rotation, booleanOperation, items, ...rest } =
+      item;
+    return { ...rest, items: [] };
   } else if (item.type == ItemType.GridfinitySplit) {
     return item;
+  } else if (item.type == ItemType.Contour) {
+    // Cut and union contours are drawn differently (pocket vs. solid).
+    const { id, translation, rotation, ...rest } = item;
+    return rest;
   } else {
     const { id, translation, rotation, booleanOperation, ...rest } = item;
     return rest;

@@ -27,29 +27,34 @@ select {
   }
 }
 
-h1,
-h2 {
-  font-size: 1.5rem;
-  font-weight: bold;
-  line-height: 1.25;
-}
-
-h3 {
+h1 {
   font-size: 1.25rem;
   font-weight: bold;
   line-height: 1.25;
 }
 
-h4 {
+h2 {
   font-size: 1rem;
   font-weight: bold;
   line-height: 1.25;
 }
 
-label {
-  font-size: 1.25rem;
+h3 {
+  font-size: 0.95rem;
   font-weight: bold;
   line-height: 1.25;
+}
+
+h4 {
+  font-size: 0.875rem;
+  font-weight: bold;
+  line-height: 1.25;
+}
+
+label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 main a {
@@ -145,4 +150,19 @@ input[type="range"]:focus::-moz-range-thumb {
 
 .change-log-container ul ul {
   margin-left: 2rem;
+}
+
+/* Editor properties: fields flow into as many columns as fit, so the
+   viewport above keeps most of the height. */
+.editor-properties {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.25rem 0.75rem;
+  align-items: end;
+}
+.editor-properties > .flex-row {
+  display: contents;
+}
+.editor-properties .span-all {
+  grid-column: 1 / -1;
 }

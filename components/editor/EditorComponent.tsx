@@ -23,6 +23,9 @@ type Props = {
   dictionary: Dictionary;
 };
 
+// Desktop layout: item tree | viewport, with the action bar and the
+// properties of the selected item stacked under the viewport. The viewport
+// takes all remaining height.
 const EditorComponent = ({ dictionary }: Props) => {
   Object3D.DEFAULT_UP = new Vector3(0, 0, 1);
 
@@ -44,50 +47,66 @@ const EditorComponent = ({ dictionary }: Props) => {
   };
 
   const currentEditorMode = editorModes[editorMode];
+  const { sidebar, actions, properties } = currentEditorMode;
 
   const content = (
-    <>
-      <div className="flex flex-col h-[95vh] xl:h-full">
-        <div className="relative">
-          <ModelName dictionary={dictionary}></ModelName>
+    <div className="flex flex-col gap-2 h-[calc(100vh-4rem)] min-h-[36rem]">
+      <div className="flex flex-row items-center gap-2 shrink-0">
+        <ModelName dictionary={dictionary}></ModelName>
+        <div className="ml-auto flex flex-row items-center gap-2">
           {model.id && (
-            <div className="absolute right-12 xl:right-0 top-1/2 -translate-y-1/2 hidden sm:block">
-              <DuplicateModel dictionary={dictionary} canvasRef={canvasRef} />
-            </div>
+            <DuplicateModel dictionary={dictionary} canvasRef={canvasRef} />
           )}
-        </div>
-
-        <div className="flex flex-col xl:flex-row gap-2 flex-grow">
-          <div className="w-full xl:w-1/2">
-            <div className="w-full h-[52vh] xl:h-[60vh]">
-              <div className="z-10 relative">
-                <div className="absolute flex flex-col">
-                  <div className="flex flex-row">
-                    <UndoButton></UndoButton>
-                    <RedoButton></RedoButton>
-                  </div>
-                  <WireframeButton></WireframeButton>
-                  <LoadingIndicator></LoadingIndicator>
-                </div>
-              </div>
-              <ThreeJsEnvironment dictionary={dictionary} ref={canvasRef}>
-                {currentEditorMode ? currentEditorMode.view() : null}
-              </ThreeJsEnvironment>
-            </div>
-          </div>
-
-          <div className="w-full xl:w-1/2 h-[29vh] xl:h-[calc(100vh-15rem)] overflow-auto">
-            {currentEditorMode ? currentEditorMode.toolbar() : null}
-          </div>
-        </div>
-        <div className="flex flex-row gap-2 mt-auto">
           {editorMode != EditorMode.CONTOUR_EDIT && (
             <RenderButton dictionary={dictionary}></RenderButton>
           )}
           <SaveModel dictionary={dictionary} canvasRef={canvasRef}></SaveModel>
         </div>
       </div>
-    </>
+
+      <div className="flex flex-col xl:flex-row gap-2 flex-1 min-h-0">
+        {sidebar && (
+          <aside
+            id="editor-sidebar"
+            className="xl:w-64 shrink-0 max-h-48 xl:max-h-none overflow-auto border border-black/20 dark:border-white/30 rounded-md"
+          >
+            {sidebar()}
+          </aside>
+        )}
+
+        <section className="flex flex-col gap-2 flex-1 min-w-0 min-h-0">
+          <div
+            id="editor-viewport"
+            className="relative flex-1 min-h-[45vh] border border-black/20 dark:border-white/30 rounded-md overflow-hidden"
+          >
+            <div className="absolute z-10 top-0 left-0 flex flex-col gap-1">
+              <div className="flex flex-row">
+                <UndoButton></UndoButton>
+                <RedoButton></RedoButton>
+              </div>
+              <WireframeButton></WireframeButton>
+              <LoadingIndicator></LoadingIndicator>
+            </div>
+            <ThreeJsEnvironment dictionary={dictionary} ref={canvasRef}>
+              {currentEditorMode ? currentEditorMode.view() : null}
+            </ThreeJsEnvironment>
+          </div>
+
+          {actions && (
+            <div id="editor-actions" className="shrink-0">
+              {actions()}
+            </div>
+          )}
+
+          <div
+            id="editor-properties"
+            className="shrink-0 max-h-[34vh] overflow-auto empty:hidden"
+          >
+            {properties ? properties() : currentEditorMode.toolbar()}
+          </div>
+        </section>
+      </div>
+    </div>
   );
 
   return currentEditorMode.contextProvider(content);

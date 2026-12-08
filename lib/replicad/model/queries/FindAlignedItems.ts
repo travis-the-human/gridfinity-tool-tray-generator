@@ -23,6 +23,15 @@ const _findAlignedItems = (data: ModelData) => {
     const areAligned = (items: Item[], offset: number) => {
       const result: string[] = [];
       items.forEach((item) => {
+        // The canvas and organizers are frames, not alignable items.
+        if (item.type == ItemType.Canvas) {
+          result.push(...areAligned(item.items, offset));
+          return;
+        }
+        if (item.type == ItemType.Gridfinity) {
+          result.push(...areAligned(item.items ?? [], offset));
+          return;
+        }
         const itemHeight = itemHeightOf(item);
         if (itemHeight + offset == height) {
           result.push(item.id);
@@ -34,10 +43,7 @@ const _findAlignedItems = (data: ModelData) => {
       return result;
     };
 
-    return areAligned(
-      data.items.filter((it) => it.type != ItemType.Gridfinity),
-      0
-    );
+    return areAligned(data.items, 0);
   };
 };
 

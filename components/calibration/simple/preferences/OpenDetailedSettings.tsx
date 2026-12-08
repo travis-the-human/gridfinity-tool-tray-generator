@@ -18,7 +18,7 @@ const OpenDetailedSettings = ({ dictionary, openDetailedSettings }: Props) => {
     <>
       <IconButton
         id={OPEN_DETAILED_SETTINGS}
-        className="w-12 h-12"
+        className="w-8 h-8"
         onClick={openDetailedSettings}
       >
         <DocumentMagnifyingGlassIcon></DocumentMagnifyingGlassIcon>

@@ -27,13 +27,13 @@ const SelectField = ({
   return (
     <div className={"flex flex-col " + className ? className : ""}>
       {label && (
-        <label className="ml-4" htmlFor={name}>
+        <label className="ml-1 mb-0.5" htmlFor={name}>
           {label}
         </label>
       )}
       {/* TODO add custom chevron to select */}
       <select
-        className="border-4 rounded-[64px] bg-white dark:bg-black border-black dark:border-white p-1.5 py-2 pl-6 w-full"
+        className="border rounded-md bg-white dark:bg-black border-black dark:border-white px-2 py-1 text-sm w-full"
         id={name}
         value={value ? value : ""}
         name={name}

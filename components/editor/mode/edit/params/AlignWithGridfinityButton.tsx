@@ -36,13 +36,13 @@ const AlignWithGridfinityButton = ({ item }: Props) => {
     <>
       <IconButton
         onClick={onAlign}
-        className="p-1 w-8 h-8 rotate-180 ml-[-1rem]"
+        className="w-7 h-7 rotate-180 self-end ml-1 mb-0.5"
         id={ID}
       >
         <ArrowUpTrayIcon></ArrowUpTrayIcon>
       </IconButton>
       <Tooltip anchorSelect={"#" + ID}>
-        Align with top of Gridfinity box
+        Align with top of the organizer
       </Tooltip>
     </>
   );
