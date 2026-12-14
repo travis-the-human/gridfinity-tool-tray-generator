@@ -74,10 +74,26 @@ const CanvasEdit = ({ item }: Props) => {
       <EditField
         value={params.depth}
         onChange={handleNumberChange("depth")}
-        label={"Depth (mm)"}
+        label={"Height (mm)"}
         name={"canvasDepth"}
         numberRange={{ min: 5, max: 1000, step: 0.5 }}
         tooltip="Usable height inside the drawer, measured from the top of the baseplate"
+      ></EditField>
+      <EditField
+        value={params.drawerWidth ?? 0}
+        onChange={handleNumberChange("drawerWidth")}
+        label={"Drawer width (mm)"}
+        name={"canvasDrawerWidth"}
+        numberRange={{ min: 0, max: 5000, step: 0.1 }}
+        tooltip="Inside width of the drawer; 0 if not known. The grid is centred in it."
+      ></EditField>
+      <EditField
+        value={params.drawerLength ?? 0}
+        onChange={handleNumberChange("drawerLength")}
+        label={"Drawer length (mm)"}
+        name={"canvasDrawerLength"}
+        numberRange={{ min: 0, max: 5000, step: 0.1 }}
+        tooltip="Inside front-to-back length of the drawer; 0 if not known."
       ></EditField>
       <p className="span-all text-xs opacity-70">
         Drawer area {(params.xCount * params.gridSize).toFixed(1)} ×{" "}

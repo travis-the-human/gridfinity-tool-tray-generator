@@ -7,6 +7,7 @@ const COLORS = {
   [ItemType.Contour]: "#2c7d94",
   [ItemType.Group]: "",
   [ItemType.Text]: "",
+  [ItemType.Baseplate]: "#6b6b6b",
 };
 const getColorFor = (type: ItemType) => {
   if (

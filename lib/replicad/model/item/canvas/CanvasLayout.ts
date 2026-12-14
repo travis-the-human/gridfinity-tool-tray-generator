@@ -57,6 +57,41 @@ export const findFreeCell = (
   }
 };
 
+// Whether the organizer fits at `cell`: inside the canvas and clear of the
+// other organizers.
+export const isCellFree = (
+  canvas: Canvas,
+  params: GridfinityParams,
+  cell: Point,
+  ignoreId?: string
+): boolean => {
+  const rect = rectOf(cell, params);
+  if (
+    rect.x1 < -1e-9 ||
+    rect.y1 < -1e-9 ||
+    rect.x2 > canvas.params.xCount + 1e-9 ||
+    rect.y2 > canvas.params.yCount + 1e-9
+  ) {
+    return false;
+  }
+  return !organizersOf(canvas)
+    .filter((it) => it.id != ignoreId)
+    .some((it) => overlaps(rectOf(it.cell ?? { x: 0, y: 0 }, it.params), rect));
+};
+
+// The organizer moved by whole cells, or undefined if that spot is taken
+// or outside the canvas.
+export const movedOrganizerCell = (
+  canvas: Canvas,
+  organizer: Organizer,
+  dx: number,
+  dy: number
+): Point | undefined => {
+  const cell = organizer.cell ?? { x: 0, y: 0 };
+  const moved = { x: cell.x + dx, y: cell.y + dy };
+  return isCellFree(canvas, organizer.params, moved, organizer.id) ? moved : undefined;
+};
+
 export type OrganizerIssue = {
   organizerId: string;
   message: string;

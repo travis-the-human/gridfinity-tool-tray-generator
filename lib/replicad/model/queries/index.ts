@@ -38,8 +38,10 @@ const queriesFor = (data: ModelData) => {
     getParentIdForObjectCreation: (selectedItem?: Item): string | undefined => {
       const firstOrganizer = () =>
         findByType(data, ItemType.Gridfinity)[0]?.id;
-      if (!selectedItem || selectedItem.type == ItemType.Canvas) {
-        return firstOrganizer();
+      if (!selectedItem) return firstOrganizer();
+      if (selectedItem.type == ItemType.Canvas) {
+        // The first organizer on that canvas.
+        return selectedItem.items.find((it) => it.type == ItemType.Gridfinity)?.id;
       }
       if (isContainer(selectedItem)) return selectedItem.id;
       const ownerId = findModificationOwnerId(data, selectedItem.id);

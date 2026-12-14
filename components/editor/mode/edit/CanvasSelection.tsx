@@ -6,6 +6,7 @@ import { Select } from "@react-three/drei";
 import { useModelDataContext } from "../../ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ItemType from "@/lib/replicad/model/ItemType";
+import { dragJustEnded } from "./canvas/DraggableOrganizer";
 
 type Props = {
   children: ReactNode;
@@ -31,6 +32,7 @@ const CanvasSelection = ({ children }: Props) => {
       setTransformEditFocused(false);
       return;
     }
+    if (dragJustEnded()) return;
     const itemId = itemIdOf(obj);
     if (itemId) {
       const { haveSameParentsAs, haveNestedSibling } =

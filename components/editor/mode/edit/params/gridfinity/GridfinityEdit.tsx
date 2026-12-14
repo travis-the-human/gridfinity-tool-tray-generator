@@ -146,26 +146,11 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
   return (
     <>
       {canvas && (
-        <div className="flex flex-row gap-2">
-          <EditField
-            className="w-full"
-            value={cell.x}
-            onChange={handleCellChange("x")}
-            label={"Position X (cell)"}
-            name={"cellX"}
-            numberRange={{ min: 0, max: canvas.params.xCount - 1, step: 1 }}
-            tooltip="Grid column of the organizer's left edge on the canvas"
-          ></EditField>
-          <EditField
-            className="w-full"
-            value={cell.y}
-            onChange={handleCellChange("y")}
-            label={"Position Y (cell)"}
-            name={"cellY"}
-            numberRange={{ min: 0, max: canvas.params.yCount - 1, step: 1 }}
-            tooltip="Grid row of the organizer's front edge on the canvas"
-          ></EditField>
-        </div>
+        <p id="organizer-position" className="text-xs opacity-80 self-center">
+          Column {cell.x + 1}, row {cell.y + 1} of {canvas.params.xCount} ×{" "}
+          {canvas.params.yCount}. Drag it in the view or use the arrows to
+          move it.
+        </p>
       )}
       <div className="flex flex-row gap-2">
         <EditField

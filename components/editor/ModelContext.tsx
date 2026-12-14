@@ -9,7 +9,7 @@ import React, {
     useRef,
 } from "react";
 import Model from "@/lib/Model";
-import {migrateModelData, newModelData} from "@/lib/replicad/model/Migration";
+import {migrateModelData, newProjectData} from "@/lib/replicad/model/Migration";
 import {useIndexedDB} from "react-indexed-db-hook";
 import {useErrorModal} from "@/components/error/ErrorContext";
 import {useSearchParams} from "next/navigation";
@@ -17,6 +17,8 @@ import {useSearchParams} from "next/navigation";
 type ModelContextType = {
     model: Model;
     setModel: React.Dispatch<React.SetStateAction<Model>>;
+    // True while a saved project is being read from the browser storage.
+    loading: boolean;
 };
 
 const ModelContext = createContext<ModelContextType | undefined>(undefined);
@@ -27,13 +29,15 @@ export const ModelProvider = ({children}: { children: ReactNode }) => {
 
     const defaultModel = {
         name: "Untitled",
-        modelData: newModelData(),
+        modelData: newProjectData(),
         addDate: new Date(),
     };
     const [model, setModelContext] = useState<Model>(defaultModel);
     const modelRef = useRef<Model>(model);
 
     const searchParams = useSearchParams();
+    const urlId = searchParams.get("id");
+    const loading = !!urlId && model.id != Number.parseInt(urlId);
 
     useEffect(() => {
         const urlId = searchParams.get("id")
@@ -98,6 +102,7 @@ export const ModelProvider = ({children}: { children: ReactNode }) => {
             value={{
                 model,
                 setModel,
+                loading,
             }}
         >
             {children}

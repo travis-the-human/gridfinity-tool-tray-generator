@@ -2,7 +2,7 @@
 
 import { POINT_SCALE_THREEJS } from "@/lib/data/Point";
 import Item from "@/lib/replicad/model/Item";
-import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
+import Canvas, { drawerMarginOf } from "@/lib/replicad/model/item/canvas/Canvas";
 import { ORGANIZER_FLOOR } from "@/lib/replicad/model/item/canvas/CanvasLayout";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
@@ -30,6 +30,25 @@ const CanvasFloor = ({ canvas, selected }: Props) => {
   const width = xCount * gridSize;
   const length = yCount * gridSize;
   const z = ORGANIZER_FLOOR;
+
+  const margin = drawerMarginOf(canvas.params);
+  const drawer = useMemo(() => {
+    if (margin.x == 0 && margin.y == 0) return undefined;
+    const hx = width / 2 + margin.x;
+    const hy = length / 2 + margin.y;
+    const corners = [
+      [-hx, -hy],
+      [hx, -hy],
+      [hx, hy],
+      [-hx, hy],
+    ];
+    const box: number[][] = [];
+    corners.forEach(([x, y], index) => {
+      const [nx, ny] = corners[(index + 1) % 4];
+      box.push([x, y, z, nx, ny, z]);
+    });
+    return linesGeometry(box);
+  }, [length, margin.x, margin.y, width, z]);
 
   const { grid, outline } = useMemo(() => {
     const x0 = -width / 2;
@@ -76,6 +95,11 @@ const CanvasFloor = ({ canvas, selected }: Props) => {
       <lineSegments geometry={grid}>
         <lineBasicMaterial color="#8a8a8a" />
       </lineSegments>
+      {drawer && (
+        <lineSegments geometry={drawer}>
+          <lineBasicMaterial color="#a0a0a0" />
+        </lineSegments>
+      )}
       <lineSegments geometry={outline}>
         <lineBasicMaterial color={selected ? "#DA4167" : "#0D0D0E"} />
       </lineSegments>

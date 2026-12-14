@@ -11,6 +11,10 @@ export type CanvasParams = {
   gridSize: number;
   xCount: number;
   yCount: number;
+  // Inside size of the drawer, in mm, when known (0 = not set). The grid is
+  // centred in it; a baseplate can fill the margin.
+  drawerWidth?: number;
+  drawerLength?: number;
 };
 
 type Canvas = {
@@ -26,13 +30,24 @@ export const defaultCanvasParams = (): CanvasParams => ({
   yCount: 4,
 });
 
+// Margin between the grid and the drawer walls on each side, in mm.
+export const drawerMarginOf = (params: CanvasParams) => {
+  const gridWidth = params.xCount * params.gridSize;
+  const gridLength = params.yCount * params.gridSize;
+  return {
+    x: Math.max(0, ((params.drawerWidth ?? 0) - gridWidth) / 2),
+    y: Math.max(0, ((params.drawerLength ?? 0) - gridLength) / 2),
+  };
+};
+
 export const canvasItemOf = (
   params: CanvasParams,
-  items: Item[] = []
+  items: Item[] = [],
+  name = "Canvas"
 ): Item & Canvas => ({
   id: randomUUID(),
   type: ItemType.Canvas,
-  name: "Canvas",
+  name,
   params,
   items,
   translation: zeroPoint(),

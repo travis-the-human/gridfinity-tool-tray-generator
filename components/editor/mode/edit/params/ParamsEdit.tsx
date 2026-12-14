@@ -13,6 +13,7 @@ import TextItemEdit from "./TextItemEdit";
 import SplitGridfinityBoxEdit from "./gridfinity/SplitGridfinityBoxEdit";
 import ShellModificationEdit from "./contour/ShellModificationEdit";
 import CanvasEdit from "./canvas/CanvasEdit";
+import BaseplateEdit from "./baseplate/BaseplateEdit";
 
 type Props = {
   dictionary: Dictionary;
@@ -34,6 +35,8 @@ const ParamsEdit = ({ dictionary, item }: Props) => {
     switch (item.type) {
       case ItemType.Canvas:
         return <CanvasEdit dictionary={dictionary} item={item}></CanvasEdit>;
+      case ItemType.Baseplate:
+        return <BaseplateEdit dictionary={dictionary} item={item}></BaseplateEdit>;
       case ItemType.Gridfinity:
         return (
           <GridfinityEdit dictionary={dictionary} item={item}></GridfinityEdit>

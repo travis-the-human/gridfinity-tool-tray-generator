@@ -7,6 +7,7 @@ enum ItemType {
   Text = "text",
   GridfinitySplit = "gridfinity-split",
   ContourShell = "contour-shell",
+  Baseplate = "baseplate",
 }
 
 export const nameItemTypeOf = (item: ItemType): string => {

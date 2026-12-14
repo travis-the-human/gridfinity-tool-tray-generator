@@ -4,6 +4,18 @@
 
 # Changelog
 
+## Fork 2026.12.13.2 - projects, multiple canvases, baseplates
+
+### Editor
+
+- "Models" are now "Projects". A project holds any number of canvases (drawers); the list on the left switches between them and only one is shown at a time
+- A new project starts by asking for the canvas dimensions: drawer inside size (fills in the cell counts), cells along X and Y, grid size and height
+- Organizers are moved by dragging them in the view (snapping to the grid; taken spots show red and the organizer springs back), with the arrow buttons, or with the keyboard arrow keys
+- The action bar shows only what applies to the selected item: canvas (add organizer, add baseplate, duplicate, delete, add canvas), organizer (move, add cutout/text/shape, split, duplicate, delete), cutout (edit, split, shell, duplicate, delete)
+- Baseplate for the whole canvas: split automatically to fit the printer bed, into pieces of at most X × Y cells, along grid lines clicked in the view, or not at all. It can extend to the drawer walls. Pieces are labelled with their size and shown red if they do not fit the bed
+- Dimension labels beside the canvas: cells along X and Y with their length, grid size, height and drawer size
+- Render and export work on the canvas on screen; files in the zip are named (baseplate-1-of-6, Organizer 2-part-1, ...)
+
 ## Fork 2026.12.13 - hand-traced outlines and scans
 
 ### Calibration

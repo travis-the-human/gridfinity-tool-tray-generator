@@ -8,6 +8,7 @@ import TextItem from "./item/TextItem";
 import ItemType from "./ItemType";
 import Modification from "./item/Modification";
 import Canvas from "./item/canvas/Canvas";
+import Baseplate from "./item/baseplate/Baseplate";
 
 type Item = {
   id: string;
@@ -23,6 +24,7 @@ type Item = {
   | ItemGroup
   | TextItem
   | Modification
+  | Baseplate
 );
 
 export const withoutItemData = (
@@ -34,7 +36,8 @@ export const withoutItemData = (
   | Contour
   | ItemGroup
   | TextItem
-  | Modification => {
+  | Modification
+  | Baseplate => {
   if (item.type == ItemType.Gridfinity) {
     // The box mesh depends only on its parameters, not on its contents,
     // name or position on the canvas.

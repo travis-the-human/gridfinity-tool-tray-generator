@@ -68,6 +68,16 @@ This is a modified copy of [georgslazdans/outline-app](https://github.com/georgs
    keyboard nudges (0.25 / 1 / 5 px, Shift = 10×) and a loupe with 3 / 6 / 12× zoom beside the
    image. Also fixes SVG/DXF export moving holes to the middle of the outline (upstream bug).
 
+6. **Projects, canvases and baseplates** (fork 2026.12.13.2): *Models* are now *Projects*. A
+   project holds several canvases (one per drawer), switched from the list at the top left; a new
+   project first asks for the canvas dimensions. Organizers are dragged around the canvas (snapping
+   to cells) or moved with the arrow buttons / arrow keys. The action bar shows only the actions
+   for the selected item. A canvas can have one **baseplate**, split to fit the printer bed, into
+   pieces of at most X × Y cells, or along grid lines clicked in the view, optionally filling the
+   drawer margin. The plate is built face by face (no boolean operations), so a 20 × 24 cell plate
+   in 30 pieces renders in about 4 s. Its pocket follows the standard Gridfinity profile with the
+   top stopped 0.2 mm short, giving 0.4 mm flat ridges instead of knife edges.
+
 ## Run it locally
 
 Requirements: **Node.js 20 or 22 LTS** (includes npm) and **git**. Any OS works.

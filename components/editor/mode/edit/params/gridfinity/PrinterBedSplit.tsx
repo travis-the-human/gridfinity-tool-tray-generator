@@ -15,7 +15,7 @@ import { useGridfinitySplitContext } from "../../GridfinitySplitContext";
 
 const STORAGE_KEY = "outline-app.printerBed";
 
-const loadBed = (): PrinterBed => {
+export const loadBed = (): PrinterBed => {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored) {

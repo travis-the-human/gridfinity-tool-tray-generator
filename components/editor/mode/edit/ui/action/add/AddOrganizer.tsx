@@ -22,16 +22,13 @@ import { useErrorModal } from "@/components/error/ErrorContext";
 
 type Props = {
   dictionary: Dictionary;
+  canvas?: Item & Canvas;
 };
 
-const AddOrganizer = ({ dictionary }: Props) => {
+const AddOrganizer = ({ dictionary, canvas }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
   const { setSelectedId } = useEditorContext();
   const { showError } = useErrorModal();
-
-  const canvas = forModelData(modelData).findByType(ItemType.Canvas)[0] as
-    | (Item & Canvas)
-    | undefined;
 
   const addOrganizer = () => {
     if (!canvas) return;
@@ -78,7 +75,7 @@ const AddOrganizer = ({ dictionary }: Props) => {
       id={"add-organizer-button"}
       onClick={addOrganizer}
       icon={getItemTypeIconFor(ItemType.Gridfinity)}
-      label="Organizer"
+      label="Add organizer"
       tooltip="Add an organizer bin to the canvas"
       disabled={!canvas}
     ></ActionButton>

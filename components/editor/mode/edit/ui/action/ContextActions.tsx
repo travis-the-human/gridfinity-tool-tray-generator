@@ -1,0 +1,275 @@
+"use client";
+
+import { Dictionary } from "@/app/dictionaries";
+import React, { useEffect, useState } from "react";
+import ActionGroup from "@/components/editor/ui/action/ActionGroup";
+import ActionButton from "@/components/editor/ui/action/ActionButton";
+import Item from "@/lib/replicad/model/Item";
+import ItemType from "@/lib/replicad/model/ItemType";
+import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
+import Gridfinity from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import Contour from "@/lib/replicad/model/item/contour/Contour";
+import {
+  baseplateItemOf,
+  defaultBaseplateParams,
+} from "@/lib/replicad/model/item/baseplate/Baseplate";
+import { loadBed } from "../../params/gridfinity/PrinterBedSplit";
+import { movedOrganizerCell } from "@/lib/replicad/model/item/canvas/CanvasLayout";
+import { forModelData } from "@/lib/replicad/model/ForModelData";
+import { useModelDataContext } from "@/components/editor/ModelDataContext";
+import { useEditorContext } from "@/components/editor/EditorContext";
+import { canvasOfItem, useActiveCanvas } from "@/components/editor/ActiveCanvas";
+import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
+import getItemTypeIconFor from "../icon/itemType/Icons";
+import { TRASH_CAN_SVG } from "../icon/GlobalIcons";
+import AddOrganizer from "./add/AddOrganizer";
+import AddContour from "./add/AddContour";
+import AddPrimitive from "./add/AddPrimitive";
+import AddGroup from "./add/AddGroup";
+import AddText from "./add/AddText";
+import SplitGridfinityBox from "./gridfinity/SplitGridfinityBox";
+import EditContour from "./contour/EditContour";
+import SplitContour from "./contour/SplitContour";
+import CreateContourShell from "./contour/CreateContourShell";
+
+type Props = {
+  dictionary: Dictionary;
+  item?: Item;
+};
+
+const arrow = (d: string) => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+  </svg>
+);
+const ARROWS = {
+  left: arrow("M15.75 19.5 8.25 12l7.5-7.5"),
+  right: arrow("m8.25 4.5 7.5 7.5-7.5 7.5"),
+  up: arrow("m4.5 15.75 7.5-7.5 7.5 7.5"),
+  down: arrow("m19.5 8.25-7.5 7.5-7.5-7.5"),
+};
+const COPY_ICON = arrow(
+  "M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75m9 10.5h3.375c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125h-9.75A1.125 1.125 0 0 0 8.25 4.875v1.5"
+);
+
+// Duplicate and delete for the selected item.
+const ItemActions = ({ dictionary, item, label }: Props & { label: string }) => {
+  const { modelData, setModelData } = useModelDataContext();
+  const { setSelectedId } = useEditorContext();
+  if (!item) return null;
+  const canDuplicate = ![ItemType.GridfinitySplit, ItemType.ContourShell, ItemType.Baseplate].includes(item.type);
+  const duplicate = () => {
+    let id: string | undefined;
+    const data = forModelData(modelData).duplicateItem(item, (it) => (id = it.id));
+    setModelData(data, EditorHistoryType.OBJ_ADDED, id);
+    setSelectedId(id);
+  };
+  const remove = () => {
+    const parent = canvasOfItem(modelData, item.id);
+    setModelData(
+      forModelData(modelData).deleteById(item.id),
+      EditorHistoryType.OBJ_DELETED,
+      item.id
+    );
+    // Deleting something inside a canvas selects that canvas.
+    setSelectedId(parent && parent.id != item.id ? parent.id : undefined);
+  };
+  return (
+    <>
+      {canDuplicate && (
+        <ActionButton
+          dictionary={dictionary}
+          id="duplicate-selected-action"
+          onClick={duplicate}
+          icon={COPY_ICON}
+          label="Duplicate"
+          tooltip={`Copy this ${label.toLowerCase()}`}
+        />
+      )}
+      <ActionButton
+        dictionary={dictionary}
+        id="delete-selected-action"
+        onClick={remove}
+        icon={TRASH_CAN_SVG}
+        label="Delete"
+        className="text-red"
+        tooltip={`Delete this ${label.toLowerCase()} (undo with Ctrl + Z)`}
+      />
+    </>
+  );
+};
+
+const CanvasActions = ({ dictionary, canvas }: Props & { canvas: Item & Canvas }) => {
+  const { modelData, setModelData } = useModelDataContext();
+  const { setSelectedId, setNewCanvasDialogOpen } = useEditorContext();
+  const hasBaseplate = canvas.items.some((it) => it.type == ItemType.Baseplate);
+  const addBaseplate = () => {
+    // Starts with the printer bed last used for splitting organizers.
+    const baseplate = baseplateItemOf({ ...defaultBaseplateParams(), bed: loadBed() });
+    setModelData(
+      forModelData(modelData).addItem(baseplate, canvas.id),
+      EditorHistoryType.OBJ_ADDED,
+      baseplate.id
+    );
+    setSelectedId(baseplate.id);
+  };
+  return (
+    <>
+      <ActionGroup dictionary={dictionary} name="Canvas">
+        <AddOrganizer dictionary={dictionary} canvas={canvas}></AddOrganizer>
+        <ActionButton
+          dictionary={dictionary}
+          id="add-baseplate-button"
+          onClick={addBaseplate}
+          icon={getItemTypeIconFor(ItemType.Baseplate)}
+          label="Add baseplate"
+          tooltip={hasBaseplate ? "This canvas already has a baseplate" : "Add a Gridfinity baseplate covering the whole canvas"}
+          disabled={hasBaseplate}
+        />
+        <ItemActions dictionary={dictionary} item={canvas} label="Canvas" />
+      </ActionGroup>
+      <ActionGroup dictionary={dictionary} name="Project">
+        <ActionButton
+          dictionary={dictionary}
+          id="new-canvas-action"
+          onClick={() => setNewCanvasDialogOpen(true)}
+          icon={getItemTypeIconFor(ItemType.Canvas)}
+          label="Add canvas"
+          tooltip="Add another drawer or toolbox to this project"
+        />
+      </ActionGroup>
+      <span className="text-xs opacity-60">Drag organizers in the view to move them.</span>
+    </>
+  );
+};
+
+const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item & Gridfinity }) => {
+  const { modelData, setModelData } = useModelDataContext();
+  const { withHotkey } = useEditorContext();
+  const [blocked, setBlocked] = useState(false);
+  const canvas = canvasOfItem(modelData, organizer.id);
+
+  useEffect(() => {
+    if (!blocked) return;
+    const timeout = setTimeout(() => setBlocked(false), 1500);
+    return () => clearTimeout(timeout);
+  }, [blocked]);
+
+  const move = (dx: number, dy: number) => () => {
+    if (!canvas) return;
+    const cell = movedOrganizerCell(canvas, organizer, dx, dy);
+    if (!cell) {
+      setBlocked(true);
+      return;
+    }
+    setModelData(
+      forModelData(modelData).updateItem({ ...organizer, cell }),
+      EditorHistoryType.OBJ_UPDATED,
+      organizer.id
+    );
+  };
+  const hasSplit = (organizer.modifications ?? []).length > 0;
+  const moveButton = (id: string, key: string, icon: JSX.Element, dx: number, dy: number, tip: string) => (
+    <ActionButton
+      dictionary={dictionary}
+      id={id}
+      onClick={move(dx, dy)}
+      icon={icon}
+      tooltip={`${tip} one cell (${key.replace("Arrow", "")} arrow key)`}
+      {...withHotkey(key)}
+    />
+  );
+  return (
+    <>
+      <ActionGroup dictionary={dictionary} name="Move">
+        {moveButton("move-organizer-left", "ArrowLeft", ARROWS.left, -1, 0, "Move left")}
+        {moveButton("move-organizer-up", "ArrowUp", ARROWS.up, 0, 1, "Move back")}
+        {moveButton("move-organizer-down", "ArrowDown", ARROWS.down, 0, -1, "Move forward")}
+        {moveButton("move-organizer-right", "ArrowRight", ARROWS.right, 1, 0, "Move right")}
+        {blocked && <span id="move-blocked" className="text-xs text-red ml-1">That spot is taken</span>}
+      </ActionGroup>
+      <ActionGroup dictionary={dictionary} name="Add">
+        <AddContour dictionary={dictionary} selectedItem={organizer}></AddContour>
+        <AddText dictionary={dictionary} selectedItem={organizer}></AddText>
+        <AddPrimitive dictionary={dictionary} selectedItem={organizer}></AddPrimitive>
+        <AddGroup dictionary={dictionary} selectedItem={organizer}></AddGroup>
+      </ActionGroup>
+      <ActionGroup dictionary={dictionary} name="Organizer">
+        {!hasSplit && <SplitGridfinityBox dictionary={dictionary} item={organizer}></SplitGridfinityBox>}
+        <ItemActions dictionary={dictionary} item={organizer} label="Organizer" />
+      </ActionGroup>
+    </>
+  );
+};
+
+const ContourActions = ({ dictionary, contour }: Props & { contour: Item & Contour }) => {
+  const canAddShell = !contour.modifications || contour.modifications.length == 0;
+  return (
+    <ActionGroup dictionary={dictionary} name="Cutout">
+      <EditContour dictionary={dictionary}></EditContour>
+      <SplitContour dictionary={dictionary}></SplitContour>
+      {canAddShell && <CreateContourShell dictionary={dictionary} item={contour}></CreateContourShell>}
+      <ItemActions dictionary={dictionary} item={contour} label="Cutout" />
+    </ActionGroup>
+  );
+};
+
+const NAMES: { [key: string]: string } = {
+  [ItemType.Group]: "Group",
+  [ItemType.Primitive]: "Shape",
+  [ItemType.Text]: "Text",
+  [ItemType.GridfinitySplit]: "Split",
+  [ItemType.ContourShell]: "Shell",
+  [ItemType.Baseplate]: "Baseplate",
+};
+
+// The action bar under the view: only what applies to the selected item
+// (or to the canvas on screen when nothing is selected).
+const ContextActions = ({ dictionary, item }: Props) => {
+  const { canvas } = useActiveCanvas();
+  const { setNewCanvasDialogOpen } = useEditorContext();
+  const target = item ?? canvas;
+  if (!target) {
+    return (
+      <ActionGroup dictionary={dictionary} name="Project">
+        <ActionButton
+          dictionary={dictionary}
+          id="new-canvas-action"
+          onClick={() => setNewCanvasDialogOpen(true)}
+          icon={getItemTypeIconFor(ItemType.Canvas)}
+          label="Add canvas"
+        />
+      </ActionGroup>
+    );
+  }
+  switch (target.type) {
+    case ItemType.Canvas:
+      return <CanvasActions dictionary={dictionary} canvas={target} />;
+    case ItemType.Gridfinity:
+      return <OrganizerActions dictionary={dictionary} organizer={target} />;
+    case ItemType.Contour:
+      return <ContourActions dictionary={dictionary} contour={target} />;
+    case ItemType.Group:
+      return (
+        <ActionGroup dictionary={dictionary} name="Group">
+          <AddContour dictionary={dictionary} selectedItem={target}></AddContour>
+          <AddText dictionary={dictionary} selectedItem={target}></AddText>
+          <AddPrimitive dictionary={dictionary} selectedItem={target}></AddPrimitive>
+          <ItemActions dictionary={dictionary} item={target} label="Group" />
+        </ActionGroup>
+      );
+    default: {
+      const name = NAMES[target.type] ?? "Item";
+      return (
+        <ActionGroup dictionary={dictionary} name={name}>
+          {target.type == ItemType.Baseplate && (
+            <span className="text-xs opacity-60 mr-2">Split options are in the properties below.</span>
+          )}
+          <ItemActions dictionary={dictionary} item={target} label={name} />
+        </ActionGroup>
+      );
+    }
+  }
+};
+
+export default ContextActions;

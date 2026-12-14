@@ -1,6 +1,22 @@
 import ItemType from "@/lib/replicad/model/ItemType";
 
 const ICONS = {
+  // A plate of square pockets.
+  [ItemType.Baseplate]: (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      strokeWidth={1.5}
+      stroke="currentColor"
+    >
+      <rect x="2.75" y="4.75" width="18.5" height="14.5" rx="1.5" />
+      <rect x="4.75" y="6.75" width="6.25" height="4.25" rx="0.8" strokeOpacity={0.7} />
+      <rect x="13" y="6.75" width="6.25" height="4.25" rx="0.8" strokeOpacity={0.7} />
+      <rect x="4.75" y="13" width="6.25" height="4.25" rx="0.8" strokeOpacity={0.7} />
+      <rect x="13" y="13" width="6.25" height="4.25" rx="0.8" strokeOpacity={0.7} />
+    </svg>
+  ),
   // Drawer / toolbox outline with a grid inside.
   [ItemType.Canvas]: (
     <svg

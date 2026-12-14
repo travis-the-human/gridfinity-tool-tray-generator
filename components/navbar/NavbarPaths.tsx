@@ -11,7 +11,7 @@ const navbarPaths = (dictionary: Dictionary): NavbarPath[] => {
       name: dictionary.contours.title,
     },
     {
-      path: "/models",
+      path: "/projects",
       name: dictionary.models.title,
     },
     {

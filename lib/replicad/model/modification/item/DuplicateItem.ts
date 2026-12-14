@@ -25,8 +25,10 @@ const duplicateFor = (item: Item): Item => {
 
 const duplicateItemFor = (data: ModelData) => {
   return (item: Item, onNewItem?: (item: Item) => void): ModelData => {
-    if (item.type == ItemType.Canvas) return data;
     let duplicate = duplicateFor(item);
+    if (duplicate.type == ItemType.Canvas) {
+      duplicate = { ...duplicate, name: `${item.name} copy` };
+    }
     const { addItem, findParentId, findById } = forModelData(data);
     const parentId = findParentId(item.id);
     if (duplicate.type == ItemType.Gridfinity && parentId) {

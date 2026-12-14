@@ -11,6 +11,8 @@ import { useResultContext } from "./ResultContext";
 import { useModelContext } from "@/components/editor/ModelContext";
 import exportNameOf from "@/lib/utils/ExportName";
 import downloadModelBlobs from "@/lib/export/ModelBlobs";
+import { useActiveCanvas } from "../../ActiveCanvas";
+import { partNamesOf } from "@/lib/replicad/PartNames";
 
 type Props = {
   dictionary: Dictionary;
@@ -18,20 +20,22 @@ type Props = {
 
 const ResultToolbar = ({ dictionary }: Props) => {
   const { model } = useModelContext();
-  const { modelData } = useModelDataContext();
+  // Exports the canvas on screen, one file per printed part.
+  const { canvasData: modelData, canvas, canvases } = useActiveCanvas();
   const { setIsLoading } = useModelLoadingIndicatorContext();
   const { showError } = useErrorModal();
   const { api } = useResultContext();
 
   const getExportName = useCallback(() => {
-    return exportNameOf(model.name);
-  }, [model.name]);
+    const name = canvases.length > 1 && canvas ? `${model.name} ${canvas.name}` : model.name;
+    return exportNameOf(name);
+  }, [model.name, canvas, canvases.length]);
 
   const onStlDownload = useCallback(() => {
     setIsLoading(true);
     api?.downloadStl(modelData).then(
       (blobs) => {
-        downloadModelBlobs(blobs, getExportName(), "stl")
+        downloadModelBlobs(blobs, getExportName(), "stl", partNamesOf(modelData))
         setIsLoading(false);
       },
       (error) => {
@@ -45,7 +49,7 @@ const ResultToolbar = ({ dictionary }: Props) => {
     setIsLoading(true);
     api?.downloadStep(modelData).then(
       (blobs) => {
-        downloadModelBlobs(blobs, getExportName(), "step")
+        downloadModelBlobs(blobs, getExportName(), "step", partNamesOf(modelData))
         setIsLoading(false);
       },
       (error) => {
@@ -59,7 +63,7 @@ const ResultToolbar = ({ dictionary }: Props) => {
     <>
       <div className="flex flex-row items-center gap-2">
         <span className="text-sm opacity-70 mr-2">
-          One file per organizer, or per split piece.
+          <b>{canvas?.name}</b>: one file per organizer, split piece and baseplate piece.
         </span>
         <Button
           id="download-stl-model"

@@ -8,9 +8,8 @@ import ParamsEdit from "./params/ParamsEdit";
 import ActionButtons from "../../ui/action/ActionButtons";
 import { useModelDataContext } from "../../ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
-import AddButtonGroup from "./ui/action/add/AddButtonGroup";
-import EditContourGroup from "./ui/action/contour/EditContourGroup";
-import EditGridfinityGroup from "./ui/action/gridfinity/EditGridfinityGroup";
+import ContextActions from "./ui/action/ContextActions";
+import { useActiveCanvas } from "../../ActiveCanvas";
 import Item from "@/lib/replicad/model/Item";
 import ItemType, { nameItemTypeOf } from "@/lib/replicad/model/ItemType";
 import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
@@ -39,18 +38,7 @@ export const EditActions = ({ dictionary }: Props) => {
   const selectedItem = useSelectedItem();
   return (
     <ActionButtons dictionary={dictionary}>
-      <AddButtonGroup
-        dictionary={dictionary}
-        selectedItem={selectedItem}
-      ></AddButtonGroup>
-      <EditGridfinityGroup
-        dictionary={dictionary}
-        selectedItem={selectedItem}
-      ></EditGridfinityGroup>
-      <EditContourGroup
-        dictionary={dictionary}
-        selectedItem={selectedItem}
-      ></EditContourGroup>
+      <ContextActions dictionary={dictionary} item={selectedItem}></ContextActions>
     </ActionButtons>
   );
 };
@@ -63,19 +51,19 @@ const typeLabelOf = (item: Item) => {
       return "Cutout";
     case ItemType.GridfinitySplit:
       return "Split";
+    case ItemType.Baseplate:
+      return "Baseplate";
     default:
       return nameItemTypeOf(item.type);
   }
 };
 
 const CanvasIssues = () => {
-  const { modelData } = useModelDataContext();
-  const issues = useMemo(() => {
-    const canvas = forModelData(modelData).findByType(ItemType.Canvas)[0] as
-      | (Item & Canvas)
-      | undefined;
-    return canvas ? organizerIssuesOf(canvas) : [];
-  }, [modelData]);
+  const { canvas } = useActiveCanvas();
+  const issues = useMemo(
+    () => (canvas ? organizerIssuesOf(canvas) : []),
+    [canvas]
+  );
   if (issues.length == 0) return null;
   return (
     <ul id="canvas-issues" className="text-sm text-red mb-1">
@@ -87,11 +75,14 @@ const CanvasIssues = () => {
 };
 
 export const EditProperties = ({ dictionary }: Props) => {
-  const selectedItem = useSelectedItem();
+  const selected = useSelectedItem();
+  const { canvas } = useActiveCanvas();
+  // With nothing selected, the canvas on screen is edited.
+  const selectedItem = selected ?? canvas;
   if (!selectedItem) {
     return (
       <p className="text-sm opacity-60 px-1">
-        Select an item in the tree or the view to edit its properties.
+        Add a canvas to start the project.
       </p>
     );
   }

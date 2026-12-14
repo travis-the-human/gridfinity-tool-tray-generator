@@ -8,15 +8,16 @@ import ItemType from "@/lib/replicad/model/ItemType";
 import GroupTransform from "./three/GroupTransform";
 import CanvasFloor from "./canvas/CanvasFloor";
 import { useEditorContext } from "../../EditorContext";
-import { organizerOffsetOf } from "@/lib/replicad/model/item/canvas/CanvasLayout";
-import { CanvasParams } from "@/lib/replicad/model/item/canvas/Canvas";
-import { POINT_SCALE_THREEJS } from "@/lib/data/Point";
+import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
+import CanvasDimensions from "./canvas/CanvasDimensions";
+import DraggableOrganizer from "./canvas/DraggableOrganizer";
+import BaseplatePreview from "./canvas/BaseplatePreview";
 
 type Props = {
   dictionary: Dictionary;
   items: Item[];
   parents?: Item[];
-  canvasParams?: CanvasParams;
+  canvas?: Item & Canvas;
   onItemChange: (item: Item) => void;
 };
 
@@ -24,7 +25,7 @@ const CanvasItemList = ({
   dictionary,
   items,
   parents,
-  canvasParams,
+  canvas,
   onItemChange,
 }: Props) => {
   const { selectedId } = useEditorContext();
@@ -48,31 +49,25 @@ const CanvasItemList = ({
                 canvas={item}
                 selected={selectedId == item.id}
               ></CanvasFloor>
+              <CanvasDimensions canvas={item}></CanvasDimensions>
               <CanvasItemList
                 dictionary={dictionary}
                 items={item.items}
                 onItemChange={onItemChange}
                 parents={getWithParents(item)}
-                canvasParams={item.params}
+                canvas={item}
               ></CanvasItemList>
             </group>
           );
         }
+        if (item.type == ItemType.Baseplate) {
+          return canvas ? (
+            <BaseplatePreview key={item.id} canvas={canvas} baseplate={item} />
+          ) : null;
+        }
         if (item.type == ItemType.Gridfinity) {
-          // The bin and its contents move together to the organizer's
-          // place on the canvas.
-          const offset = canvasParams
-            ? organizerOffsetOf(canvasParams, item)
-            : { x: 0, y: 0, z: 0 };
-          return (
-            <group
-              key={item.id}
-              position={[
-                offset.x * POINT_SCALE_THREEJS,
-                offset.y * POINT_SCALE_THREEJS,
-                offset.z * POINT_SCALE_THREEJS,
-              ]}
-            >
+          const content = (
+            <>
               <CanvasItem
                 dictionary={dictionary}
                 item={item}
@@ -84,7 +79,16 @@ const CanvasItemList = ({
                 onItemChange={onItemChange}
                 parents={getWithParents(item)}
               ></CanvasItemList>
-            </group>
+            </>
+          );
+          // The bin and its contents move together to the organizer's
+          // place on the canvas, and can be dragged to another place.
+          return canvas ? (
+            <DraggableOrganizer key={item.id} canvas={canvas} organizer={item}>
+              {content}
+            </DraggableOrganizer>
+          ) : (
+            <group key={item.id}>{content}</group>
           );
         }
         if (item.type == ItemType.Group) {

@@ -11,13 +11,15 @@ import { useModelDataContext } from "../../ModelDataContext";
 import { useModelLoadingIndicatorContext } from "../../cache/ModelLoadingIndicatorContext";
 import { useErrorModal } from "@/components/error/ErrorContext";
 import { useResultContext } from "./ResultContext";
+import { useActiveCanvas } from "../../ActiveCanvas";
 
 type Props = {
   dictionary: Dictionary;
 };
 
 const ResultViewer = ({ dictionary }: Props) => {
-  const { modelData } = useModelDataContext();
+  // Renders the canvas on screen, not the whole project.
+  const { canvasData: modelData } = useActiveCanvas();
   const { setIsLoading } = useModelLoadingIndicatorContext();
   const { showError } = useErrorModal();
 

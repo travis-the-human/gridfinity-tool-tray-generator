@@ -2,7 +2,7 @@
   "description": "Izveido SVG līniju un Gridfinity kasti no jebkura instrumenta, izmantojot tikai bildi!",
   "capturePhoto": "Uzņemt jaunu bildi",
   "uploadPicture": "No esošām",
-  "createModel": "Izveidot modeli",
+  "createModel": "Izveidot projektu",
   "learnMore": "Uzzināt vairāk par aplikāciju",
   "pictureAlt": "Bilde ar uzgriežņu atslēgu",
   "processing": "Apstrādā...",
@@ -185,7 +185,7 @@
     "delete": "Izdzēst"
   },
   "models": {
-    "title": "Models",
+    "title": "Projekti",
     "name": "Nosaukums",
     "date": "Datums",
     "searchByName": "Meklēt pēc nosaukuma",

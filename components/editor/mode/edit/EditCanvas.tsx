@@ -10,6 +10,7 @@ import { useModelDataContext } from "../../ModelDataContext";
 import CanvasSelection from "./CanvasSelection";
 import SplitCutCanvasItem from "./modifications/SplitCutCanvasItem";
 import FitCameraToCanvas from "../../scene/FitCameraToCanvas";
+import { useActiveCanvas } from "../../ActiveCanvas";
 
 type Props = {
   dictionary: Dictionary;
@@ -17,6 +18,8 @@ type Props = {
 
 const EditCanvas = ({ dictionary }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
+  // Only the canvas being worked on is shown.
+  const { canvas } = useActiveCanvas();
 
   const onItemChange = useCallback(
     (item: Item) => {
@@ -33,7 +36,7 @@ const EditCanvas = ({ dictionary }: Props) => {
       <CanvasSelection>
         <CanvasItemList
           dictionary={dictionary}
-          items={modelData.items}
+          items={canvas ? [canvas] : []}
           onItemChange={onItemChange}
         ></CanvasItemList>
       </CanvasSelection>

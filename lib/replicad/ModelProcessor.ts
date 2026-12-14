@@ -16,6 +16,9 @@ import {
   organizerOffsetOf,
   organizersOf,
 } from "./model/item/canvas/CanvasLayout";
+import Baseplate from "./model/item/baseplate/Baseplate";
+import { baseplateLayoutOf } from "./model/item/baseplate/BaseplateLayout";
+import { drawBaseplatePiece } from "./draw/Baseplate";
 
 type Organizer = Item & Gridfinity;
 
@@ -24,7 +27,8 @@ const modelOf = (item: Item): ReplicadModelData | undefined => {
   if (
     item.type == ItemType.GridfinitySplit ||
     item.type == ItemType.ContourShell ||
-    item.type == ItemType.Canvas
+    item.type == ItemType.Canvas ||
+    item.type == ItemType.Baseplate
   ) {
     return;
   }
@@ -102,15 +106,33 @@ const organizerPartsOf = (
   );
 };
 
+export const baseplateOf = (canvas: Canvas) =>
+  canvas.items.find((it) => it.type == ItemType.Baseplate) as
+    | (Item & Baseplate)
+    | undefined;
+
+// One printable part per baseplate piece, in the canvas frame.
+const baseplatePartsOf = (canvas: Canvas): ReplicadModelData[] => {
+  const baseplate = baseplateOf(canvas);
+  if (!baseplate) return [];
+  const layout = baseplateLayoutOf(canvas.params, baseplate.params);
+  return layout.pieces.map((piece) => drawBaseplatePiece(piece, canvas.params));
+};
+
+// Renders the first canvas of the data: the editor passes only the canvas
+// being viewed.
 export const processModelData = (data: ModelData): ReplicadModelData[] => {
   if (!data.items || data.items.length <= 0) {
-    throw new Error("No items passed");
+    throw new Error("Add a canvas to the project first.");
   }
   const migrated = migrateModelData(data);
   const canvas = migrated.items[0] as Item & Canvas;
   const organizers = organizersOf(canvas);
-  if (organizers.length == 0) {
-    throw new Error("Add an organizer to the canvas first.");
+  if (organizers.length == 0 && !baseplateOf(canvas)) {
+    throw new Error("Add an organizer or a baseplate to the canvas first.");
   }
-  return organizers.flatMap((it) => organizerPartsOf(canvas, it));
+  return [
+    ...baseplatePartsOf(canvas),
+    ...organizers.flatMap((it) => organizerPartsOf(canvas, it)),
+  ];
 };

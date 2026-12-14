@@ -29,7 +29,7 @@ const Entry = ({ dictionary, model, onDelete }: Props) => {
   } = useIndexedDB("files");
 
   const openModelEditor = () => {
-    addHistory("/models");
+    addHistory("/projects");
     router.push("/editor" + "?" + idQuery(model.id!.toString()));
   };
 
@@ -49,7 +49,7 @@ const Entry = ({ dictionary, model, onDelete }: Props) => {
     };
     delete newEntry.id;
     const newEntryId = await add(newEntry);
-    addHistory("/models");
+    addHistory("/projects");
     router.push("/editor" + "?" + idQuery(newEntryId.toString()));
   };
 

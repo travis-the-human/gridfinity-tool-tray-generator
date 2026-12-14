@@ -14,8 +14,9 @@ import { zeroPoint } from "@/lib/Point3D";
 
 type Organizer = Item & Gridfinity;
 
-const isCanvasModel = (data: ModelData) =>
-  data.items.length == 1 && data.items[0].type == ItemType.Canvas;
+// A project is a list of canvases (possibly empty, for a new project).
+const isProject = (data: ModelData) =>
+  data.items.every((it) => it.type == ItemType.Canvas);
 
 // Organizers always use the canvas grid size.
 const withCanvasGrid = (canvas: Item & Canvas): Item & Canvas => ({
@@ -32,8 +33,11 @@ const withCanvasGrid = (canvas: Item & Canvas): Item & Canvas => ({
 // organizer that contains the old items, so nothing changes in the result.
 export const migrateModelData = (data: ModelData): ModelData => {
   if (!data?.items) return data;
-  if (isCanvasModel(data)) {
-    return { ...data, items: [withCanvasGrid(data.items[0] as Item & Canvas)] };
+  if (isProject(data)) {
+    return {
+      ...data,
+      items: data.items.map((it) => withCanvasGrid(it as Item & Canvas)),
+    };
   }
   const boxIndex = data.items.findIndex((it) => it.type == ItemType.Gridfinity);
   const box: Organizer =
@@ -65,6 +69,10 @@ export const migrateModelData = (data: ModelData): ModelData => {
   return { ...data, items: [canvas] };
 };
 
+// A new project has no canvas yet: the editor asks for its size first.
+export const newProjectData = (): ModelData => ({ items: [] });
+
+// A project with one default canvas holding one organizer.
 export const newModelData = (): ModelData => {
   const canvasParams = defaultCanvasParams();
   const organizer = gridfinityItemOf(

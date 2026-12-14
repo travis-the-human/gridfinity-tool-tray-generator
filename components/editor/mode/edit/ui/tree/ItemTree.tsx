@@ -13,6 +13,8 @@ import GroupedItem from "./GroupedItem";
 import TreeElementList from "./TreeElementList";
 import ModelData from "@/lib/replicad/model/ModelData";
 import { childItemsOf, modificationsOf } from "@/lib/replicad/model/Children";
+import { useActiveCanvas } from "@/components/editor/ActiveCanvas";
+import CanvasSwitcher from "./CanvasSwitcher";
 
 type Props = {
   dictionary: Dictionary;
@@ -23,6 +25,7 @@ const NON_DRAGGABLE_TYPES = [
   ItemType.Gridfinity,
   ItemType.GridfinitySplit,
   ItemType.ContourShell,
+  ItemType.Baseplate,
 ];
 
 const isNotDraggable = (item: Item): boolean => {
@@ -40,11 +43,13 @@ const nonDraggableIdsOf = (modelData: ModelData) => {
     ...itemIdsWith(ItemType.Gridfinity),
     ...itemIdsWith(ItemType.GridfinitySplit),
     ...itemIdsWith(ItemType.ContourShell),
+    ...itemIdsWith(ItemType.Baseplate),
   ];
 };
 
 const ItemTree = ({ dictionary }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
+  const { canvas } = useActiveCanvas();
 
   const groupedItems = useMemo(() => {
     const result: GroupedItem[] = [];
@@ -67,9 +72,10 @@ const ItemTree = ({ dictionary }: Props) => {
         }
       });
     };
-    processGroup(modelData.items, 0);
+    // Only the canvas on screen is listed; the switcher above picks it.
+    processGroup(canvas ? [canvas] : [], 0);
     return result;
-  }, [modelData]);
+  }, [canvas]);
 
   const nonDraggableIds: string[] = useMemo(() => {
     return nonDraggableIdsOf(modelData);
@@ -176,6 +182,7 @@ const ItemTree = ({ dictionary }: Props) => {
   return (
     <>
       <div className="w-full h-full overflow-y-auto">
+        <CanvasSwitcher></CanvasSwitcher>
         <DragDropContext onDragEnd={onDragEnd}>
           <Droppable droppableId="item-tree" isCombineEnabled={true}>
             {(provided, snapshot) => (

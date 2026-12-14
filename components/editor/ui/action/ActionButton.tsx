@@ -32,6 +32,9 @@ const ActionButton = ({
   React.useEffect(() => {
     if (!hotkey || disabled) return;
     const handleKeyDown = (event: KeyboardEvent) => {
+      // Typing in a field never triggers toolbar shortcuts.
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
       const ctrlMatches = hotkeyCtrl ? event.ctrlKey : true;
       if (event.key === hotkey && ctrlMatches) {
         event.preventDefault();

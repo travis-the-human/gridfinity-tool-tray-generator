@@ -86,7 +86,7 @@ const SaveModel = ({ dictionary, canvasRef }: Props) => {
       >
         <span>Save</span>
         <Tooltip anchorSelect={"#" + id} place="top">
-          Save Model (Ctrl + S)
+          Save project (Ctrl + S)
         </Tooltip>
       </Button>
     </>
