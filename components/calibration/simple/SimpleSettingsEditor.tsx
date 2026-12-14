@@ -10,6 +10,7 @@ import OpenDetailedSettings from "./preferences/OpenDetailedSettings";
 import StepName from "@/lib/opencv/processor/steps/StepName";
 import CalibrationSettingStep from "./settings/CalibrationSettingStep";
 import { isQuadrilateral } from "@/lib/opencv/processor/ManualCorners";
+import TracedLineSettings from "./settings/TracedLineSettings";
 
 type Props = {
   dictionary: Dictionary;
@@ -71,23 +72,33 @@ const SimpleSettingsEditor = ({
           </>
         )}
 
-        <FindObjectSettings
-          dictionary={dictionary}
-          settings={settings}
-          onSettingsChange={onChange}
-        ></FindObjectSettings>
-        <CloseCornerSettings
-          dictionary={dictionary}
-          settings={settings}
-          onSettingsChange={onChange}
-          stepName={StepName.CLOSE_CORNERS}
-          settingStep={CalibrationSettingStep.CLOSE_CORNERS}
-        />
-        <HoleAndSmoothSettings
-          dictionary={dictionary}
-          settings={settings}
-          onSettingsChange={onChange}
-        />
+        {inSettings(settings).isTracedLine() ? (
+          <TracedLineSettings
+            dictionary={dictionary}
+            settings={settings}
+            onSettingsChange={onChange}
+          />
+        ) : (
+          <>
+            <FindObjectSettings
+              dictionary={dictionary}
+              settings={settings}
+              onSettingsChange={onChange}
+            ></FindObjectSettings>
+            <CloseCornerSettings
+              dictionary={dictionary}
+              settings={settings}
+              onSettingsChange={onChange}
+              stepName={StepName.CLOSE_CORNERS}
+              settingStep={CalibrationSettingStep.CLOSE_CORNERS}
+            />
+            <HoleAndSmoothSettings
+              dictionary={dictionary}
+              settings={settings}
+              onSettingsChange={onChange}
+            />
+          </>
+        )}
         <FilterObjectOutlines
           dictionary={dictionary}
           settings={settings}

@@ -6,7 +6,11 @@ import StepName from "./StepName";
 export const INPUT: ProcessingStep<any> = {
   name: StepName.INPUT,
   settings: {
-    skipPaperDetection: false
+    skipPaperDetection: false,
+    // The image shows a hand-traced marker line instead of the part.
+    tracedLine: false,
+    // Resolution of a scanned image; only used by the details form.
+    scanDpi: 300,
   },
   imageColorSpace: () => ColorSpace.RGBA,
   process: async (image: cv.Mat) => {
@@ -15,6 +19,9 @@ export const INPUT: ProcessingStep<any> = {
   },
   config: {
     skipPaperDetection: {
+      type: "checkbox",
+    },
+    tracedLine: {
       type: "checkbox",
     },
   }, 

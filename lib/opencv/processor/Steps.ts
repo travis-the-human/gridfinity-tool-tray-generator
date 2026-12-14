@@ -17,6 +17,7 @@ import findObjectOutlinesStep from "./steps/FindObjectOutlines";
 import { INPUT } from "./steps/Input";
 import resizeImageStep from "./steps/ResizeImage";
 import removeGridLinesStep from "./steps/RemoveGridLines";
+import traceInkStep from "./steps/TraceInk";
 
 const withStepName = (
   stepName: StepName,
@@ -71,6 +72,7 @@ const PAPER_DETECTION_STEPS = (): ProcessingStep<any>[] => {
 
 const OBJECT_DETECTION_STEPS = (): ProcessingStep<any>[] => {
   return [
+    traceInkStep,
     withStepName(StepName.GRAY_SCALE_OBJECT, grayScaleStep),
     removeGridLinesStep,
     withStepName(
@@ -109,7 +111,27 @@ const forSettings = (settings: Settings) => {
   return getAllProcessingSteps()
     .filter(bilateralFilterDisabled(settings))
     .filter(blurImageReused(settings))
-    .filter(paperDetectionSkipped(settings));
+    .filter(paperDetectionSkipped(settings))
+    .filter(tracedLineSteps(settings));
+};
+
+// A traced line skips the photo thresholding steps: the ink mask goes
+// straight to outline finding.
+const TRACED_LINE_STEPS = [
+  StepName.TRACE_INK,
+  StepName.FIND_OBJECT_OUTLINES,
+  StepName.FILTER_OBJECTS,
+];
+
+const tracedLineSteps = (settings: Settings) => {
+  const objectSteps = OBJECT_DETECTION_STEPS().map((it) => it.name);
+  const traced = inSettings(settings).isTracedLine();
+  return (step: ProcessingStep<any>): boolean => {
+    if (!objectSteps.includes(step.name)) return true;
+    return traced
+      ? TRACED_LINE_STEPS.includes(step.name)
+      : step.name != StepName.TRACE_INK;
+  };
 };
 
 const bilateralFilterDisabled = (settings: Settings) => {

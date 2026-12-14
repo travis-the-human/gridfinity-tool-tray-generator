@@ -41,6 +41,14 @@ const imageOptionsFor = (
   } else if (settingStep == CalibrationSettingStep.CLOSE_CORNERS_PAPER) {
     return [imageEntryFor(StepName.CLOSE_CORNERS_PAPER, dictionary)];
   } else if (settingStep == CalibrationSettingStep.FIND_OBJECT) {
+    if (inSettings(settings).isTracedLine()) {
+      return [
+        imageEntryFor(StepName.TRACE_INK, dictionary),
+        inSettings(settings).isPaperDetectionSkipped()
+          ? imageEntryFor(StepName.RESIZE_IMAGE, dictionary)
+          : imageEntryFor(StepName.EXTRACT_PAPER, dictionary),
+      ];
+    }
     if (inSettings(settings).isPaperDetectionSkipped()) {
       return [
         imageEntryFor(StepName.RESIZE_IMAGE, dictionary),

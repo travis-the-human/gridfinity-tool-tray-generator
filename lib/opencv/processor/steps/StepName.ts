@@ -5,6 +5,7 @@ enum StepName {
     BLUR = "blur",
     BLUR_OBJECT = "blurObject",
     REMOVE_GRID_LINES = "removeGridLines",
+    TRACE_INK = "traceInk",
     CANNY_PAPER = "cannyPaper",
     CANNY_OBJECT = "cannyObject",
     FIND_OBJECT_OUTLINES = "findObjectOutlines",

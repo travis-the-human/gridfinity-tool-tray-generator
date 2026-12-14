@@ -29,7 +29,16 @@
     "detectGrid": "Detect grid",
     "detectingGrid": "Looking for the grid…",
     "gridFound": "Found a grid of {across} × {down} squares from {crossings} crossings (fit error about {error} mm). Check that the blue dots sit on every grid line. If they only mark the thicker lines, enter that spacing as the grid pitch. You can drag the corners or click your own.",
-    "gridNotFound": "No grid detected: {reason} Click the 4 corners yourself."
+    "gridNotFound": "No grid detected: {reason} Click the 4 corners yourself.",
+    "outlineSource": "What the image shows",
+    "sourceTraced": "A hand-traced marker line around the part",
+    "sourceObject": "The part itself",
+    "tracedHelp": "Trace around the part with a marker, keeping the pen upright against the part, and trace any holes from the inside. A coloured marker works best: it is told apart from grid lines, shadows and the part itself. A black marker works too if the part is removed before scanning.",
+    "referenceScan": "Flatbed scan (measured from the scan DPI)",
+    "referenceScanHelp": "Scan at 100% scale. The whole image is used and measured from its resolution. Save the scan as PNG or JPEG.",
+    "scanDpi": "Scan resolution (DPI)",
+    "scanDpiFromFile": "Resolution read from the file.",
+    "scanSize": "Scanned area {width} × {height} mm ({pixelsX} × {pixelsY} px)."
   },
   "orientation": {
     "landscape": "Landscape",
@@ -75,7 +84,8 @@
       "binaryThreshold": "Binary Threshold",
       "closeCorners": "Close Contours",
       "closeCornersPaper": "Close Contours Paper",
-      "removeGridLines": "Remove Grid Lines"
+      "removeGridLines": "Remove Grid Lines",
+      "traceInk": "Traced Line"
     },
     "stepSettings": {
       "bilateralFilterPixelDiameter": "Bilateral Filter Pixel Diameter",
@@ -121,7 +131,17 @@
       "removeGridLines": "Remove Grid Lines",
       "gridLineWidth": "Grid Line Width (mm)",
       "gridLineColor": "Grid Line Color",
-      "refineManualCorners": "Snap Points To Corners"
+      "refineManualCorners": "Snap Points To Corners",
+      "tracedLine": "Hand-traced line",
+      "markerType": "Marker",
+      "markerColor": "Marker colour",
+      "hueTolerance": "Colour tolerance (°)",
+      "minSaturation": "Minimum colourfulness",
+      "darkThreshold": "Darkness threshold",
+      "minStrokeWidth": "Ignore lines thinner than (mm)",
+      "gapClosing": "Bridge gaps up to (mm)",
+      "lineOffset": "Grow outline by (mm)",
+      "smoothing": "Smoothing (mm)"
     },
     "simpleSettings": {
       "title": "Settings",
@@ -131,7 +151,8 @@
       "closeCorners": "Close Contours",
       "closeCornersPaper": "Close Contours Paper",
       "holeSettings": "Hole Settings And Smoothing",
-      "filterObjects": "Filter Objects"
+      "filterObjects": "Filter Objects",
+      "tracedLine": "Traced Line"
     },
     "settings": "Settings",
     "advancedSettings": "Detailed Settings",
@@ -222,5 +243,10 @@
     "portrait": "portrait",
     "howToUse": "After printing: lay the part inside the frame and take the photo. On the Details screen choose \"Grid / reference points\", click the 4 inner frame corners and enter the reference size. If you printed a grid, turn on \"Remove Grid Lines\" in Find Object.",
     "download": "Download PDF"
+  },
+  "markerType": {
+    "auto": "Automatic (colour if found, else dark)",
+    "color": "Coloured marker",
+    "dark": "Black / dark marker"
   }
 }

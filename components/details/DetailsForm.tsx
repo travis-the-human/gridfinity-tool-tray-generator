@@ -28,6 +28,8 @@ import Point from "@/lib/data/Point";
 import ReferencePointPicker from "./ReferencePointPicker";
 import Link from "next/link";
 import useGridDetection from "@/lib/opencv/grid/useGridDetection";
+import { dpiOfBlob } from "@/lib/image/ImageDpi";
+import { ReuseStep } from "@/lib/opencv/processor/steps/ExtractPaper";
 
 type GridDetectionState =
   | { status: "idle" }
@@ -51,7 +53,25 @@ const fillTemplate = (template: string, values: { [key: string]: string | number
 export enum ReferenceMode {
   PAPER = "paper",
   POINTS = "points",
+  // A flatbed scan: the whole image is the reference, scaled by its DPI.
+  SCAN = "scan",
 }
+
+// Corners of the whole image, used as the reference for scans.
+const FULL_FRAME: Point[] = [
+  { x: 0, y: 0 },
+  { x: 1, y: 0 },
+  { x: 1, y: 1 },
+  { x: 0, y: 1 },
+];
+
+const isFullFrame = (corners: Point[]) =>
+  corners.length == 4 &&
+  corners.every((it, i) => it.x == FULL_FRAME[i].x && it.y == FULL_FRAME[i].y);
+
+const DEFAULT_DPI = 300;
+
+type DpiSource = "file" | "manual";
 
 type Props = {
   dictionary: any;
@@ -68,6 +88,8 @@ type Form = {
   gridPitch: number;
   squaresX: number;
   squaresY: number;
+  tracedLine: boolean;
+  dpi: number;
 };
 
 const paperSettingsOf = (context: Context) => {
@@ -99,20 +121,29 @@ const initialFormDataOf = (context: Context): Form => {
   const skipPaperDetection = previousSettings
     ? previousSettings.skipPaperDetection === true
     : false;
-  const manualCorners: Point[] =
+  const savedCorners: Point[] =
     context?.settings?.[StepName.FIND_PAPER_OUTLINE]?.manualCorners ?? [];
+  // First run: default to a scanned, hand-traced outline.
+  const firstRun = !context?.settings;
+  const isScan = firstRun || isFullFrame(savedCorners);
+  const manualCorners = isScan ? [] : savedCorners;
   return {
     name: "",
     orientation: paperSettings.orientation,
     width: paperSettings.width,
     height: paperSettings.height,
     skipPaperDetection: skipPaperDetection,
-    referenceMode:
-      manualCorners.length == 4 ? ReferenceMode.POINTS : ReferenceMode.PAPER,
+    referenceMode: isScan
+      ? ReferenceMode.SCAN
+      : manualCorners.length == 4
+      ? ReferenceMode.POINTS
+      : ReferenceMode.PAPER,
     manualCorners: manualCorners,
     gridPitch: 10,
     squaresX: Math.round(paperSettings.width / 10),
     squaresY: Math.round(paperSettings.height / 10),
+    tracedLine: firstRun || previousSettings?.tracedLine === true,
+    dpi: previousSettings?.scanDpi ?? DEFAULT_DPI,
   };
 };
 
@@ -132,6 +163,30 @@ const DetailsForm = ({ dictionary }: Props) => {
   const [formData, setFormData] = useState<Form>(
     initialFormDataOf(detailsContext)
   );
+
+  const [imageSize, setImageSize] = useState<{ width: number; height: number }>();
+  const [dpiSource, setDpiSource] = useState<DpiSource>();
+
+  // Pixel size and stored resolution of the image, needed to measure scans.
+  useEffect(() => {
+    if (!imageBlob) return;
+    let cancelled = false;
+    createImageBitmap(imageBlob).then(
+      (bitmap) => {
+        if (!cancelled) setImageSize({ width: bitmap.width, height: bitmap.height });
+        bitmap.close();
+      },
+      (error) => console.warn("Could not read image size", error)
+    );
+    dpiOfBlob(imageBlob).then((dpi) => {
+      if (cancelled || !dpi) return;
+      setDpiSource("file");
+      setFormData((current) => ({ ...current, dpi }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [imageBlob]);
 
   const detect = useGridDetection();
   const [gridDetection, setGridDetection] = useState<GridDetectionState>({
@@ -221,6 +276,14 @@ const DetailsForm = ({ dictionary }: Props) => {
   };
 
   const usesPoints = isPointsMode;
+  const isScanMode = formData.referenceMode == ReferenceMode.SCAN;
+  const scanSize =
+    imageSize && formData.dpi > 0
+      ? {
+          width: Math.round((imageSize.width / formData.dpi) * 25.4 * 100) / 100,
+          height: Math.round((imageSize.height / formData.dpi) * 25.4 * 100) / 100,
+        }
+      : undefined;
 
   const handleReferenceModeChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -236,9 +299,27 @@ const DetailsForm = ({ dictionary }: Props) => {
         width: formData.squaresX * formData.gridPitch,
         height: formData.squaresY * formData.gridPitch,
       });
+    } else if (mode == ReferenceMode.SCAN) {
+      setFormData({
+        ...formData,
+        referenceMode: mode,
+        skipPaperDetection: false,
+        orientation: Orientation.PORTRAIT,
+      });
     } else {
       setFormData({ ...formData, referenceMode: mode });
     }
+  };
+
+  const handleDpiChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const dpi = Number.parseFloat(event.target.value);
+    setDpiSource("manual");
+    setFormData((current) => ({ ...current, dpi }));
+  };
+
+  const handleTracedLineChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const tracedLine = event.target.value == "traced";
+    setFormData((current) => ({ ...current, tracedLine }));
   };
 
   const handleGridChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -266,33 +347,54 @@ const DetailsForm = ({ dictionary }: Props) => {
       showError(new Error("Pick all 4 reference corners on the photo first."));
       return;
     }
+    if (isScanMode && !scanSize) {
+      showError(new Error("Enter the scan resolution (DPI) first."));
+      return;
+    }
     setLoading(true);
 
+    const usesCorners = usesPoints || isScanMode;
     const settings = detailsContext?.settings || defaultSettings();
+    const width = isScanMode ? scanSize!.width : Number(formData.width);
+    const height = isScanMode ? scanSize!.height : Number(formData.height);
     settings.extractPaper.paperSettings = {
-      width: Number(formData.width),
-      height: Number(formData.height),
-      orientation: (usesPoints
+      width,
+      height,
+      orientation: (usesCorners
         ? Orientation.PORTRAIT
         : formData.orientation) as Orientation,
     };
-    settings.input.skipPaperDetection = usesPoints
-      ? false
-      : formData.skipPaperDetection;
+    settings.input = {
+      ...defaultSettings()[StepName.INPUT],
+      ...settings.input,
+      skipPaperDetection: usesCorners ? false : formData.skipPaperDetection,
+      tracedLine: formData.tracedLine,
+      scanDpi: formData.dpi,
+    };
+    if (formData.tracedLine) {
+      // The traced line is found by colour, so keep the page in colour.
+      settings.extractPaper.reuseStep = ReuseStep.NONE;
+    }
     settings[StepName.FIND_PAPER_OUTLINE] = {
       ...defaultSettings()[StepName.FIND_PAPER_OUTLINE],
       ...settings[StepName.FIND_PAPER_OUTLINE],
-      manualCorners: usesPoints ? formData.manualCorners : [],
+      manualCorners: isScanMode
+        ? FULL_FRAME
+        : usesPoints
+        ? formData.manualCorners
+        : [],
+      // A scan's frame is exact; there is no corner to snap to.
+      refineManualCorners: !isScanMode,
     };
-    if (usesPoints) {
+    if (usesCorners) {
       settings.extractPaper.paperIndex = 0;
       settings.extractPaper.shrinkPaper = 0;
     }
     const newContext: Context = {
       details: {
         name: formData.name,
-        width: Number(formData.width),
-        height: Number(formData.height),
+        width,
+        height,
         orientation: settings.extractPaper.paperSettings.orientation,
       },
       settings: settings,
@@ -324,7 +426,7 @@ const DetailsForm = ({ dictionary }: Props) => {
 
   return (
     <form
-      className="m-4 flex flex-col gap-3 max-w-[60vh] mx-auto"
+      className="m-4 flex flex-col gap-3 max-w-[min(95vw,80vh)] mx-auto"
       onSubmit={onFormSave}
     >
       {usesPoints ? (
@@ -352,11 +454,29 @@ const DetailsForm = ({ dictionary }: Props) => {
 
       <SelectField
         className="w-full"
+        label={dictionary.details.outlineSource}
+        name={"outlineSource"}
+        options={[
+          { value: "traced", label: dictionary.details.sourceTraced },
+          { value: "object", label: dictionary.details.sourceObject },
+        ]}
+        value={formData.tracedLine ? "traced" : "object"}
+        onChange={handleTracedLineChange}
+      ></SelectField>
+      {formData.tracedLine && (
+        <p className="text-sm" id="traced-line-help">
+          {dictionary.details.tracedHelp}
+        </p>
+      )}
+
+      <SelectField
+        className="w-full"
         label={dictionary.details.referenceMode}
         name={"referenceMode"}
         options={[
-          { value: ReferenceMode.PAPER, label: dictionary.details.referencePaper },
+          { value: ReferenceMode.SCAN, label: dictionary.details.referenceScan },
           { value: ReferenceMode.POINTS, label: dictionary.details.referencePoints },
+          { value: ReferenceMode.PAPER, label: dictionary.details.referencePaper },
         ]}
         value={formData.referenceMode}
         onChange={handleReferenceModeChange}
@@ -445,7 +565,32 @@ const DetailsForm = ({ dictionary }: Props) => {
         </>
       )}
 
-      {!usesPoints && (
+      {isScanMode && (
+        <>
+          <p className="text-sm">{dictionary.details.referenceScanHelp}</p>
+          <NumberField
+            className="w-full"
+            value={formData.dpi}
+            onChange={handleDpiChange}
+            label={dictionary.details.scanDpi}
+            name={"dpi"}
+            numberRange={{ min: 10, max: 10000, step: 0.01 }}
+          ></NumberField>
+          <p className="text-sm" id="scan-size">
+            {dpiSource == "file" && dictionary.details.scanDpiFromFile + " "}
+            {scanSize && imageSize
+              ? fillTemplate(dictionary.details.scanSize, {
+                  width: scanSize.width,
+                  height: scanSize.height,
+                  pixelsX: imageSize.width,
+                  pixelsY: imageSize.height,
+                })
+              : ""}
+          </p>
+        </>
+      )}
+
+      {!usesPoints && !isScanMode && (
       <div className="flex flex-col xl:flex-row w-full gap-2">
         <SelectField
           className="w-full"
@@ -467,7 +612,7 @@ const DetailsForm = ({ dictionary }: Props) => {
 
       )}
 
-      {!usesPoints && paperSize == "custom" && (
+      {!usesPoints && !isScanMode && paperSize == "custom" && (
         <div className="flex flex-col xl:flex-row w-full gap-2">
           <NumberField
             className="w-full"
@@ -487,7 +632,7 @@ const DetailsForm = ({ dictionary }: Props) => {
           ></NumberField>
         </div>
       )}
-      {!usesPoints && (
+      {!usesPoints && !isScanMode && (
         <CheckboxField
           value={formData.skipPaperDetection}
           onChange={handleSkipPaperDetectionChange}

@@ -17,6 +17,8 @@ import holeFinder, {
 import { ContourOutline, pointsFrom } from "@/lib/data/contour/ContourPoints";
 import { drawContourOutlines } from "../../util/contours/Drawing";
 import PreviousData from "../PreviousData";
+import { tracedOutlinesOf } from "../../trace/TracedLine";
+import { pixelsPerMmOfPaper } from "./TraceInk";
 
 interface ContourResult {
   index: number;
@@ -46,6 +48,9 @@ const findObjectOutlinesFrom: Process<FindObjectOutlineSettings> = async (
   settings: FindObjectOutlineSettings,
   previous: PreviousData
 ): Promise<ProcessFunctionResult> => {
+  if (previous.settingsOf(StepName.INPUT)?.tracedLine === true) {
+    return tracedOutlinesFrom(image, settings, previous);
+  }
   const objectContours = fullHierarchyContoursOf(image);
 
   const outlineContours = findTopLevelContours(
@@ -75,6 +80,36 @@ const findObjectOutlinesFrom: Process<FindObjectOutlineSettings> = async (
   return {
     image: resultImage,
     contours: contourPoints,
+  };
+};
+
+// Minimum traced hole, mm². Smaller enclosed specks are ink blots.
+const MIN_TRACED_HOLE_AREA = 3;
+
+const tracedOutlinesFrom = (
+  ink: cv.Mat,
+  settings: FindObjectOutlineSettings,
+  previous: PreviousData
+): ProcessFunctionResult => {
+  const pixelsPerMm = pixelsPerMmOfPaper(ink, previous);
+  const result = tracedOutlinesOf(ink, previous.settingsOf(StepName.TRACE_INK) as any, {
+    pixelsPerMm,
+    minOutlineArea: settings.areaThresholdSettings.lowerThreshold,
+    minHoleArea: MIN_TRACED_HOLE_AREA,
+    // The traced region is already smoothed in mm; only drop redundant
+    // points, staying within 0.05 mm of the traced edge.
+    reduce: (contour: cv.Mat) => {
+      const reduced = new cv.Mat();
+      cv.approxPolyDP(contour, reduced, Math.max(0.5, 0.05 * pixelsPerMm), true);
+      return reduced;
+    },
+  });
+  if ("errorMessage" in result) {
+    return result;
+  }
+  return {
+    image: drawContourOutlines(result.outlines, ink.size()),
+    contours: result.outlines,
   };
 };
 

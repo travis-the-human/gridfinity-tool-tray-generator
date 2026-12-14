@@ -55,6 +55,14 @@ This is a modified copy of [georgslazdans/outline-app](https://github.com/georgs
      organizer, or per split piece.
    - Older single-bin models open as a canvas holding one organizer with the old items inside,
      and produce the same geometry.
+5. **Hand-traced outlines and scans** (Details → *What the image shows* → *A hand-traced marker
+   line around the part*; Calibration → *Traced Line*): the tool edge is the inside edge of the
+   marker line; holes are the outside edge of lines traced inside them. The marker colour is found
+   automatically (or set by hand); a black marker is also supported. New reference *Flatbed scan*
+   measures the whole image from its DPI (read from PNG/JPEG when stored). Corner picking gained a
+   drag-speed setting (1× to 0.1×, Shift for 4× finer), a selected corner with arrow-button and
+   keyboard nudges (0.25 / 1 / 5 px, Shift = 10×) and a loupe with 3 / 6 / 12× zoom beside the
+   image. Also fixes SVG/DXF export moving holes to the middle of the outline (upstream bug).
 4. **Desktop layout:** item tree on the left, the 3D view taking all remaining space, actions as a
    horizontal bar under it, and the selected item's properties below that in columns. Buttons,
    icons, fields and labels are smaller across the app, and the editor and calibration screens use
@@ -111,6 +119,26 @@ npm run ui-test      # Playwright end-to-end (needs `npx playwright install chro
 5. Pick the threshold that separates part from mat. For a light part on a dark mat use
    *Binary* with a threshold between the two brightnesses. For a dark part on a light grid the
    default *Adaptive* usually works.
+
+### Hand-traced outline (recommended)
+
+1. Lay the part on plain or grid paper. Trace round it with a marker held upright against the
+   part. Trace holes from the inside. Close the line (gaps under 1.5 mm are bridged).
+   A **coloured** marker (blue, red, green) is best: it is picked out by colour, so grid lines,
+   shadows, pencil, and the part itself (if left on the scanner) are ignored. A **black** marker
+   works if the part is removed first; lines thinner than 0.4 mm (grid, pencil) are ignored.
+2. **Scan** at 100% (300 dpi is plenty) and save as PNG or JPEG, or **photograph** the page from
+   above.
+3. *Details*: choose *A hand-traced marker line*, then
+   - scan: *Flatbed scan* (DPI is read from the file; check it, or type it in), or
+   - photo: *Grid / reference points* and pick 4 corners (paper corners with size 210 × 297, or
+     grid crossings), or *Paper sheet* for automatic edge detection.
+4. *Calibration → Traced Line*: *Automatic* marker usually works. Use *Grow outline by* for extra
+   clearance, or a negative value if your pen rides away from the part (thick nib held at an angle).
+
+Measured on synthetic traced sheets (wrench with a hole; blue/red/black marker; grid paper;
+shadow; part left on the scanner; 4000×3000 perspective photo): mean edge error 0.07–0.11 mm,
+95th percentile ≤ 0.2 mm, through the full browser pipeline and SVG export.
 
 ### Large printed calibration sheet
 

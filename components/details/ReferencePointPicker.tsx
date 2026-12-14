@@ -2,6 +2,7 @@
 
 import Point from "@/lib/data/Point";
 import React, {
+  KeyboardEvent,
   PointerEvent,
   useCallback,
   useEffect,
@@ -17,13 +18,48 @@ type Props = {
   onChange: (points: Point[]) => void;
 };
 
-const LOUPE_SIZE = 160;
-const LOUPE_SOURCE_PIXELS = 48;
+const LOUPE_SIZE = 180;
 const GRAB_RADIUS = 0.025;
+const MAX_DOTS = 4000;
+const SETTINGS_KEY = "outline-app.cornerPicking";
+
+// How far the marker moves for each pixel the mouse moves while dragging.
+const SENSITIVITIES = [1, 0.5, 0.25, 0.1];
+// Nudge distances, in pixels of the original image.
+const NUDGE_STEPS = [0.25, 1, 5];
+const LOUPE_ZOOMS = [3, 6, 12];
+
+type PickerSettings = {
+  sensitivity: number;
+  nudgeStep: number;
+  loupeZoom: number;
+};
+
+const DEFAULT_SETTINGS: PickerSettings = {
+  sensitivity: 0.25,
+  nudgeStep: 1,
+  loupeZoom: 6,
+};
+
+const loadSettings = (): PickerSettings => {
+  try {
+    const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}");
+    return { ...DEFAULT_SETTINGS, ...stored };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+};
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-const MAX_DOTS = 4000;
+type Drag = {
+  index: number;
+  pointerStart: Point;
+  markerStart: Point;
+};
+
+const fractionLabel = (value: number) =>
+  value == 1 ? "1×" : value == 0.5 ? "½×" : value == 0.25 ? "¼×" : `${value}×`;
 
 const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
   const imageRef = useRef<HTMLImageElement>(null);
@@ -31,7 +67,21 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
   const [url, setUrl] = useState<string>();
   const [size, setSize] = useState<{ width: number; height: number }>();
   const [hover, setHover] = useState<Point>();
-  const [dragIndex, setDragIndex] = useState<number>();
+  const [drag, setDrag] = useState<Drag>();
+  const [selected, setSelected] = useState<number>();
+  const [settings, setSettings] = useState<PickerSettings>(DEFAULT_SETTINGS);
+
+  useEffect(() => setSettings(loadSettings()), []);
+
+  const updateSettings = (change: Partial<PickerSettings>) => {
+    setSettings((current) => {
+      const updated = { ...current, ...change };
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+  };
 
   useEffect(() => {
     if (!blob) return;
@@ -40,13 +90,19 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
     return () => URL.revokeObjectURL(objectUrl);
   }, [blob]);
 
+  useEffect(() => {
+    if (selected != undefined && selected >= points.length) {
+      setSelected(points.length > 0 ? points.length - 1 : undefined);
+    }
+  }, [points.length, selected]);
+
   const normalizedOf = (event: PointerEvent<Element>): Point | undefined => {
     const image = imageRef.current;
     if (!image) return;
     const rect = image.getBoundingClientRect();
     return {
-      x: clamp((event.clientX - rect.left) / rect.width),
-      y: clamp((event.clientY - rect.top) / rect.height),
+      x: (event.clientX - rect.left) / rect.width,
+      y: (event.clientY - rect.top) / rect.height,
     };
   };
 
@@ -64,6 +120,13 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
     return best;
   };
 
+  // While dragging, the loupe follows the marker, not the mouse: at low
+  // sensitivity the two drift apart.
+  const loupePoint =
+    drag != undefined
+      ? points[drag.index]
+      : hover ?? (selected != undefined ? points[selected] : undefined);
+
   const drawLoupe = useCallback(
     (point?: Point) => {
       const canvas = loupeRef.current;
@@ -71,22 +134,24 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
       if (!canvas || !image || !point || !size) return;
       const context = canvas.getContext("2d");
       if (!context) return;
-      const sx = point.x * size.width - LOUPE_SOURCE_PIXELS / 2;
-      const sy = point.y * size.height - LOUPE_SOURCE_PIXELS / 2;
-      context.imageSmoothingEnabled = false;
+      const source = LOUPE_SIZE / settings.loupeZoom;
+      const sx = point.x * size.width - source / 2;
+      const sy = point.y * size.height - source / 2;
+      context.imageSmoothingEnabled = settings.loupeZoom < 6;
       context.fillStyle = "#808080";
       context.fillRect(0, 0, LOUPE_SIZE, LOUPE_SIZE);
-      context.drawImage(
-        image,
-        sx,
-        sy,
-        LOUPE_SOURCE_PIXELS,
-        LOUPE_SOURCE_PIXELS,
-        0,
-        0,
-        LOUPE_SIZE,
-        LOUPE_SIZE
-      );
+      context.drawImage(image, sx, sy, source, source, 0, 0, LOUPE_SIZE, LOUPE_SIZE);
+      // Other markers that fall inside the loupe.
+      points.forEach((it, index) => {
+        const x = (it.x * size.width - sx) * settings.loupeZoom;
+        const y = (it.y * size.height - sy) * settings.loupeZoom;
+        if (x < 0 || y < 0 || x > LOUPE_SIZE || y > LOUPE_SIZE) return;
+        context.strokeStyle = index == selected ? "#f59e0b" : "#DA4167";
+        context.lineWidth = 1.5;
+        context.beginPath();
+        context.arc(x, y, 6, 0, Math.PI * 2);
+        context.stroke();
+      });
       context.strokeStyle = "#DA4167";
       context.lineWidth = 1;
       context.beginPath();
@@ -96,39 +161,95 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
       context.lineTo(LOUPE_SIZE, LOUPE_SIZE / 2);
       context.stroke();
     },
-    [size]
+    [size, settings.loupeZoom, points, selected]
   );
 
   useEffect(() => {
-    drawLoupe(hover);
-  }, [hover, drawLoupe]);
+    drawLoupe(loupePoint);
+  }, [loupePoint, drawLoupe]);
 
   const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
-    const point = normalizedOf(event);
-    if (!point) return;
+    const raw = normalizedOf(event);
+    if (!raw) return;
+    const point = { x: clamp(raw.x), y: clamp(raw.y) };
     event.currentTarget.setPointerCapture(event.pointerId);
-    const index = nearestPointIndex(point);
-    if (index != undefined) {
-      setDragIndex(index);
-    } else if (points.length < 4) {
+    (event.currentTarget.parentElement as HTMLElement | null)?.focus();
+    let index = nearestPointIndex(point);
+    if (index == undefined) {
+      if (points.length >= 4) return;
+      index = points.length;
       onChange([...points, point]);
-      setDragIndex(points.length);
+      setDrag({ index, pointerStart: raw, markerStart: point });
+    } else {
+      setDrag({ index, pointerStart: raw, markerStart: points[index] });
     }
-    setHover(point);
+    setSelected(index);
+    setHover(undefined);
   };
 
   const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
-    const point = normalizedOf(event);
-    if (!point) return;
-    setHover(point);
-    if (dragIndex != undefined) {
-      onChange(points.map((it, i) => (i == dragIndex ? point : it)));
+    const raw = normalizedOf(event);
+    if (!raw) return;
+    if (drag == undefined) {
+      setHover({ x: clamp(raw.x), y: clamp(raw.y) });
+      return;
     }
+    // Shift slows the drag down a further 4×.
+    const factor = settings.sensitivity * (event.shiftKey ? 0.25 : 1);
+    const moved = {
+      x: clamp(drag.markerStart.x + (raw.x - drag.pointerStart.x) * factor),
+      y: clamp(drag.markerStart.y + (raw.y - drag.pointerStart.y) * factor),
+    };
+    onChange(points.map((it, i) => (i == drag.index ? moved : it)));
   };
 
   const onPointerUp = (event: PointerEvent<SVGSVGElement>) => {
     event.currentTarget.releasePointerCapture(event.pointerId);
-    setDragIndex(undefined);
+    setDrag(undefined);
+  };
+
+  const nudge = (dx: number, dy: number, multiplier = 1) => {
+    if (selected == undefined || !size) return;
+    const step = settings.nudgeStep * multiplier;
+    onChange(
+      points.map((it, i) =>
+        i == selected
+          ? {
+              x: clamp(it.x + (dx * step) / size.width),
+              y: clamp(it.y + (dy * step) / size.height),
+            }
+          : it
+      )
+    );
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const directions: { [key: string]: [number, number] } = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    };
+    const direction = directions[event.key];
+    if (direction) {
+      event.preventDefault();
+      nudge(direction[0], direction[1], event.shiftKey ? 10 : 1);
+      return;
+    }
+    const number = Number.parseInt(event.key);
+    if (number >= 1 && number <= points.length) {
+      event.preventDefault();
+      setSelected(number - 1);
+      return;
+    }
+    if (event.key == "Tab" && points.length > 0 && !event.ctrlKey) {
+      // Cycle through corners; leave the picker after the last one.
+      const next = (selected ?? -1) + (event.shiftKey ? -1 : 1);
+      if (next >= 0 && next < points.length) {
+        event.preventDefault();
+        setSelected(next);
+      }
+    }
   };
 
   const polygon = useMemo(() => {
@@ -140,9 +261,25 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
   }, [points, size]);
 
   const markerRadius = size ? Math.max(size.width, size.height) * 0.008 : 1;
+  const selectedPoint = selected != undefined ? points[selected] : undefined;
+
+  const smallButton =
+    "px-2 py-0.5 text-sm rounded-md border border-black dark:border-white disabled:opacity-40";
+  const arrowButton =
+    "w-8 h-7 text-sm rounded-md border border-black dark:border-white disabled:opacity-40";
+  const choiceButton = (active: boolean) =>
+    "px-2 py-0.5 text-xs rounded-md border " +
+    (active
+      ? "bg-black text-white dark:bg-white dark:text-black border-black dark:border-white"
+      : "border-gray");
 
   return (
-    <div className="flex flex-col gap-2">
+    <div
+      className="flex flex-col gap-2 outline-none focus-visible:ring-2 ring-blue rounded"
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+      id="reference-point-picker-root"
+    >
       <div className="relative select-none touch-none">
         {url && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -168,7 +305,7 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
-            onPointerLeave={() => dragIndex == undefined && setHover(undefined)}
+            onPointerLeave={() => drag == undefined && setHover(undefined)}
           >
             {dots?.slice(0, MAX_DOTS).map((it, index) => (
               <circle
@@ -195,47 +332,47 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
                 strokeWidth={markerRadius / 3}
               />
             )}
-            {points.map((it, index) => (
-              <g key={index}>
-                <circle
-                  cx={it.x * size.width}
-                  cy={it.y * size.height}
-                  r={markerRadius}
-                  fill="none"
-                  stroke="#DA4167"
-                  strokeWidth={markerRadius / 3}
-                />
-                <text
-                  x={it.x * size.width + markerRadius * 1.4}
-                  y={it.y * size.height - markerRadius * 1.4}
-                  fill="#DA4167"
-                  fontSize={markerRadius * 3}
-                  fontWeight="bold"
-                >
-                  {index + 1}
-                </text>
-              </g>
-            ))}
+            {points.map((it, index) => {
+              const isSelected = index == selected;
+              const color = isSelected ? "#f59e0b" : "#DA4167";
+              return (
+                <g key={index}>
+                  <circle
+                    cx={it.x * size.width}
+                    cy={it.y * size.height}
+                    r={markerRadius * (isSelected ? 1.3 : 1)}
+                    fill="none"
+                    stroke={color}
+                    strokeWidth={markerRadius / 3}
+                  />
+                  <text
+                    x={it.x * size.width + markerRadius * 1.6}
+                    y={it.y * size.height - markerRadius * 1.6}
+                    fill={color}
+                    fontSize={markerRadius * 3}
+                    fontWeight="bold"
+                  >
+                    {index + 1}
+                  </text>
+                </g>
+              );
+            })}
           </svg>
         )}
-        {hover && size && (
-          <canvas
-            ref={loupeRef}
-            width={LOUPE_SIZE}
-            height={LOUPE_SIZE}
-            className="absolute top-2 right-2 border-4 border-black dark:border-white rounded-lg pointer-events-none"
-          />
-        )}
       </div>
-      <div className="flex flex-row items-center gap-2">
-        <p className="grow text-sm">
+
+      <div className="flex flex-row items-center gap-2 flex-wrap">
+        <p className="grow text-sm" id="corner-picker-status">
           {points.length < 4
-            ? `Click corner ${points.length + 1} of 4. Drag a marker to adjust it.`
-            : "All 4 corners set. Drag a marker to adjust it."}
+            ? `Click corner ${points.length + 1} of 4.`
+            : "All 4 corners set."}{" "}
+          {selectedPoint && size
+            ? `Corner ${selected! + 1} selected at ${(selectedPoint.x * size.width).toFixed(2)}, ${(selectedPoint.y * size.height).toFixed(2)} px.`
+            : ""}
         </p>
         <button
           type="button"
-          className="px-3 py-0.5 text-sm rounded-md border border-black dark:border-white"
+          className={smallButton}
           onClick={() => onChange(points.slice(0, -1))}
           disabled={points.length == 0}
         >
@@ -243,12 +380,89 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
         </button>
         <button
           type="button"
-          className="px-3 py-0.5 text-sm rounded-md border border-black dark:border-white"
-          onClick={() => onChange([])}
+          className={smallButton}
+          onClick={() => {
+            onChange([]);
+            setSelected(undefined);
+          }}
           disabled={points.length == 0}
         >
           Clear
         </button>
+      </div>
+
+      <div className="flex flex-row gap-3 items-start">
+        <canvas
+          ref={loupeRef}
+          width={LOUPE_SIZE}
+          height={LOUPE_SIZE}
+          id="corner-loupe"
+          className={
+            "shrink-0 border-2 border-black dark:border-white rounded-lg bg-gray " +
+            (loupePoint ? "" : "opacity-30")
+          }
+          style={{ width: LOUPE_SIZE / 1.2, height: LOUPE_SIZE / 1.2 }}
+        />
+        <div className="flex flex-col gap-2 grow">
+          <div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <div className="flex flex-row items-center gap-1" id="drag-sensitivity">
+              <span className="mr-1">Drag speed</span>
+              {SENSITIVITIES.map((it) => (
+                <button
+                  key={it}
+                  type="button"
+                  className={choiceButton(settings.sensitivity == it)}
+                  onClick={() => updateSettings({ sensitivity: it })}
+                >
+                  {fractionLabel(it)}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-row items-center gap-1" id="loupe-zoom">
+              <span className="mr-1">Loupe</span>
+              {LOUPE_ZOOMS.map((it) => (
+                <button
+                  key={it}
+                  type="button"
+                  className={choiceButton(settings.loupeZoom == it)}
+                  onClick={() => updateSettings({ loupeZoom: it })}
+                >
+                  {it}×
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-row items-center gap-1" id="nudge-step">
+              <span className="mr-1">Nudge</span>
+              {NUDGE_STEPS.map((it) => (
+                <button
+                  key={it}
+                  type="button"
+                  className={choiceButton(settings.nudgeStep == it)}
+                  onClick={() => updateSettings({ nudgeStep: it })}
+                >
+                  {it} px
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-row items-center gap-3">
+            <div className="grid grid-cols-[2rem_2rem_2rem] gap-0.5 shrink-0" id="nudge-buttons">
+              <span />
+              <button type="button" aria-label="Nudge up" className={arrowButton} disabled={selected == undefined} onClick={() => nudge(0, -1)}>↑</button>
+              <span />
+              <button type="button" aria-label="Nudge left" className={arrowButton} disabled={selected == undefined} onClick={() => nudge(-1, 0)}>←</button>
+              <button type="button" aria-label="Nudge down" className={arrowButton} disabled={selected == undefined} onClick={() => nudge(0, 1)}>↓</button>
+              <button type="button" aria-label="Nudge right" className={arrowButton} disabled={selected == undefined} onClick={() => nudge(1, 0)}>→</button>
+            </div>
+            <p className="text-xs text-gray-500 grow">
+              Click a corner to select it, then use the arrow buttons or the
+              keyboard arrow keys (Shift = 10× step). Keys 1–4 or Tab switch
+              corners. Dragging moves the marker at the chosen drag speed; hold
+              Shift while dragging for 4× finer control.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

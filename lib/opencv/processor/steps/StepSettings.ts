@@ -30,6 +30,10 @@ export type SelectConfig = {
   optionsFunction: (dictionary: Dictionary) => SelectOption[];
 } & DisplaySettings;
 
+export type ColorConfig = {
+  type: "color";
+} & DisplaySettings;
+
 export type GroupConfig = {
   type: "group";
   config: { [key: string]: StepSettingConfig };
@@ -48,6 +52,7 @@ export type StepSettingConfig =
   | CheckboxConfig
   | GroupConfig
   | SelectConfig
+  | ColorConfig
   | PaperOutlineSelectConfig
   | ObjectOutlineFilterConfig;
 
@@ -67,6 +72,7 @@ export const eventFieldConverterFor = (
         return e.target.checked;
       };
     case "select":
+    case "color":
       return (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
         event.target.value;
     case "paperOutlineSelect":

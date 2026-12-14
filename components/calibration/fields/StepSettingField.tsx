@@ -87,6 +87,24 @@ const StepSettingField = ({
     );
   };
 
+  const colorField = (name: string) => {
+    return (
+      <div className="flex flex-row items-center gap-2 mt-1" key={name}>
+        <label htmlFor={name} className="grow">
+          {settingLabel(name)}
+        </label>
+        <input
+          id={name}
+          name={name}
+          type="color"
+          className="w-12 h-7 rounded border border-black dark:border-white bg-transparent"
+          value={(value as string) ?? "#000000"}
+          onChange={handleOnChangeEvent()}
+        />
+      </div>
+    );
+  };
+
   const paperOutlineSelectField = (name: string) => {
     return (
       <PaperOutlineSelectField
@@ -120,6 +138,8 @@ const StepSettingField = ({
         return checkboxField(name);
       case "select":
         return selectField(name, config);
+      case "color":
+        return colorField(name);
       case "group":
         return <></>;
       case "paperOutlineSelect":

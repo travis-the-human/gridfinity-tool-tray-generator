@@ -1,3 +1,4 @@
+import { centerOutlineOnOrigin } from "../CenterOutline";
 
 import ContourPoints, { ContourOutline, modifyContourList } from "@/lib/data/contour/ContourPoints";
 import { PaperDimensions } from "@/lib/opencv/PaperSettings";
@@ -24,7 +25,7 @@ const asXmlFile = (
   paperDimensions: PaperDimensions
 ) => {
   const points = pointsOf(outline);
-  const contours = modifyContourList(points).centerOnOrigin();
+  const contours = centerOutlineOnOrigin(points);
   const svg = Svg.from(contours, paperDimensions);
   return new Blob([svg], {
     type: "image/svg+xml",

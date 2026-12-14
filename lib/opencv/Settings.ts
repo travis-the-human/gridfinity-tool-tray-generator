@@ -52,6 +52,9 @@ export const inSettings = (settings: Settings) => {
     isPaperDetectionSkipped: () => {
       return settings[StepName.INPUT].skipPaperDetection;
     },
+    isTracedLine: () => {
+      return settings[StepName.INPUT]?.tracedLine === true;
+    },
   };
 };
 

@@ -1,3 +1,4 @@
+import { centerOutlineOnOrigin } from "../CenterOutline";
 
 import JsZip from "jszip";
 import Dxf from "./Dxf";
@@ -28,7 +29,7 @@ const asDxfFile = (
 };
 
 const centerAndFlip = (points: ContourPoints[]) => {
-  const contours = modifyContourList(points).centerOnOrigin();
+  const contours = centerOutlineOnOrigin(points);
   return modifyContourList(contours).flipYPoints();
 }
 

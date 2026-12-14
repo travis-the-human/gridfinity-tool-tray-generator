@@ -1,0 +1,414 @@
+import * as cv from "@techstark/opencv-js";
+import { ContourOutline, pointsFrom } from "@/lib/data/contour/ContourPoints";
+
+export enum MarkerType {
+  // Use the most common bold colour on the page, or dark ink if there is none.
+  AUTO = "auto",
+  COLOR = "color",
+  DARK = "dark",
+}
+
+export type TraceInkSettings = {
+  markerType: MarkerType;
+  // Marker colour as #rrggbb, used in colour mode.
+  markerColor: string;
+  // Allowed hue difference from the marker colour, in degrees.
+  hueTolerance: number;
+  // Minimum colourfulness (0-255); greys, black and white are below it.
+  minSaturation: number;
+  // Black marker: how much darker than the surrounding paper ink must be.
+  darkThreshold: number;
+  // Lines thinner than this (grid, pencil, printing) are ignored, mm.
+  minStrokeWidth: number;
+  // Gaps in the traced line up to this size are bridged, mm.
+  gapClosing: number;
+  // Grows (+) or shrinks (-) the outline after tracing, mm.
+  lineOffset: number;
+  // Evens out hand wobble, mm.
+  smoothing: number;
+};
+
+export const defaultTraceInkSettings = (): TraceInkSettings => ({
+  markerType: MarkerType.AUTO,
+  markerColor: "#1f4fd1",
+  hueTolerance: 30,
+  minSaturation: 60,
+  darkThreshold: 25,
+  minStrokeWidth: 0.4,
+  gapClosing: 1.5,
+  lineOffset: 0,
+  smoothing: 0.3,
+});
+
+const MIN_VALUE = 35;
+
+export const hexToRgb = (hex: string) => {
+  const value = hex.replace("#", "");
+  const full =
+    value.length == 3
+      ? value
+          .split("")
+          .map((it) => it + it)
+          .join("")
+      : value;
+  const n = Number.parseInt(full, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+};
+
+export const rgbToHex = (r: number, g: number, b: number) =>
+  "#" +
+  [r, g, b]
+    .map((it) => Math.round(Math.min(255, Math.max(0, it))).toString(16).padStart(2, "0"))
+    .join("");
+
+// Hue in OpenCV's 0-180 scale, saturation and value in 0-255.
+export const rgbToHsv = (r: number, g: number, b: number) => {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  let hue = 0;
+  if (delta > 0) {
+    if (max == r) hue = ((g - b) / delta) % 6;
+    else if (max == g) hue = (b - r) / delta + 2;
+    else hue = (r - g) / delta + 4;
+  }
+  hue = (hue * 60 + 360) % 360;
+  return {
+    h: hue / 2,
+    s: max == 0 ? 0 : (delta / max) * 255,
+    v: max,
+  };
+};
+
+// Circular difference between two OpenCV hues (0-180 scale), in degrees.
+export const hueDistance = (a: number, b: number) => {
+  const d = Math.abs(a - b) % 180;
+  return Math.min(d, 180 - d) * 2;
+};
+
+const oddPixels = (mm: number, pixelsPerMm: number, minimum = 1) => {
+  const size = Math.max(minimum, Math.round(mm * pixelsPerMm));
+  return size % 2 == 0 ? size + 1 : size;
+};
+
+const ellipse = (size: number) =>
+  cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(size, size));
+
+const rgbOf = (image: cv.Mat): cv.Mat => {
+  const rgb = new cv.Mat();
+  if (image.channels() == 4) cv.cvtColor(image, rgb, cv.COLOR_RGBA2RGB);
+  else if (image.channels() == 1) cv.cvtColor(image, rgb, cv.COLOR_GRAY2RGB);
+  else image.copyTo(rgb);
+  return rgb;
+};
+
+const hsvOf = (image: cv.Mat): cv.Mat => {
+  const rgb = rgbOf(image);
+  const hsv = new cv.Mat();
+  cv.cvtColor(rgb, hsv, cv.COLOR_RGB2HSV);
+  rgb.delete();
+  return hsv;
+};
+
+const openThinLines = (mask: cv.Mat, settings: TraceInkSettings, pixelsPerMm: number) => {
+  if (settings.minStrokeWidth > 0) {
+    const kernel = ellipse(oddPixels(settings.minStrokeWidth, pixelsPerMm, 1));
+    cv.morphologyEx(mask, mask, cv.MORPH_OPEN, kernel);
+    kernel.delete();
+  }
+};
+
+const colorfulMaskOf = (
+  hsv: cv.Mat,
+  minSaturation: number,
+  hueOk?: Uint8Array
+): cv.Mat => {
+  const mask = new cv.Mat(hsv.rows, hsv.cols, cv.CV_8UC1, new cv.Scalar(0));
+  const src = hsv.data;
+  const dst = mask.data;
+  for (let i = 0, p = 0; i < dst.length; i++, p += 3) {
+    if (
+      src[p + 1] >= minSaturation &&
+      src[p + 2] >= MIN_VALUE &&
+      (!hueOk || hueOk[src[p]])
+    ) {
+      dst[i] = 255;
+    }
+  }
+  return mask;
+};
+
+// Fraction of the page that must be covered by bold colour for auto mode
+// to treat it as a coloured marker line.
+const MIN_COLOR_COVERAGE = 0.0002;
+
+export type MarkerChoice = { type: MarkerType.COLOR; hue: number } | { type: MarkerType.DARK };
+
+// Most common hue among thick, colourful strokes (opencv 0-180 scale).
+export const dominantMarkerHueOf = (
+  hsv: cv.Mat,
+  settings: TraceInkSettings,
+  pixelsPerMm: number
+): number | undefined => {
+  const mask = colorfulMaskOf(hsv, settings.minSaturation);
+  openThinLines(mask, settings, pixelsPerMm);
+  const histogram = new Float64Array(180);
+  let total = 0;
+  const m = mask.data;
+  const src = hsv.data;
+  for (let i = 0, p = 0; i < m.length; i++, p += 3) {
+    if (m[i]) {
+      histogram[src[p]] += 1;
+      total++;
+    }
+  }
+  mask.delete();
+  if (total < MIN_COLOR_COVERAGE * hsv.rows * hsv.cols) return undefined;
+  let best = 0;
+  let bestValue = -1;
+  for (let h = 0; h < 180; h++) {
+    let sum = 0;
+    for (let d = -5; d <= 5; d++) sum += histogram[(h + d + 180) % 180];
+    if (sum > bestValue) {
+      bestValue = sum;
+      best = h;
+    }
+  }
+  return best;
+};
+
+export const markerChoiceOf = (
+  image: cv.Mat,
+  settings: TraceInkSettings,
+  pixelsPerMm: number
+): MarkerChoice => {
+  if (settings.markerType == MarkerType.DARK || image.channels() == 1) {
+    return { type: MarkerType.DARK };
+  }
+  if (settings.markerType == MarkerType.COLOR) {
+    const { r, g, b } = hexToRgb(settings.markerColor);
+    return { type: MarkerType.COLOR, hue: rgbToHsv(r, g, b).h };
+  }
+  const hsv = hsvOf(image);
+  const hue = dominantMarkerHueOf(hsv, settings, pixelsPerMm);
+  hsv.delete();
+  return hue === undefined
+    ? { type: MarkerType.DARK }
+    : { type: MarkerType.COLOR, hue };
+};
+
+const colorInkOf = (
+  image: cv.Mat,
+  hue: number,
+  settings: TraceInkSettings,
+  pixelsPerMm: number
+): cv.Mat => {
+  const hsv = hsvOf(image);
+  // Lookup table of accepted hues, so the per-pixel test stays cheap.
+  const hueOk = new Uint8Array(180);
+  for (let h = 0; h < 180; h++) {
+    hueOk[h] = hueDistance(h, hue) <= settings.hueTolerance ? 1 : 0;
+  }
+  const mask = colorfulMaskOf(hsv, settings.minSaturation, hueOk);
+  hsv.delete();
+  openThinLines(mask, settings, pixelsPerMm);
+  return mask;
+};
+
+const darkInkOf = (
+  image: cv.Mat,
+  settings: TraceInkSettings,
+  pixelsPerMm: number
+): cv.Mat => {
+  const gray = new cv.Mat();
+  if (image.channels() == 4) cv.cvtColor(image, gray, cv.COLOR_RGBA2GRAY);
+  else if (image.channels() == 3) cv.cvtColor(image, gray, cv.COLOR_RGB2GRAY);
+  else image.copyTo(gray);
+  const mask = new cv.Mat();
+  // Compare with the local paper brightness, so uneven light and scanner
+  // shading do not matter.
+  cv.adaptiveThreshold(
+    gray,
+    mask,
+    255,
+    cv.ADAPTIVE_THRESH_MEAN_C,
+    cv.THRESH_BINARY_INV,
+    oddPixels(8, pixelsPerMm, 15),
+    settings.darkThreshold
+  );
+  gray.delete();
+  // Keep only strokes at least as wide as a marker line: grid lines,
+  // pencil and printed text are thinner and disappear.
+  openThinLines(mask, settings, pixelsPerMm);
+  return mask;
+};
+
+// White where the traced marker line is, black elsewhere.
+export const inkMaskOf = (
+  image: cv.Mat,
+  settings: TraceInkSettings,
+  pixelsPerMm: number,
+  choice: MarkerChoice = markerChoiceOf(image, settings, pixelsPerMm)
+): cv.Mat => {
+  const mask =
+    choice.type == MarkerType.COLOR
+      ? colorInkOf(image, choice.hue, settings, pixelsPerMm)
+      : darkInkOf(image, settings, pixelsPerMm);
+  if (settings.gapClosing > 0) {
+    const kernel = ellipse(oddPixels(settings.gapClosing, pixelsPerMm, 3));
+    cv.morphologyEx(mask, mask, cv.MORPH_CLOSE, kernel);
+    kernel.delete();
+  }
+  return mask;
+};
+
+export type TracedOutlineResult =
+  | { outlines: ContourOutline[] }
+  | { errorMessage: string };
+
+type Hierarchy = { next: number; child: number; parent: number }[];
+
+const hierarchyOf = (hierarchy: cv.Mat, count: number): Hierarchy => {
+  const result: Hierarchy = [];
+  for (let i = 0; i < count; i++) {
+    const [next, , child, parent] = hierarchy.intPtr(0, i);
+    result.push({ next, child, parent });
+  }
+  return result;
+};
+
+const childrenOf = (index: number, hierarchy: Hierarchy) => {
+  const result: number[] = [];
+  let child = hierarchy[index].child;
+  while (child >= 0) {
+    result.push(child);
+    child = hierarchy[child].next;
+  }
+  return result;
+};
+
+// Outer edge and holes of a filled region mask.
+const outlineOfRegion = (
+  region: cv.Mat,
+  reduce: (contour: cv.Mat) => cv.Mat
+): ContourOutline | undefined => {
+  const contours = new cv.MatVector();
+  const hierarchyMat = new cv.Mat();
+  cv.findContours(region, contours, hierarchyMat, cv.RETR_CCOMP, cv.CHAIN_APPROX_NONE);
+  try {
+    if (contours.size() == 0) return;
+    const hierarchy = hierarchyOf(hierarchyMat, contours.size());
+    let outer = -1;
+    let outerArea = 0;
+    for (let i = 0; i < contours.size(); i++) {
+      if (hierarchy[i].parent >= 0) continue;
+      const area = cv.contourArea(contours.get(i));
+      if (area > outerArea) {
+        outer = i;
+        outerArea = area;
+      }
+    }
+    if (outer < 0) return;
+    const toPoints = (index: number) => {
+      const reduced = reduce(contours.get(index));
+      const points = pointsFrom(reduced);
+      reduced.delete();
+      return points;
+    };
+    return {
+      outline: toPoints(outer),
+      holes: childrenOf(outer, hierarchy).map(toPoints),
+    };
+  } finally {
+    contours.delete();
+    hierarchyMat.delete();
+  }
+};
+
+export type TracedOutlineOptions = {
+  pixelsPerMm: number;
+  // Smallest tool outline, as a fraction of the image area.
+  minOutlineArea: number;
+  // Smallest traced hole, in mm².
+  minHoleArea: number;
+  reduce: (contour: cv.Mat) => cv.Mat;
+};
+
+// The tool edge is the inside edge of a traced ring (the pen rides against
+// the tool), and the outside edge of a ring traced inside a hole. In the
+// ink mask's contour tree: outer ink edge (level 0) → inside of the ring
+// (level 1, a tool) → ink traced inside that tool (level 2, a hole).
+export const tracedOutlinesOf = (
+  ink: cv.Mat,
+  settings: TraceInkSettings,
+  options: TracedOutlineOptions
+): TracedOutlineResult => {
+  const { pixelsPerMm } = options;
+  const contours = new cv.MatVector();
+  const hierarchyMat = new cv.Mat();
+  cv.findContours(ink, contours, hierarchyMat, cv.RETR_TREE, cv.CHAIN_APPROX_NONE);
+  const count = contours.size();
+  const hierarchy = hierarchyOf(hierarchyMat, count);
+  const imageArea = ink.rows * ink.cols;
+  const minArea = options.minOutlineArea * imageArea;
+  const minHoleArea = options.minHoleArea * pixelsPerMm * pixelsPerMm;
+
+  const regions: { area: number; outline: ContourOutline }[] = [];
+  let largestInk = 0;
+  try {
+    for (let top = 0; top < count; top++) {
+      if (hierarchy[top].parent >= 0) continue;
+      largestInk = Math.max(largestInk, cv.contourArea(contours.get(top)));
+      for (const inside of childrenOf(top, hierarchy)) {
+        const area = cv.contourArea(contours.get(inside));
+        if (area < minArea) continue;
+
+        const region = new cv.Mat(ink.rows, ink.cols, cv.CV_8UC1, new cv.Scalar(0));
+        const fill = (index: number, value: number) => {
+          const list = new cv.MatVector();
+          list.push_back(contours.get(index));
+          cv.drawContours(region, list, 0, new cv.Scalar(value), cv.FILLED);
+          list.delete();
+        };
+        fill(inside, 255);
+        for (const hole of childrenOf(inside, hierarchy)) {
+          if (cv.contourArea(contours.get(hole)) >= minHoleArea) fill(hole, 0);
+        }
+
+        if (settings.smoothing > 0) {
+          const sigma = Math.max(0.5, settings.smoothing * pixelsPerMm);
+          cv.GaussianBlur(region, region, new cv.Size(0, 0), sigma);
+          cv.threshold(region, region, 127, 255, cv.THRESH_BINARY);
+        }
+        if (settings.lineOffset != 0) {
+          const radius = Math.round(Math.abs(settings.lineOffset) * pixelsPerMm);
+          if (radius > 0) {
+            const kernel = ellipse(radius * 2 + 1);
+            if (settings.lineOffset > 0) cv.dilate(region, region, kernel);
+            else cv.erode(region, region, kernel);
+            kernel.delete();
+          }
+        }
+
+        const outline = outlineOfRegion(region, options.reduce);
+        region.delete();
+        if (outline) regions.push({ area, outline });
+      }
+    }
+  } finally {
+    contours.delete();
+    hierarchyMat.delete();
+  }
+
+  if (regions.length == 0) {
+    return {
+      errorMessage:
+        largestInk > minArea * 0.05
+          ? "The traced line is not closed. Increase gap closing, or close the gap on the paper."
+          : "No traced line found. Check the marker colour or darkness settings.",
+    };
+  }
+  return {
+    outlines: regions.sort((a, b) => b.area - a.area).map((it) => it.outline),
+  };
+};

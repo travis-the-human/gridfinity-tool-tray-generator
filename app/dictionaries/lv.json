@@ -29,7 +29,16 @@
     "detectGrid": "Atrast režģi",
     "detectingGrid": "Meklē režģi…",
     "gridFound": "Atrasts režģis {across} × {down} rūtiņas no {crossings} krustpunktiem (kļūda ap {error} mm). Pārbaudiet, vai zilie punkti ir uz katras režģa līnijas. Ja tie iezīmē tikai biezākās līnijas, ievadiet to atstatumu kā režģa soli.",
-    "gridNotFound": "Režģis netika atrasts: {reason} Uzklikšķiniet uz 4 stūriem paši."
+    "gridNotFound": "Režģis netika atrasts: {reason} Uzklikšķiniet uz 4 stūriem paši.",
+    "outlineSource": "Kas redzams attēlā",
+    "sourceTraced": "Ar marķieri apvilkta līnija ap detaļu",
+    "sourceObject": "Pati detaļa",
+    "tracedHelp": "Apvelciet detaļu ar marķieri, turot to vertikāli pret detaļu, un caurumus apvelciet no iekšpuses. Vislabāk der krāsains marķieris: to var atšķirt no režģa līnijām, ēnām un pašas detaļas. Melns marķieris arī der, ja detaļu pirms skenēšanas noņem.",
+    "referenceScan": "Skenēts attēls (mērogs no skenēšanas DPI)",
+    "referenceScanHelp": "Skenējiet 100% mērogā. Tiek izmantots viss attēls, un izmērus aprēķina no tā izšķirtspējas. Saglabājiet skenējumu kā PNG vai JPEG.",
+    "scanDpi": "Skenēšanas izšķirtspēja (DPI)",
+    "scanDpiFromFile": "Izšķirtspēja nolasīta no faila.",
+    "scanSize": "Skenētais laukums {width} × {height} mm ({pixelsX} × {pixelsY} px)."
   },
   "orientation": {
     "landscape": "Ainava",
@@ -75,7 +84,8 @@
       "binaryThreshold": "Binārais Kontrasts",
       "closeCorners": "Close Contours",
       "closeCornersPaper": "Close Contours Paper",
-      "removeGridLines": "Noņemt Režģa Līnijas"
+      "removeGridLines": "Noņemt Režģa Līnijas",
+      "traceInk": "Apvilktā līnija"
     },
     "stepSettings": {
       "bilateralFilterPixelDiameter": "Bilateral Filter Pixel Diameter",
@@ -121,7 +131,17 @@
       "removeGridLines": "Noņemt Režģa Līnijas",
       "gridLineWidth": "Režģa Līnijas Platums (mm)",
       "gridLineColor": "Režģa Līnijas Krāsa",
-      "refineManualCorners": "Piesaistīt Punktus Stūriem"
+      "refineManualCorners": "Piesaistīt Punktus Stūriem",
+      "tracedLine": "Apvilkta līnija",
+      "markerType": "Marķieris",
+      "markerColor": "Marķiera krāsa",
+      "hueTolerance": "Krāsas pielaide (°)",
+      "minSaturation": "Minimālais piesātinājums",
+      "darkThreshold": "Tumšuma slieksnis",
+      "minStrokeWidth": "Ignorēt līnijas, plānākas par (mm)",
+      "gapClosing": "Aizpildīt spraugas līdz (mm)",
+      "lineOffset": "Palielināt kontūru par (mm)",
+      "smoothing": "Izlīdzināšana (mm)"
     },
     "simpleSettings": {
       "title": "Iestatījumi",
@@ -131,7 +151,8 @@
       "closeCorners": "Close Contours",
       "closeCornersPaper": "Close Contours Paper",
       "holeSettings": "Hole Settings And Smoothing",
-      "filterObjects": "Filter Objects"
+      "filterObjects": "Filter Objects",
+      "tracedLine": "Apvilktā līnija"
     },
     "settings": "Iestatījumi",
     "advancedSettings": "Izvērstie Iestatījumi",
@@ -222,5 +243,10 @@
     "portrait": "portrait",
     "howToUse": "After printing: lay the part inside the frame and take the photo. On the Details screen choose \"Grid / reference points\", click the 4 inner frame corners and enter the reference size. If you printed a grid, turn on \"Remove Grid Lines\" in Find Object.",
     "download": "Lejupielādēt PDF"
+  },
+  "markerType": {
+    "auto": "Automātiski (krāsa, ja atrasta, citādi tumšs)",
+    "color": "Krāsains marķieris",
+    "dark": "Melns / tumšs marķieris"
   }
 }

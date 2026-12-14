@@ -4,7 +4,18 @@
 
 # Changelog
 
-## Unreleased (fork) - large calibration and printer bed splitting
+## Fork 2026.12.13 - hand-traced outlines and scans
+
+### Calibration
+
+- New outline source: a hand-traced marker line. The tool edge is taken from the inside edge of the line, and holes from the outside edge of lines traced inside them. Grid lines, shadows and the part itself are ignored when a coloured marker is used; black markers work when the part is removed first
+- Marker colour is found automatically (or set by hand), with settings for colour tolerance, thin-line rejection, gap bridging, outline offset and smoothing
+- New reference: flatbed scan. The whole image is measured from its resolution, read from the PNG/JPEG file when stored
+- Corner picking: adjustable drag speed (down to 0.1×, Shift for 4× finer), selectable corner with arrow-button and keyboard nudging (0.25 / 1 / 5 px, Shift = 10×), and a loupe with 3 / 6 / 12× zoom beside the image
+- Fix SVG and DXF export moving holes to the centre of the outline
+- Navbar shows the fork version
+
+## Fork 2026.12.08 - large calibration and printer bed splitting
 
 ### Editor
 
