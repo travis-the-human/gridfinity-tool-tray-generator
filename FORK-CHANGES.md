@@ -55,6 +55,10 @@ This is a modified copy of [georgslazdans/outline-app](https://github.com/georgs
      organizer, or per split piece.
    - Older single-bin models open as a canvas holding one organizer with the old items inside,
      and produce the same geometry.
+4. **Desktop layout:** item tree on the left, the 3D view taking all remaining space, actions as a
+   horizontal bar under it, and the selected item's properties below that in columns. Buttons,
+   icons, fields and labels are smaller across the app, and the editor and calibration screens use
+   the full window width.
 5. **Hand-traced outlines and scans** (Details → *What the image shows* → *A hand-traced marker
    line around the part*; Calibration → *Traced Line*): the tool edge is the inside edge of the
    marker line; holes are the outside edge of lines traced inside them. The marker colour is found
@@ -63,10 +67,6 @@ This is a modified copy of [georgslazdans/outline-app](https://github.com/georgs
    drag-speed setting (1× to 0.1×, Shift for 4× finer), a selected corner with arrow-button and
    keyboard nudges (0.25 / 1 / 5 px, Shift = 10×) and a loupe with 3 / 6 / 12× zoom beside the
    image. Also fixes SVG/DXF export moving holes to the middle of the outline (upstream bug).
-4. **Desktop layout:** item tree on the left, the 3D view taking all remaining space, actions as a
-   horizontal bar under it, and the selected item's properties below that in columns. Buttons,
-   icons, fields and labels are smaller across the app, and the editor and calibration screens use
-   the full window width.
 
 ## Run it locally
 
