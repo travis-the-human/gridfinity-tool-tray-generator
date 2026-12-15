@@ -1,4 +1,4 @@
-import { CanvasParams, drawerMarginOf } from "../canvas/Canvas";
+import { DrawerParams, drawerMarginOf } from "../drawer/Drawer";
 import { fitOnBed } from "../gridfinity/BedSplit";
 import { BaseplateParams, BaseplateSplitMode } from "./Baseplate";
 
@@ -9,7 +9,7 @@ export type BaseplatePiece = {
   cellX1: number;
   cellY0: number;
   cellY1: number;
-  // Outline in mm, in the canvas frame (origin at the grid centre).
+  // Outline in mm, in the drawer frame (origin at the grid centre).
   minX: number;
   maxX: number;
   minY: number;
@@ -45,17 +45,17 @@ export const balancedBounds = (count: number, parts: number): number[] => {
   return result;
 };
 
-const marginOf = (canvas: CanvasParams, params: BaseplateParams) =>
-  params.fillDrawer ? drawerMarginOf(canvas) : { x: 0, y: 0 };
+const marginOf = (drawer: DrawerParams, params: BaseplateParams) =>
+  params.fillDrawer ? drawerMarginOf(drawer) : { x: 0, y: 0 };
 
 const piecesFor = (
   xBounds: number[],
   yBounds: number[],
-  canvas: CanvasParams,
+  drawer: DrawerParams,
   params: BaseplateParams
 ): BaseplatePiece[] => {
-  const { gridSize, xCount, yCount } = canvas;
-  const margin = marginOf(canvas, params);
+  const { gridSize, xCount, yCount } = drawer;
+  const margin = marginOf(drawer, params);
   const x0 = (-xCount * gridSize) / 2;
   const y0 = (-yCount * gridSize) / 2;
   const pieces: BaseplatePiece[] = [];
@@ -102,8 +102,8 @@ const squareness = (pieces: BaseplatePiece[]) =>
     0
   );
 
-const bedBounds = (canvas: CanvasParams, params: BaseplateParams) => {
-  const { xCount, yCount } = canvas;
+const bedBounds = (drawer: DrawerParams, params: BaseplateParams) => {
+  const { xCount, yCount } = drawer;
   let best:
     | { xBounds: number[]; yBounds: number[]; pieces: BaseplatePiece[] }
     | undefined;
@@ -112,7 +112,7 @@ const bedBounds = (canvas: CanvasParams, params: BaseplateParams) => {
     for (let ny = 1; ny <= yCount; ny++) {
       if (best && nx * ny > best.pieces.length) break;
       const yBounds = balancedBounds(yCount, ny);
-      const pieces = piecesFor(xBounds, yBounds, canvas, params);
+      const pieces = piecesFor(xBounds, yBounds, drawer, params);
       if (!pieces.every((it) => it.fits)) continue;
       if (
         !best ||
@@ -128,11 +128,11 @@ const bedBounds = (canvas: CanvasParams, params: BaseplateParams) => {
 };
 
 export const baseplateLayoutOf = (
-  canvas: CanvasParams,
+  drawer: DrawerParams,
   params: BaseplateParams
 ): BaseplateLayout => {
-  const { xCount, yCount } = canvas;
-  const margin = marginOf(canvas, params);
+  const { xCount, yCount } = drawer;
+  const margin = marginOf(drawer, params);
   let xBounds = [0, xCount];
   let yBounds = [0, yCount];
   switch (params.splitMode) {
@@ -151,7 +151,7 @@ export const baseplateLayoutOf = (
       );
       break;
     case BaseplateSplitMode.BED: {
-      const best = bedBounds(canvas, params);
+      const best = bedBounds(drawer, params);
       if (best) {
         return { ...best, margin, possible: true };
       }
@@ -161,7 +161,7 @@ export const baseplateLayoutOf = (
       return {
         xBounds,
         yBounds,
-        pieces: piecesFor(xBounds, yBounds, canvas, params),
+        pieces: piecesFor(xBounds, yBounds, drawer, params),
         margin,
         possible: false,
       };
@@ -170,7 +170,7 @@ export const baseplateLayoutOf = (
   return {
     xBounds,
     yBounds,
-    pieces: piecesFor(xBounds, yBounds, canvas, params),
+    pieces: piecesFor(xBounds, yBounds, drawer, params),
     margin,
     possible: true,
   };

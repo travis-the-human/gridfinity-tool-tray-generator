@@ -1,7 +1,7 @@
 import Point3D from "@/lib/Point3D";
 import Item from "../../Item";
 import ItemType from "../../ItemType";
-import Canvas, { CanvasParams } from "./Canvas";
+import Drawer, { DrawerParams } from "./Drawer";
 import Gridfinity, { organizerTotalHeightOf } from "../gridfinity/Gridfinity";
 import GridfinityParams from "../gridfinity/GridfinityParams";
 import Point from "@/lib/data/Point";
@@ -11,13 +11,13 @@ type Organizer = Item & Gridfinity;
 // Bins stand on their feet, which reach 5 mm below the organizer origin.
 export const ORGANIZER_FLOOR = -5;
 
-export const organizersOf = (canvas: Canvas): Organizer[] =>
-  canvas.items.filter((it) => it.type == ItemType.Gridfinity) as Organizer[];
+export const organizersOf = (drawer: Drawer): Organizer[] =>
+  drawer.items.filter((it) => it.type == ItemType.Gridfinity) as Organizer[];
 
-// Organizer origin (centre of the bin, top of the feet) on a canvas whose
+// Organizer origin (centre of the bin, top of the feet) on a drawer whose
 // centre is the scene origin.
 export const organizerOffsetOf = (
-  canvasParams: CanvasParams,
+  canvasParams: DrawerParams,
   organizer: Gridfinity
 ): Point3D => {
   const { gridSize, xCount, yCount } = canvasParams;
@@ -42,25 +42,25 @@ const overlaps = (a: Rect, b: Rect) =>
   a.x1 < b.x2 - 1e-9 && b.x1 < a.x2 - 1e-9 && a.y1 < b.y2 - 1e-9 && b.y1 < a.y2 - 1e-9;
 
 export const findFreeCell = (
-  canvas: Canvas,
+  drawer: Drawer,
   params: GridfinityParams,
   ignoreId?: string
 ): Point | undefined => {
-  const taken = organizersOf(canvas)
+  const taken = organizersOf(drawer)
     .filter((it) => it.id != ignoreId)
     .map((it) => rectOf(it.cell ?? { x: 0, y: 0 }, it.params));
-  for (let y = 0; y + params.ySize <= canvas.params.yCount + 1e-9; y++) {
-    for (let x = 0; x + params.xSize <= canvas.params.xCount + 1e-9; x++) {
+  for (let y = 0; y + params.ySize <= drawer.params.yCount + 1e-9; y++) {
+    for (let x = 0; x + params.xSize <= drawer.params.xCount + 1e-9; x++) {
       const rect = rectOf({ x, y }, params);
       if (!taken.some((it) => overlaps(it, rect))) return { x, y };
     }
   }
 };
 
-// Whether the organizer fits at `cell`: inside the canvas and clear of the
+// Whether the organizer fits at `cell`: inside the drawer and clear of the
 // other organizers.
 export const isCellFree = (
-  canvas: Canvas,
+  drawer: Drawer,
   params: GridfinityParams,
   cell: Point,
   ignoreId?: string
@@ -69,27 +69,27 @@ export const isCellFree = (
   if (
     rect.x1 < -1e-9 ||
     rect.y1 < -1e-9 ||
-    rect.x2 > canvas.params.xCount + 1e-9 ||
-    rect.y2 > canvas.params.yCount + 1e-9
+    rect.x2 > drawer.params.xCount + 1e-9 ||
+    rect.y2 > drawer.params.yCount + 1e-9
   ) {
     return false;
   }
-  return !organizersOf(canvas)
+  return !organizersOf(drawer)
     .filter((it) => it.id != ignoreId)
     .some((it) => overlaps(rectOf(it.cell ?? { x: 0, y: 0 }, it.params), rect));
 };
 
 // The organizer moved by whole cells, or undefined if that spot is taken
-// or outside the canvas.
+// or outside the drawer.
 export const movedOrganizerCell = (
-  canvas: Canvas,
+  drawer: Drawer,
   organizer: Organizer,
   dx: number,
   dy: number
 ): Point | undefined => {
   const cell = organizer.cell ?? { x: 0, y: 0 };
   const moved = { x: cell.x + dx, y: cell.y + dy };
-  return isCellFree(canvas, organizer.params, moved, organizer.id) ? moved : undefined;
+  return isCellFree(drawer, organizer.params, moved, organizer.id) ? moved : undefined;
 };
 
 export type OrganizerIssue = {
@@ -98,25 +98,25 @@ export type OrganizerIssue = {
 };
 
 export const maxHeightUnitsFor = (
-  canvasParams: CanvasParams,
+  canvasParams: DrawerParams,
   includeLip: boolean
 ) => Math.floor((canvasParams.depth - (includeLip ? 4.4 : 0)) / 7 + 1e-9);
 
-export const organizerIssuesOf = (canvas: Canvas): OrganizerIssue[] => {
+export const organizerIssuesOf = (drawer: Drawer): OrganizerIssue[] => {
   const issues: OrganizerIssue[] = [];
-  const organizers = organizersOf(canvas);
+  const organizers = organizersOf(drawer);
   organizers.forEach((organizer, index) => {
     const cell = organizer.cell ?? { x: 0, y: 0 };
     const rect = rectOf(cell, organizer.params);
     if (
       rect.x1 < 0 ||
       rect.y1 < 0 ||
-      rect.x2 > canvas.params.xCount + 1e-9 ||
-      rect.y2 > canvas.params.yCount + 1e-9
+      rect.x2 > drawer.params.xCount + 1e-9 ||
+      rect.y2 > drawer.params.yCount + 1e-9
     ) {
       issues.push({
         organizerId: organizer.id,
-        message: `${organizer.name} extends outside the canvas.`,
+        message: `${organizer.name} extends outside the drawer.`,
       });
     }
     organizers.slice(index + 1).forEach((other) => {
@@ -128,10 +128,10 @@ export const organizerIssuesOf = (canvas: Canvas): OrganizerIssue[] => {
       }
     });
     const height = organizerTotalHeightOf(organizer.params);
-    if (height > canvas.params.depth + 1e-9) {
+    if (height > drawer.params.depth + 1e-9) {
       issues.push({
         organizerId: organizer.id,
-        message: `${organizer.name} is ${height.toFixed(1)} mm tall, more than the ${canvas.params.depth} mm canvas depth.`,
+        message: `${organizer.name} is ${height.toFixed(1)} mm tall, more than the ${drawer.params.depth} mm drawer depth.`,
       });
     }
   });

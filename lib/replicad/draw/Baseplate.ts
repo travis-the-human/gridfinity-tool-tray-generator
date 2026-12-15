@@ -9,8 +9,8 @@ import {
   weldShellsAndFaces,
 } from "replicad";
 import { BaseplatePiece } from "../model/item/baseplate/BaseplateLayout";
-import { ORGANIZER_FLOOR } from "../model/item/canvas/CanvasLayout";
-import { CanvasParams } from "../model/item/canvas/Canvas";
+import { ORGANIZER_FLOOR } from "../model/item/drawer/DrawerLayout";
+import { DrawerParams } from "../model/item/drawer/Drawer";
 
 // Gridfinity baseplate pocket, bottom to top (standard profile: 0.7 mm 45°,
 // 1.8 mm vertical, 2.15 mm 45°). The very top is stopped 0.2 mm short so the
@@ -58,19 +58,19 @@ const arcMid = (cx: number, cy: number, r: number, angle: number): [number, numb
 // Builds the piece directly from its faces (bottom, top, outer wall and one
 // lofted wall per pocket), welded into a solid. This needs no boolean
 // operations, so even a whole drawer of cells takes seconds, not minutes.
-// The result is in the canvas frame (grid centre at the origin), standing on
+// The result is in the drawer frame (grid centre at the origin), standing on
 // the drawer floor.
 export const drawBaseplatePiece = (
   piece: BaseplatePiece,
-  canvas: CanvasParams
+  drawer: DrawerParams
 ): Shape3D => {
-  const { gridSize } = canvas;
+  const { gridSize } = drawer;
   const sections = pocketSections();
   const z0 = ORGANIZER_FLOOR;
   // Cells are placed from the grid, not the outline, which may include the
   // drawer margin.
-  const originX = (-canvas.xCount * gridSize) / 2;
-  const originY = (-canvas.yCount * gridSize) / 2;
+  const originX = (-drawer.xCount * gridSize) / 2;
+  const originY = (-drawer.yCount * gridSize) / 2;
   const outline = pieceOutline(piece);
   const holeWire = (cx: number, cy: number, section: Section) => {
     const size = gridSize - 2 * section.inset;

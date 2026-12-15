@@ -6,7 +6,7 @@ import { Select } from "@react-three/drei";
 import { useModelDataContext } from "../../ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ItemType from "@/lib/replicad/model/ItemType";
-import { dragJustEnded } from "./canvas/DraggableOrganizer";
+import { dragJustEnded } from "./drawer/DraggableOrganizer";
 
 type Props = {
   children: ReactNode;
@@ -41,8 +41,8 @@ const CanvasSelection = ({ children }: Props) => {
       const parent = parentId
         ? forModelData(modelData).findById(parentId)
         : undefined;
-      // Organizers sit directly on the canvas: one click selects them.
-      if (parent?.type == ItemType.Canvas) {
+      // Organizers sit directly on the drawer: one click selects them.
+      if (parent?.type == ItemType.Drawer) {
         setSelectedId(itemId);
         return;
       }

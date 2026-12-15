@@ -1,16 +1,16 @@
 import Item from "./Item";
 import ItemType from "./ItemType";
 
-// Items that hold other items: groups, the canvas and organizers.
+// Items that hold other items: groups, the drawer and organizers.
 export const isContainer = (item: Item): boolean =>
   item.type == ItemType.Group ||
-  item.type == ItemType.Canvas ||
+  item.type == ItemType.Drawer ||
   item.type == ItemType.Gridfinity;
 
 export const childItemsOf = (item: Item): Item[] | undefined => {
   switch (item.type) {
     case ItemType.Group:
-    case ItemType.Canvas:
+    case ItemType.Drawer:
       return item.items;
     case ItemType.Gridfinity:
       return item.items ?? [];

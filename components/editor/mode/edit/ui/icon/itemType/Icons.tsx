@@ -18,7 +18,7 @@ const ICONS = {
     </svg>
   ),
   // Drawer / toolbox outline with a grid inside.
-  [ItemType.Canvas]: (
+  [ItemType.Drawer]: (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"

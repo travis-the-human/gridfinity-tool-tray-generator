@@ -5,7 +5,7 @@ import { zeroPoint } from "@/lib/Point3D";
 
 // The drawer or toolbox the organizers are placed in. It is the root of
 // every model: organizers are its children and inherit its grid size.
-export type CanvasParams = {
+export type DrawerParams = {
   // Usable height above the baseplate, in mm.
   depth: number;
   gridSize: number;
@@ -17,13 +17,13 @@ export type CanvasParams = {
   drawerLength?: number;
 };
 
-type Canvas = {
-  type: ItemType.Canvas;
-  params: CanvasParams;
+type Drawer = {
+  type: ItemType.Drawer;
+  params: DrawerParams;
   items: Item[];
 };
 
-export const defaultCanvasParams = (): CanvasParams => ({
+export const defaultDrawerParams = (): DrawerParams => ({
   depth: 60,
   gridSize: 42,
   xCount: 6,
@@ -31,7 +31,7 @@ export const defaultCanvasParams = (): CanvasParams => ({
 });
 
 // Margin between the grid and the drawer walls on each side, in mm.
-export const drawerMarginOf = (params: CanvasParams) => {
+export const drawerMarginOf = (params: DrawerParams) => {
   const gridWidth = params.xCount * params.gridSize;
   const gridLength = params.yCount * params.gridSize;
   return {
@@ -40,13 +40,13 @@ export const drawerMarginOf = (params: CanvasParams) => {
   };
 };
 
-export const canvasItemOf = (
-  params: CanvasParams,
+export const drawerItemOf = (
+  params: DrawerParams,
   items: Item[] = [],
-  name = "Canvas"
-): Item & Canvas => ({
+  name = "Drawer"
+): Item & Drawer => ({
   id: randomUUID(),
-  type: ItemType.Canvas,
+  type: ItemType.Drawer,
   name,
   params,
   items,
@@ -54,4 +54,4 @@ export const canvasItemOf = (
   rotation: zeroPoint(),
 });
 
-export default Canvas;
+export default Drawer;

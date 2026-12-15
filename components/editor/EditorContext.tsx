@@ -17,12 +17,12 @@ type EditorContextType = {
   setWireframe: React.Dispatch<React.SetStateAction<boolean>>;
   selectedId: string | undefined;
   setSelectedId: React.Dispatch<React.SetStateAction<string | undefined>>;
-  // The canvas shown in the view; a project can hold several.
-  activeCanvasId: string | undefined;
-  setActiveCanvasId: React.Dispatch<React.SetStateAction<string | undefined>>;
-  // Shows the "dimensions of your canvas" dialog.
-  newCanvasDialogOpen: boolean;
-  setNewCanvasDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  // The drawer shown in the view; a project can hold several.
+  activeDrawerId: string | undefined;
+  setActiveDrawerId: React.Dispatch<React.SetStateAction<string | undefined>>;
+  // Shows the "dimensions of your drawer" dialog.
+  newDrawerDialogOpen: boolean;
+  setNewDrawerDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
   selectedPoint: ContourIndex | undefined;
   setSelectedPoint: React.Dispatch<
     React.SetStateAction<ContourIndex | undefined>
@@ -46,8 +46,8 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
   const [disableCamera, setDisableCamera] = useState<boolean>(false);
   const [wireframe, setWireframe] = useState(false);
   const [selectedId, setSelectedId] = useState<string>();
-  const [activeCanvasId, setActiveCanvasId] = useState<string>();
-  const [newCanvasDialogOpen, setNewCanvasDialogOpen] = useState(false);
+  const [activeDrawerId, setActiveDrawerId] = useState<string>();
+  const [newDrawerDialogOpen, setNewDrawerDialogOpen] = useState(false);
   const [selectedPoint, setSelectedPoint] = useState<ContourIndex>();
   const [inputFieldFocused, setInputFieldFocused] = useState(false);
 
@@ -81,10 +81,10 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         setWireframe,
         selectedId,
         setSelectedId,
-        activeCanvasId,
-        setActiveCanvasId,
-        newCanvasDialogOpen,
-        setNewCanvasDialogOpen,
+        activeDrawerId,
+        setActiveDrawerId,
+        newDrawerDialogOpen,
+        setNewDrawerDialogOpen,
         selectedPoint,
         setSelectedPoint,
         setInputFieldFocused,

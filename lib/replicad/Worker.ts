@@ -37,8 +37,8 @@ const processItem = async (item: Item) => {
   if (item.type == ItemType.ContourShell) {
     throw new Error("Contour Shell is not supported!");
   }
-  if (item.type == ItemType.Canvas || item.type == ItemType.Baseplate) {
-    throw new Error("Canvas and baseplate are drawn by the viewer while editing!");
+  if (item.type == ItemType.Drawer || item.type == ItemType.Baseplate) {
+    throw new Error("Drawer and baseplate are drawn by the viewer while editing!");
   }
   console.debug("Processing item", item.id, item.type);
 

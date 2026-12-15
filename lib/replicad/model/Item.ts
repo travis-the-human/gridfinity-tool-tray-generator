@@ -7,7 +7,7 @@ import Contour from "./item/contour/Contour";
 import TextItem from "./item/TextItem";
 import ItemType from "./ItemType";
 import Modification from "./item/Modification";
-import Canvas from "./item/canvas/Canvas";
+import Drawer from "./item/drawer/Drawer";
 import Baseplate from "./item/baseplate/Baseplate";
 
 type Item = {
@@ -17,7 +17,7 @@ type Item = {
   rotation?: Point3D;
   booleanOperation?: BooleanOperation;
 } & (
-  | Canvas
+  | Drawer
   | Gridfinity
   | Contour
   | Primitive
@@ -30,7 +30,7 @@ type Item = {
 export const withoutItemData = (
   item: Item
 ):
-  | Canvas
+  | Drawer
   | Gridfinity
   | Primitive
   | Contour
@@ -53,7 +53,7 @@ export const withoutItemData = (
       ...rest
     } = item;
     return { ...rest, modifications: [] };
-  } else if (item.type == ItemType.Canvas) {
+  } else if (item.type == ItemType.Drawer) {
     const { id, translation, rotation, booleanOperation, items, ...rest } =
       item;
     return { ...rest, items: [] };

@@ -5,12 +5,12 @@ import { ThreeEvent, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { BufferGeometry, Float32BufferAttribute } from "three";
 import Item from "@/lib/replicad/model/Item";
-import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
+import Drawer from "@/lib/replicad/model/item/drawer/Drawer";
 import Baseplate, {
   BaseplateSplitMode,
 } from "@/lib/replicad/model/item/baseplate/Baseplate";
 import { baseplateLayoutOf } from "@/lib/replicad/model/item/baseplate/BaseplateLayout";
-import { ORGANIZER_FLOOR } from "@/lib/replicad/model/item/canvas/CanvasLayout";
+import { ORGANIZER_FLOOR } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { BASEPLATE_HEIGHT } from "@/lib/replicad/draw/Baseplate";
 import { POINT_SCALE_THREEJS } from "@/lib/data/Point";
 import { useEditorContext } from "@/components/editor/EditorContext";
@@ -19,7 +19,7 @@ import { forModelData } from "@/lib/replicad/model/ForModelData";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 
 type Props = {
-  canvas: Item & Canvas;
+  drawer: Item & Drawer;
   baseplate: Item & Baseplate;
 };
 
@@ -35,16 +35,16 @@ type HoverLine = { vertical: boolean; index: number };
 // piece with the cell grid on top. The real plate is built on Render.
 // With manual splitting, hovering a grid line previews a cut and clicking
 // adds or removes it.
-const BaseplatePreview = ({ canvas, baseplate }: Props) => {
+const BaseplatePreview = ({ drawer, baseplate }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
   const { selectedId } = useEditorContext();
   const { invalidate } = useThree();
   const [hover, setHover] = useState<HoverLine>();
   const selected = selectedId == baseplate.id;
-  const { gridSize, xCount, yCount } = canvas.params;
+  const { gridSize, xCount, yCount } = drawer.params;
   const layout = useMemo(
-    () => baseplateLayoutOf(canvas.params, baseplate.params),
-    [canvas.params, baseplate.params]
+    () => baseplateLayoutOf(drawer.params, baseplate.params),
+    [drawer.params, baseplate.params]
   );
   const manual = selected && baseplate.params.splitMode == BaseplateSplitMode.MANUAL;
   const x0 = (-xCount * gridSize) / 2;

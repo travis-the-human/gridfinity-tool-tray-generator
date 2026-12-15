@@ -1,6 +1,6 @@
 "use client";
 
-import FitCameraToCanvas from "../../scene/FitCameraToCanvas";
+import FitCameraToDrawer from "../../scene/FitCameraToDrawer";
 
 import { Dictionary } from "@/app/dictionaries";
 import React, { useEffect, useState } from "react";
@@ -11,15 +11,15 @@ import { useModelDataContext } from "../../ModelDataContext";
 import { useModelLoadingIndicatorContext } from "../../cache/ModelLoadingIndicatorContext";
 import { useErrorModal } from "@/components/error/ErrorContext";
 import { useResultContext } from "./ResultContext";
-import { useActiveCanvas } from "../../ActiveCanvas";
+import { useActiveDrawer } from "../../ActiveDrawer";
 
 type Props = {
   dictionary: Dictionary;
 };
 
 const ResultViewer = ({ dictionary }: Props) => {
-  // Renders the canvas on screen, not the whole project.
-  const { canvasData: modelData } = useActiveCanvas();
+  // Renders the drawer on screen, not the whole project.
+  const { drawerData: modelData } = useActiveDrawer();
   const { setIsLoading } = useModelLoadingIndicatorContext();
   const { showError } = useErrorModal();
 
@@ -56,7 +56,7 @@ const ResultViewer = ({ dictionary }: Props) => {
             ></ReplicadMesh>
           );
         })}
-      <FitCameraToCanvas></FitCameraToCanvas>
+      <FitCameraToDrawer></FitCameraToDrawer>
     </>
   );
 };

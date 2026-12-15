@@ -1,10 +1,10 @@
 import Item from "./Item";
 import ItemType from "./ItemType";
 import ModelData from "./ModelData";
-import Canvas, {
-  canvasItemOf,
-  defaultCanvasParams,
-} from "./item/canvas/Canvas";
+import Drawer, {
+  drawerItemOf,
+  defaultDrawerParams,
+} from "./item/drawer/Drawer";
 import Gridfinity, {
   gridfinityItemOf,
   organizerTotalHeightOf,
@@ -14,29 +14,42 @@ import { zeroPoint } from "@/lib/Point3D";
 
 type Organizer = Item & Gridfinity;
 
-// A project is a list of canvases (possibly empty, for a new project).
+// A project is a list of drawers (possibly empty, for a new project).
 const isProject = (data: ModelData) =>
-  data.items.every((it) => it.type == ItemType.Canvas);
+  data.items.every((it) => it.type == ItemType.Drawer);
 
-// Organizers always use the canvas grid size.
-const withCanvasGrid = (canvas: Item & Canvas): Item & Canvas => ({
-  ...canvas,
-  items: canvas.items.map((it) =>
-    it.type == ItemType.Gridfinity && it.params.gridSize != canvas.params.gridSize
-      ? { ...it, params: { ...it.params, gridSize: canvas.params.gridSize } }
+// Organizers always use the drawer grid size.
+const withDrawerGrid = (drawer: Item & Drawer): Item & Drawer => ({
+  ...drawer,
+  items: drawer.items.map((it) =>
+    it.type == ItemType.Gridfinity && it.params.gridSize != drawer.params.gridSize
+      ? { ...it, params: { ...it.params, gridSize: drawer.params.gridSize } }
       : it
   ),
 });
 
 // Older models are a flat list: one Gridfinity box first, everything after
-// it is cut from (or added to) that box. They become a canvas holding one
+// it is cut from (or added to) that box. They become a drawer holding one
 // organizer that contains the old items, so nothing changes in the result.
-export const migrateModelData = (data: ModelData): ModelData => {
-  if (!data?.items) return data;
+// Drawers were called canvases before fork 2026.12.15.
+const LEGACY_DRAWER_TYPE = "canvas";
+
+const withDrawerType = (data: ModelData): ModelData => ({
+  ...data,
+  items: data.items.map((it) =>
+    (it.type as string) == LEGACY_DRAWER_TYPE
+      ? ({ ...it, type: ItemType.Drawer, name: it.name == "Canvas" ? "Drawer" : it.name } as Item)
+      : it
+  ),
+});
+
+export const migrateModelData = (input: ModelData): ModelData => {
+  if (!input?.items) return input;
+  const data = withDrawerType(input);
   if (isProject(data)) {
     return {
       ...data,
-      items: data.items.map((it) => withCanvasGrid(it as Item & Canvas)),
+      items: data.items.map((it) => withDrawerGrid(it as Item & Drawer)),
     };
   }
   const boxIndex = data.items.findIndex((it) => it.type == ItemType.Gridfinity);
@@ -53,32 +66,32 @@ export const migrateModelData = (data: ModelData): ModelData => {
     translation: zeroPoint(),
   };
   const params = organizer.params;
-  const canvas = canvasItemOf(
+  const drawer = drawerItemOf(
     {
-      ...defaultCanvasParams(),
+      ...defaultDrawerParams(),
       gridSize: params.gridSize,
       xCount: Math.ceil(params.xSize),
       yCount: Math.ceil(params.ySize),
       depth: Math.max(
-        defaultCanvasParams().depth,
+        defaultDrawerParams().depth,
         Math.ceil(organizerTotalHeightOf(params))
       ),
     },
     [organizer]
   );
-  return { ...data, items: [canvas] };
+  return { ...data, items: [drawer] };
 };
 
-// A new project has no canvas yet: the editor asks for its size first.
+// A new project has no drawer yet: the editor asks for its size first.
 export const newProjectData = (): ModelData => ({ items: [] });
 
-// A project with one default canvas holding one organizer.
+// A project with one default drawer holding one organizer.
 export const newModelData = (): ModelData => {
-  const canvasParams = defaultCanvasParams();
+  const canvasParams = defaultDrawerParams();
   const organizer = gridfinityItemOf(
     { ...defaultGridfinityParams(), gridSize: canvasParams.gridSize },
     [],
     { x: 0, y: 0 }
   );
-  return { items: [canvasItemOf(canvasParams, [organizer])] };
+  return { items: [drawerItemOf(canvasParams, [organizer])] };
 };

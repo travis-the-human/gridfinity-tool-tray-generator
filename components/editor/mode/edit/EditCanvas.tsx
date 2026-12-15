@@ -9,8 +9,8 @@ import Item from "@/lib/replicad/model/Item";
 import { useModelDataContext } from "../../ModelDataContext";
 import CanvasSelection from "./CanvasSelection";
 import SplitCutCanvasItem from "./modifications/SplitCutCanvasItem";
-import FitCameraToCanvas from "../../scene/FitCameraToCanvas";
-import { useActiveCanvas } from "../../ActiveCanvas";
+import FitCameraToDrawer from "../../scene/FitCameraToDrawer";
+import { useActiveDrawer } from "../../ActiveDrawer";
 
 type Props = {
   dictionary: Dictionary;
@@ -18,8 +18,8 @@ type Props = {
 
 const EditCanvas = ({ dictionary }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
-  // Only the canvas being worked on is shown.
-  const { canvas } = useActiveCanvas();
+  // Only the drawer being worked on is shown.
+  const { drawer } = useActiveDrawer();
 
   const onItemChange = useCallback(
     (item: Item) => {
@@ -36,12 +36,12 @@ const EditCanvas = ({ dictionary }: Props) => {
       <CanvasSelection>
         <CanvasItemList
           dictionary={dictionary}
-          items={canvas ? [canvas] : []}
+          items={drawer ? [drawer] : []}
           onItemChange={onItemChange}
         ></CanvasItemList>
       </CanvasSelection>
       <SplitCutCanvasItem></SplitCutCanvasItem>
-      <FitCameraToCanvas></FitCameraToCanvas>
+      <FitCameraToDrawer></FitCameraToDrawer>
     </>
   );
 };

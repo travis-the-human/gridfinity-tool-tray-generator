@@ -6,7 +6,7 @@ import ActionGroup from "@/components/editor/ui/action/ActionGroup";
 import ActionButton from "@/components/editor/ui/action/ActionButton";
 import Item from "@/lib/replicad/model/Item";
 import ItemType from "@/lib/replicad/model/ItemType";
-import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
+import Drawer from "@/lib/replicad/model/item/drawer/Drawer";
 import Gridfinity from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import Contour from "@/lib/replicad/model/item/contour/Contour";
 import {
@@ -14,11 +14,11 @@ import {
   defaultBaseplateParams,
 } from "@/lib/replicad/model/item/baseplate/Baseplate";
 import { loadBed } from "../../params/gridfinity/PrinterBedSplit";
-import { movedOrganizerCell } from "@/lib/replicad/model/item/canvas/CanvasLayout";
+import { movedOrganizerCell } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { useEditorContext } from "@/components/editor/EditorContext";
-import { canvasOfItem, useActiveCanvas } from "@/components/editor/ActiveCanvas";
+import { drawerOfItem, useActiveDrawer } from "@/components/editor/ActiveDrawer";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 import getItemTypeIconFor from "../icon/itemType/Icons";
 import { TRASH_CAN_SVG } from "../icon/GlobalIcons";
@@ -65,13 +65,13 @@ const ItemActions = ({ dictionary, item, label }: Props & { label: string }) => 
     setSelectedId(id);
   };
   const remove = () => {
-    const parent = canvasOfItem(modelData, item.id);
+    const parent = drawerOfItem(modelData, item.id);
     setModelData(
       forModelData(modelData).deleteById(item.id),
       EditorHistoryType.OBJ_DELETED,
       item.id
     );
-    // Deleting something inside a canvas selects that canvas.
+    // Deleting something inside a drawer selects that drawer.
     setSelectedId(parent && parent.id != item.id ? parent.id : undefined);
   };
   return (
@@ -99,15 +99,15 @@ const ItemActions = ({ dictionary, item, label }: Props & { label: string }) => 
   );
 };
 
-const CanvasActions = ({ dictionary, canvas }: Props & { canvas: Item & Canvas }) => {
+const DrawerActions = ({ dictionary, drawer }: Props & { drawer: Item & Drawer }) => {
   const { modelData, setModelData } = useModelDataContext();
-  const { setSelectedId, setNewCanvasDialogOpen } = useEditorContext();
-  const hasBaseplate = canvas.items.some((it) => it.type == ItemType.Baseplate);
+  const { setSelectedId, setNewDrawerDialogOpen } = useEditorContext();
+  const hasBaseplate = drawer.items.some((it) => it.type == ItemType.Baseplate);
   const addBaseplate = () => {
     // Starts with the printer bed last used for splitting organizers.
     const baseplate = baseplateItemOf({ ...defaultBaseplateParams(), bed: loadBed() });
     setModelData(
-      forModelData(modelData).addItem(baseplate, canvas.id),
+      forModelData(modelData).addItem(baseplate, drawer.id),
       EditorHistoryType.OBJ_ADDED,
       baseplate.id
     );
@@ -115,26 +115,26 @@ const CanvasActions = ({ dictionary, canvas }: Props & { canvas: Item & Canvas }
   };
   return (
     <>
-      <ActionGroup dictionary={dictionary} name="Canvas">
-        <AddOrganizer dictionary={dictionary} canvas={canvas}></AddOrganizer>
+      <ActionGroup dictionary={dictionary} name="Drawer">
+        <AddOrganizer dictionary={dictionary} drawer={drawer}></AddOrganizer>
         <ActionButton
           dictionary={dictionary}
           id="add-baseplate-button"
           onClick={addBaseplate}
           icon={getItemTypeIconFor(ItemType.Baseplate)}
           label="Add baseplate"
-          tooltip={hasBaseplate ? "This canvas already has a baseplate" : "Add a Gridfinity baseplate covering the whole canvas"}
+          tooltip={hasBaseplate ? "This drawer already has a baseplate" : "Add a Gridfinity baseplate covering the whole drawer"}
           disabled={hasBaseplate}
         />
-        <ItemActions dictionary={dictionary} item={canvas} label="Canvas" />
+        <ItemActions dictionary={dictionary} item={drawer} label="Drawer" />
       </ActionGroup>
       <ActionGroup dictionary={dictionary} name="Project">
         <ActionButton
           dictionary={dictionary}
-          id="new-canvas-action"
-          onClick={() => setNewCanvasDialogOpen(true)}
-          icon={getItemTypeIconFor(ItemType.Canvas)}
-          label="Add canvas"
+          id="new-drawer-action"
+          onClick={() => setNewDrawerDialogOpen(true)}
+          icon={getItemTypeIconFor(ItemType.Drawer)}
+          label="Add drawer"
           tooltip="Add another drawer or toolbox to this project"
         />
       </ActionGroup>
@@ -147,7 +147,7 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
   const { modelData, setModelData } = useModelDataContext();
   const { withHotkey } = useEditorContext();
   const [blocked, setBlocked] = useState(false);
-  const canvas = canvasOfItem(modelData, organizer.id);
+  const drawer = drawerOfItem(modelData, organizer.id);
 
   useEffect(() => {
     if (!blocked) return;
@@ -156,8 +156,8 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
   }, [blocked]);
 
   const move = (dx: number, dy: number) => () => {
-    if (!canvas) return;
-    const cell = movedOrganizerCell(canvas, organizer, dx, dy);
+    if (!drawer) return;
+    const cell = movedOrganizerCell(drawer, organizer, dx, dy);
     if (!cell) {
       setBlocked(true);
       return;
@@ -224,27 +224,27 @@ const NAMES: { [key: string]: string } = {
 };
 
 // The action bar under the view: only what applies to the selected item
-// (or to the canvas on screen when nothing is selected).
+// (or to the drawer on screen when nothing is selected).
 const ContextActions = ({ dictionary, item }: Props) => {
-  const { canvas } = useActiveCanvas();
-  const { setNewCanvasDialogOpen } = useEditorContext();
-  const target = item ?? canvas;
+  const { drawer } = useActiveDrawer();
+  const { setNewDrawerDialogOpen } = useEditorContext();
+  const target = item ?? drawer;
   if (!target) {
     return (
       <ActionGroup dictionary={dictionary} name="Project">
         <ActionButton
           dictionary={dictionary}
-          id="new-canvas-action"
-          onClick={() => setNewCanvasDialogOpen(true)}
-          icon={getItemTypeIconFor(ItemType.Canvas)}
-          label="Add canvas"
+          id="new-drawer-action"
+          onClick={() => setNewDrawerDialogOpen(true)}
+          icon={getItemTypeIconFor(ItemType.Drawer)}
+          label="Add drawer"
         />
       </ActionGroup>
     );
   }
   switch (target.type) {
-    case ItemType.Canvas:
-      return <CanvasActions dictionary={dictionary} canvas={target} />;
+    case ItemType.Drawer:
+      return <DrawerActions dictionary={dictionary} drawer={target} />;
     case ItemType.Gridfinity:
       return <OrganizerActions dictionary={dictionary} organizer={target} />;
     case ItemType.Contour:

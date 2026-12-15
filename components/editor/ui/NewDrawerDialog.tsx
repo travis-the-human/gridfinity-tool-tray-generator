@@ -5,9 +5,9 @@ import { useEditorContext } from "../EditorContext";
 import { useModelDataContext } from "../ModelDataContext";
 import { useModelContext } from "../ModelContext";
 import EditorHistoryType from "../history/EditorHistoryType";
-import { canvasItemOf } from "@/lib/replicad/model/item/canvas/Canvas";
+import { drawerItemOf } from "@/lib/replicad/model/item/drawer/Drawer";
 import { baseplateItemOf } from "@/lib/replicad/model/item/baseplate/Baseplate";
-import { canvasesOf } from "../ActiveCanvas";
+import { drawersOf } from "../ActiveDrawer";
 
 type Fields = {
   name: string;
@@ -39,28 +39,28 @@ const initialFields = (index: number): Fields => ({
 const fieldClass =
   "w-full px-2 py-1 rounded-md border border-black/40 dark:border-white/40 bg-white dark:bg-black text-sm";
 
-// Asks for the size of a new canvas. Shown when a new project opens (it has
-// no canvas yet) and when another canvas is added.
-const NewCanvasDialog = () => {
+// Asks for the size of a new drawer. Shown when a new project opens (it has
+// no drawer yet) and when another drawer is added.
+const NewDrawerDialog = () => {
   const { modelData, setModelData } = useModelDataContext();
   const { loading } = useModelContext();
   const {
-    newCanvasDialogOpen,
-    setNewCanvasDialogOpen,
-    setActiveCanvasId,
+    newDrawerDialogOpen,
+    setNewDrawerDialogOpen,
+    setActiveDrawerId,
     setSelectedId,
     setInputFieldFocused,
   } = useEditorContext();
-  const canvasCount = canvasesOf(modelData).length;
-  const [fields, setFields] = useState<Fields>(initialFields(canvasCount));
+  const drawerCount = drawersOf(modelData).length;
+  const [fields, setFields] = useState<Fields>(initialFields(drawerCount));
   // Cell counts follow the drawer size until the user types them.
   const [countsEdited, setCountsEdited] = useState(false);
 
-  const open = !loading && (newCanvasDialogOpen || canvasCount == 0);
+  const open = !loading && (newDrawerDialogOpen || drawerCount == 0);
 
   useEffect(() => {
     if (open) {
-      setFields(initialFields(canvasCount));
+      setFields(initialFields(drawerCount));
       setCountsEdited(false);
     }
     setInputFieldFocused(open);
@@ -113,7 +113,7 @@ const NewCanvasDialog = () => {
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!valid) return;
-    const canvas = canvasItemOf(
+    const drawer = drawerItemOf(
       {
         xCount: values.xCount,
         yCount: values.yCount,
@@ -123,16 +123,16 @@ const NewCanvasDialog = () => {
         drawerLength: values.drawerLength || 0,
       },
       fields.baseplate ? [baseplateItemOf()] : [],
-      fields.name.trim() || `Drawer ${canvasCount + 1}`
+      fields.name.trim() || `Drawer ${drawerCount + 1}`
     );
     setModelData(
-      { ...modelData, items: [...modelData.items, canvas] },
+      { ...modelData, items: [...modelData.items, drawer] },
       EditorHistoryType.OBJ_ADDED,
-      canvas.id
+      drawer.id
     );
-    setActiveCanvasId(canvas.id);
-    setSelectedId(canvas.id);
-    setNewCanvasDialogOpen(false);
+    setActiveDrawerId(drawer.id);
+    setSelectedId(drawer.id);
+    setNewDrawerDialogOpen(false);
   };
 
   if (!open) return null;
@@ -140,51 +140,51 @@ const NewCanvasDialog = () => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
       <form
-        id="new-canvas-dialog"
+        id="new-drawer-dialog"
         onSubmit={onSubmit}
         className="bg-white dark:bg-black rounded-lg shadow-lg p-5 w-[34rem] max-w-[95vw] flex flex-col gap-3 text-sm"
       >
-        <h2 className="text-lg">What are the dimensions of your canvas?</h2>
+        <h2 className="text-lg">What are the dimensions of your drawer?</h2>
         <p className="opacity-70">
-          The canvas is the drawer or toolbox your organizers go in. Enter its
+          The drawer is the drawer or toolbox your organizers go in. Enter its
           inside size to fill in the grid, or set the cells directly.
         </p>
         <label className="flex flex-col gap-1">
           Name
-          <input id="canvas-name" className={fieldClass} value={fields.name} onChange={update("name")} />
+          <input id="drawer-name" className={fieldClass} value={fields.name} onChange={update("name")} />
         </label>
         <fieldset className="flex flex-col gap-1">
           <legend className="mb-1">Drawer inside size (optional)</legend>
           <div className="flex flex-row gap-2 items-center">
-            <input id="canvas-drawer-width" className={fieldClass} inputMode="decimal" placeholder="Width (mm)" value={fields.drawerWidth} onChange={update("drawerWidth")} />
+            <input id="drawer-width" className={fieldClass} inputMode="decimal" placeholder="Width (mm)" value={fields.drawerWidth} onChange={update("drawerWidth")} />
             <span>×</span>
-            <input id="canvas-drawer-length" className={fieldClass} inputMode="decimal" placeholder="Length (mm)" value={fields.drawerLength} onChange={update("drawerLength")} />
+            <input id="drawer-length" className={fieldClass} inputMode="decimal" placeholder="Length (mm)" value={fields.drawerLength} onChange={update("drawerLength")} />
             <span>mm</span>
           </div>
         </fieldset>
         <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1">
             Cells along X
-            <input id="canvas-x-count" className={fieldClass} inputMode="numeric" value={fields.xCount} onChange={update("xCount")} />
+            <input id="drawer-x-count" className={fieldClass} inputMode="numeric" value={fields.xCount} onChange={update("xCount")} />
           </label>
           <label className="flex flex-col gap-1">
             Cells along Y
-            <input id="canvas-y-count" className={fieldClass} inputMode="numeric" value={fields.yCount} onChange={update("yCount")} />
+            <input id="drawer-y-count" className={fieldClass} inputMode="numeric" value={fields.yCount} onChange={update("yCount")} />
           </label>
           <label className="flex flex-col gap-1">
             Grid size (mm)
-            <input id="canvas-grid-size" className={fieldClass} inputMode="decimal" value={fields.gridSize} onChange={update("gridSize")} />
+            <input id="drawer-grid-size" className={fieldClass} inputMode="decimal" value={fields.gridSize} onChange={update("gridSize")} />
           </label>
           <label className="flex flex-col gap-1">
             Height (mm)
-            <input id="canvas-depth" className={fieldClass} inputMode="decimal" value={fields.depth} onChange={update("depth")} />
+            <input id="drawer-depth" className={fieldClass} inputMode="decimal" value={fields.depth} onChange={update("depth")} />
           </label>
         </div>
         <label className="flex flex-row gap-2 items-center">
-          <input id="canvas-baseplate" type="checkbox" checked={fields.baseplate} onChange={update("baseplate")} />
-          Add a baseplate for the whole canvas
+          <input id="drawer-baseplate" type="checkbox" checked={fields.baseplate} onChange={update("baseplate")} />
+          Add a baseplate for the whole drawer
         </label>
-        <p id="canvas-summary" className={tooSmall ? "text-red" : "opacity-70"}>
+        <p id="drawer-summary" className={tooSmall ? "text-red" : "opacity-70"}>
           Grid {gridWidth.toFixed(1)} × {gridLength.toFixed(1)} mm
           {values.drawerWidth > 0 && values.drawerLength > 0 && !tooSmall
             ? `, leaving ${((values.drawerWidth - gridWidth) / 2).toFixed(1)} × ${((values.drawerLength - gridLength) / 2).toFixed(1)} mm at each side.`
@@ -193,11 +193,11 @@ const NewCanvasDialog = () => {
           usable depth above the drawer floor.
         </p>
         <div className="flex flex-row gap-2 justify-end">
-          {canvasCount > 0 ? (
+          {drawerCount > 0 ? (
             <button
               type="button"
               className="px-3 py-1 rounded-md border border-black dark:border-white"
-              onClick={() => setNewCanvasDialogOpen(false)}
+              onClick={() => setNewDrawerDialogOpen(false)}
             >
               Cancel
             </button>
@@ -207,12 +207,12 @@ const NewCanvasDialog = () => {
             </a>
           )}
           <button
-            id="create-canvas-button"
+            id="create-drawer-button"
             type="submit"
             disabled={!valid}
             className="px-3 py-1 rounded-md bg-black text-white dark:bg-white dark:text-black disabled:opacity-40"
           >
-            Create canvas
+            Create drawer
           </button>
         </div>
       </form>
@@ -220,4 +220,4 @@ const NewCanvasDialog = () => {
   );
 };
 
-export default NewCanvasDialog;
+export default NewDrawerDialog;

@@ -1,24 +1,24 @@
 import ModelData from "./model/ModelData";
 import Item from "./model/Item";
 import ItemType from "./model/ItemType";
-import Canvas from "./model/item/canvas/Canvas";
+import Drawer from "./model/item/drawer/Drawer";
 import Gridfinity from "./model/item/gridfinity/Gridfinity";
 import Baseplate from "./model/item/baseplate/Baseplate";
 import { SplitModification } from "./model/item/gridfinity/SplitModification";
 import { baseplateLayoutOf } from "./model/item/baseplate/BaseplateLayout";
-import { organizersOf } from "./model/item/canvas/CanvasLayout";
+import { organizersOf } from "./model/item/drawer/DrawerLayout";
 
 // File names for the parts processModelData returns, in the same order:
 // baseplate pieces first, then each organizer (or its split pieces).
 export const partNamesOf = (data: ModelData): string[] => {
-  const canvas = data.items[0] as (Item & Canvas) | undefined;
-  if (!canvas || canvas.type != ItemType.Canvas) return [];
+  const drawer = data.items[0] as (Item & Drawer) | undefined;
+  if (!drawer || drawer.type != ItemType.Drawer) return [];
   const names: string[] = [];
-  const baseplate = canvas.items.find((it) => it.type == ItemType.Baseplate) as
+  const baseplate = drawer.items.find((it) => it.type == ItemType.Baseplate) as
     | (Item & Baseplate)
     | undefined;
   if (baseplate) {
-    const layout = baseplateLayoutOf(canvas.params, baseplate.params);
+    const layout = baseplateLayoutOf(drawer.params, baseplate.params);
     layout.pieces.forEach((piece) =>
       names.push(
         layout.pieces.length == 1
@@ -27,7 +27,7 @@ export const partNamesOf = (data: ModelData): string[] => {
       )
     );
   }
-  organizersOf(canvas).forEach((organizer: Item & Gridfinity) => {
+  organizersOf(drawer).forEach((organizer: Item & Gridfinity) => {
     const split = organizer.modifications?.find(
       (it) => it.type == ItemType.GridfinitySplit
     ) as (Item & SplitModification) | undefined;

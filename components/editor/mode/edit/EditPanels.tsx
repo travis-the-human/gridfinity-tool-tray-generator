@@ -9,11 +9,11 @@ import ActionButtons from "../../ui/action/ActionButtons";
 import { useModelDataContext } from "../../ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ContextActions from "./ui/action/ContextActions";
-import { useActiveCanvas } from "../../ActiveCanvas";
+import { useActiveDrawer } from "../../ActiveDrawer";
 import Item from "@/lib/replicad/model/Item";
 import ItemType, { nameItemTypeOf } from "@/lib/replicad/model/ItemType";
-import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
-import { organizerIssuesOf } from "@/lib/replicad/model/item/canvas/CanvasLayout";
+import Drawer from "@/lib/replicad/model/item/drawer/Drawer";
+import { organizerIssuesOf } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import getItemTypeIconFor from "./ui/icon/itemType/Icons";
 
 type Props = {
@@ -58,15 +58,15 @@ const typeLabelOf = (item: Item) => {
   }
 };
 
-const CanvasIssues = () => {
-  const { canvas } = useActiveCanvas();
+const DrawerIssues = () => {
+  const { drawer } = useActiveDrawer();
   const issues = useMemo(
-    () => (canvas ? organizerIssuesOf(canvas) : []),
-    [canvas]
+    () => (drawer ? organizerIssuesOf(drawer) : []),
+    [drawer]
   );
   if (issues.length == 0) return null;
   return (
-    <ul id="canvas-issues" className="text-sm text-red mb-1">
+    <ul id="drawer-issues" className="text-sm text-red mb-1">
       {issues.map((it, index) => (
         <li key={index}>⚠ {it.message}</li>
       ))}
@@ -76,18 +76,18 @@ const CanvasIssues = () => {
 
 export const EditProperties = ({ dictionary }: Props) => {
   const selected = useSelectedItem();
-  const { canvas } = useActiveCanvas();
-  // With nothing selected, the canvas on screen is edited.
-  const selectedItem = selected ?? canvas;
+  const { drawer } = useActiveDrawer();
+  // With nothing selected, the drawer on screen is edited.
+  const selectedItem = selected ?? drawer;
   if (!selectedItem) {
     return (
       <p className="text-sm opacity-60 px-1">
-        Add a canvas to start the project.
+        Add a drawer to start the project.
       </p>
     );
   }
   const showsLayout =
-    selectedItem.type == ItemType.Canvas ||
+    selectedItem.type == ItemType.Drawer ||
     selectedItem.type == ItemType.Gridfinity;
   return (
     <div className="flex flex-col gap-1 px-1">
@@ -98,7 +98,7 @@ export const EditProperties = ({ dictionary }: Props) => {
           <span className="font-normal opacity-60"> · {selectedItem.name}</span>
         </h2>
       </div>
-      {showsLayout && <CanvasIssues></CanvasIssues>}
+      {showsLayout && <DrawerIssues></DrawerIssues>}
       <div className="editor-properties">
         <ParamsEdit dictionary={dictionary} item={selectedItem}></ParamsEdit>
       </div>

@@ -27,8 +27,8 @@ export type BaseplateParams = {
   fillDrawer: boolean;
 };
 
-// The Gridfinity baseplate for the whole canvas. There is at most one per
-// canvas, beside the organizers.
+// The Gridfinity baseplate for the whole drawer. There is at most one per
+// drawer, beside the organizers.
 type Baseplate = {
   type: ItemType.Baseplate;
   params: BaseplateParams;

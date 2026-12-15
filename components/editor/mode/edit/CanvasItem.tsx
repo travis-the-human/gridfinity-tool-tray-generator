@@ -55,7 +55,7 @@ const CanvasItem = memo(function CanvasItem({
     if (selectedId) {
       const { doesItem, findById } = forModelData(modelData);
       // Selecting the whole canvas highlights the floor, not every bin.
-      if (findById(selectedId)?.type == ItemType.Canvas) return false;
+      if (findById(selectedId)?.type == ItemType.Drawer) return false;
       return selectedId == item.id || doesItem(selectedId).hasChild(item.id);
     }
     return false;

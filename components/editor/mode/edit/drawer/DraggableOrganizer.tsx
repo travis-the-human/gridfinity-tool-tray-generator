@@ -6,11 +6,11 @@ import { DoubleSide, Plane, Vector3 } from "three";
 import Item from "@/lib/replicad/model/Item";
 import ItemType from "@/lib/replicad/model/ItemType";
 import Gridfinity from "@/lib/replicad/model/item/gridfinity/Gridfinity";
-import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
+import Drawer from "@/lib/replicad/model/item/drawer/Drawer";
 import {
   isCellFree,
   organizerOffsetOf,
-} from "@/lib/replicad/model/item/canvas/CanvasLayout";
+} from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { POINT_SCALE_THREEJS } from "@/lib/data/Point";
 import Point from "@/lib/data/Point";
 import { useEditorContext } from "@/components/editor/EditorContext";
@@ -21,7 +21,7 @@ import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 type Organizer = Item & Gridfinity;
 
 type Props = {
-  canvas: Item & Canvas;
+  drawer: Item & Drawer;
   organizer: Organizer;
   children: ReactNode;
 };
@@ -43,20 +43,20 @@ export const dragJustEnded = () => Date.now() - lastDragEnd < 400;
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
-// An organizer that can be dragged across the canvas with the mouse. It
-// snaps to whole grid cells; a spot that is taken or off the canvas shows
+// An organizer that can be dragged across the drawer with the mouse. It
+// snaps to whole grid cells; a spot that is taken or off the drawer shows
 // red and the organizer springs back when released there.
-const DraggableOrganizer = ({ canvas, organizer, children }: Props) => {
+const DraggableOrganizer = ({ drawer, organizer, children }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
   const { selectedId, setSelectedId, setDisableCamera } = useEditorContext();
   const { invalidate, gl } = useThree();
   const [drag, setDrag] = useState<Drag>();
-  const { gridSize, xCount, yCount } = canvas.params;
+  const { gridSize, xCount, yCount } = drawer.params;
 
   const savedCell = organizer.cell ?? { x: 0, y: 0 };
   const cell = drag?.cell ?? savedCell;
-  const offset = organizerOffsetOf(canvas.params, { ...organizer, cell });
-  const free = isCellFree(canvas, organizer.params, cell, organizer.id);
+  const offset = organizerOffsetOf(drawer.params, { ...organizer, cell });
+  const free = isCellFree(drawer, organizer.params, cell, organizer.id);
 
   const splitPicking =
     forModelData(modelData).findById(selectedId)?.type == ItemType.GridfinitySplit;
@@ -107,7 +107,7 @@ const DraggableOrganizer = ({ canvas, organizer, children }: Props) => {
     const moved = drag.cell.x != savedCell.x || drag.cell.y != savedCell.y;
     if (moved) {
       lastDragEnd = Date.now();
-      if (isCellFree(canvas, organizer.params, drag.cell, organizer.id)) {
+      if (isCellFree(drawer, organizer.params, drag.cell, organizer.id)) {
         setModelData(
           forModelData(modelData).updateItem({ ...organizer, cell: drag.cell }),
           EditorHistoryType.OBJ_UPDATED,
@@ -125,7 +125,7 @@ const DraggableOrganizer = ({ canvas, organizer, children }: Props) => {
       position={[
         offset.x * POINT_SCALE_THREEJS,
         offset.y * POINT_SCALE_THREEJS,
-        (canvas.params.depth + 1) * POINT_SCALE_THREEJS,
+        (drawer.params.depth + 1) * POINT_SCALE_THREEJS,
       ]}
       raycast={() => null}
       renderOrder={10}

@@ -2,14 +2,14 @@
 
 import { POINT_SCALE_THREEJS } from "@/lib/data/Point";
 import Item from "@/lib/replicad/model/Item";
-import Canvas, { drawerMarginOf } from "@/lib/replicad/model/item/canvas/Canvas";
-import { ORGANIZER_FLOOR } from "@/lib/replicad/model/item/canvas/CanvasLayout";
+import Drawer, { drawerMarginOf } from "@/lib/replicad/model/item/drawer/Drawer";
+import { ORGANIZER_FLOOR } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, DoubleSide, Float32BufferAttribute } from "three";
 
 type Props = {
-  canvas: Item & Canvas;
+  drawer: Item & Drawer;
   selected: boolean;
 };
 
@@ -23,16 +23,16 @@ const linesGeometry = (segments: number[][]) => {
 };
 
 // The drawer: its floor with the grid cells, and the walls up to the
-// usable depth drawn as an outline. Clicking the floor selects the canvas.
-const CanvasFloor = ({ canvas, selected }: Props) => {
+// usable depth drawn as an outline. Clicking the floor selects the drawer.
+const DrawerFloor = ({ drawer, selected }: Props) => {
   const { invalidate } = useThree();
-  const { gridSize, xCount, yCount, depth } = canvas.params;
+  const { gridSize, xCount, yCount, depth } = drawer.params;
   const width = xCount * gridSize;
   const length = yCount * gridSize;
   const z = ORGANIZER_FLOOR;
 
-  const margin = drawerMarginOf(canvas.params);
-  const drawer = useMemo(() => {
+  const margin = drawerMarginOf(drawer.params);
+  const drawerOutline = useMemo(() => {
     if (margin.x == 0 && margin.y == 0) return undefined;
     const hx = width / 2 + margin.x;
     const hy = length / 2 + margin.y;
@@ -85,7 +85,7 @@ const CanvasFloor = ({ canvas, selected }: Props) => {
     <group
       scale={[POINT_SCALE_THREEJS, POINT_SCALE_THREEJS, POINT_SCALE_THREEJS]}
     >
-      <mesh position={[0, 0, z - 0.05]} userData={{ id: canvas.id }}>
+      <mesh position={[0, 0, z - 0.05]} userData={{ id: drawer.id }}>
         <planeGeometry args={[width, length]} />
         <meshBasicMaterial
           color={selected ? "#e3f3f7" : "#ffffff"}
@@ -95,8 +95,8 @@ const CanvasFloor = ({ canvas, selected }: Props) => {
       <lineSegments geometry={grid}>
         <lineBasicMaterial color="#8a8a8a" />
       </lineSegments>
-      {drawer && (
-        <lineSegments geometry={drawer}>
+      {drawerOutline && (
+        <lineSegments geometry={drawerOutline}>
           <lineBasicMaterial color="#a0a0a0" />
         </lineSegments>
       )}
@@ -107,4 +107,4 @@ const CanvasFloor = ({ canvas, selected }: Props) => {
   );
 };
 
-export default CanvasFloor;
+export default DrawerFloor;

@@ -13,15 +13,15 @@ import GroupedItem from "./GroupedItem";
 import TreeElementList from "./TreeElementList";
 import ModelData from "@/lib/replicad/model/ModelData";
 import { childItemsOf, modificationsOf } from "@/lib/replicad/model/Children";
-import { useActiveCanvas } from "@/components/editor/ActiveCanvas";
-import CanvasSwitcher from "./CanvasSwitcher";
+import { useActiveDrawer } from "@/components/editor/ActiveDrawer";
+import DrawerSwitcher from "./DrawerSwitcher";
 
 type Props = {
   dictionary: Dictionary;
 };
 
 const NON_DRAGGABLE_TYPES = [
-  ItemType.Canvas,
+  ItemType.Drawer,
   ItemType.Gridfinity,
   ItemType.GridfinitySplit,
   ItemType.ContourShell,
@@ -39,7 +39,7 @@ const nonDraggableIdsOf = (modelData: ModelData) => {
       .map((it) => it.id);
   };
   return [
-    ...itemIdsWith(ItemType.Canvas),
+    ...itemIdsWith(ItemType.Drawer),
     ...itemIdsWith(ItemType.Gridfinity),
     ...itemIdsWith(ItemType.GridfinitySplit),
     ...itemIdsWith(ItemType.ContourShell),
@@ -49,7 +49,7 @@ const nonDraggableIdsOf = (modelData: ModelData) => {
 
 const ItemTree = ({ dictionary }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
-  const { canvas } = useActiveCanvas();
+  const { drawer } = useActiveDrawer();
 
   const groupedItems = useMemo(() => {
     const result: GroupedItem[] = [];
@@ -72,10 +72,10 @@ const ItemTree = ({ dictionary }: Props) => {
         }
       });
     };
-    // Only the canvas on screen is listed; the switcher above picks it.
-    processGroup(canvas ? [canvas] : [], 0);
+    // Only the drawer on screen is listed; the switcher above picks it.
+    processGroup(drawer ? [drawer] : [], 0);
     return result;
-  }, [canvas]);
+  }, [drawer]);
 
   const nonDraggableIds: string[] = useMemo(() => {
     return nonDraggableIdsOf(modelData);
@@ -85,7 +85,7 @@ const ItemTree = ({ dictionary }: Props) => {
     const { getById, moveToGroup, moveToNewGroup } = forModelData(modelData);
     const item = getById(sourceId);
     const targetItem = getById(targetId);
-    if (targetItem.type == ItemType.Canvas) return;
+    if (targetItem.type == ItemType.Drawer) return;
     if (targetItem.type == ItemType.Group || targetItem.type == ItemType.Gridfinity) {
       setModelData(
         moveToGroup(item, targetItem),
@@ -108,8 +108,8 @@ const ItemTree = ({ dictionary }: Props) => {
       return;
     }
     const parentId = findParentId(targetItem.id);
-    // Only organizers live directly on the canvas.
-    if (parentId && getById(parentId).type == ItemType.Canvas) {
+    // Only organizers live directly on the drawer.
+    if (parentId && getById(parentId).type == ItemType.Drawer) {
       return;
     }
 
@@ -182,7 +182,7 @@ const ItemTree = ({ dictionary }: Props) => {
   return (
     <>
       <div className="w-full h-full overflow-y-auto">
-        <CanvasSwitcher></CanvasSwitcher>
+        <DrawerSwitcher></DrawerSwitcher>
         <DragDropContext onDragEnd={onDragEnd}>
           <Droppable droppableId="item-tree" isCombineEnabled={true}>
             {(provided, snapshot) => (

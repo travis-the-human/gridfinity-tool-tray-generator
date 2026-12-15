@@ -11,14 +11,14 @@ const HEIGHT_UNIT = 7;
 // Height of the stacking lip above the nominal bin height, in mm.
 export const LIP_HEIGHT = 4.4;
 
-// A Gridfinity box is an "organizer": a bin placed on the canvas grid,
+// A Gridfinity box is an "organizer": a bin placed on the drawer grid,
 // holding its own cutouts and other items as children.
 type Gridfinity = {
   type: ItemType.Gridfinity;
   params: GridfinityParams;
   modifications?: ItemModification[];
   items?: Item[];
-  // Lower-left grid cell on the canvas.
+  // Lower-left grid cell on the drawer.
   cell?: Point;
 };
 
@@ -56,7 +56,7 @@ export const organizerTotalHeightOf = (params: GridfinityParams) =>
 const findGridfinity = (items: Item[]): (Item & Gridfinity) | undefined => {
   for (const item of items) {
     if (item.type == ItemType.Gridfinity) return item;
-    if (item.type == ItemType.Canvas || item.type == ItemType.Group) {
+    if (item.type == ItemType.Drawer || item.type == ItemType.Group) {
       const found = findGridfinity(item.items);
       if (found) return found;
     }
@@ -72,7 +72,7 @@ const findOrganizerOf = (
     const current = item.type == ItemType.Gridfinity ? item : organizer;
     if (item.id == id) return current;
     const children =
-      item.type == ItemType.Canvas || item.type == ItemType.Group
+      item.type == ItemType.Drawer || item.type == ItemType.Group
         ? item.items
         : item.type == ItemType.Gridfinity
           ? [...(item.items ?? []), ...(item.modifications ?? [])]

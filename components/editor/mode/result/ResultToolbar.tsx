@@ -11,7 +11,7 @@ import { useResultContext } from "./ResultContext";
 import { useModelContext } from "@/components/editor/ModelContext";
 import exportNameOf from "@/lib/utils/ExportName";
 import downloadModelBlobs from "@/lib/export/ModelBlobs";
-import { useActiveCanvas } from "../../ActiveCanvas";
+import { useActiveDrawer } from "../../ActiveDrawer";
 import { partNamesOf } from "@/lib/replicad/PartNames";
 
 type Props = {
@@ -20,16 +20,16 @@ type Props = {
 
 const ResultToolbar = ({ dictionary }: Props) => {
   const { model } = useModelContext();
-  // Exports the canvas on screen, one file per printed part.
-  const { canvasData: modelData, canvas, canvases } = useActiveCanvas();
+  // Exports the drawer on screen, one file per printed part.
+  const { drawerData: modelData, drawer, drawers } = useActiveDrawer();
   const { setIsLoading } = useModelLoadingIndicatorContext();
   const { showError } = useErrorModal();
   const { api } = useResultContext();
 
   const getExportName = useCallback(() => {
-    const name = canvases.length > 1 && canvas ? `${model.name} ${canvas.name}` : model.name;
+    const name = drawers.length > 1 && drawer ? `${model.name} ${drawer.name}` : model.name;
     return exportNameOf(name);
-  }, [model.name, canvas, canvases.length]);
+  }, [model.name, drawer, drawers.length]);
 
   const onStlDownload = useCallback(() => {
     setIsLoading(true);
@@ -63,7 +63,7 @@ const ResultToolbar = ({ dictionary }: Props) => {
     <>
       <div className="flex flex-row items-center gap-2">
         <span className="text-sm opacity-70 mr-2">
-          <b>{canvas?.name}</b>: one file per organizer, split piece and baseplate piece.
+          <b>{drawer?.name}</b>: one file per organizer, split piece and baseplate piece.
         </span>
         <Button
           id="download-stl-model"

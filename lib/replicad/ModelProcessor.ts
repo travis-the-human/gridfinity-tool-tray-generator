@@ -10,12 +10,12 @@ import processBooleanOperation from "./transform/BooleanOperation";
 import cutModel from "./CutModel";
 import Gridfinity from "./model/item/gridfinity/Gridfinity";
 import { SplitModification } from "./model/item/gridfinity/SplitModification";
-import Canvas from "./model/item/canvas/Canvas";
+import Drawer from "./model/item/drawer/Drawer";
 import { migrateModelData } from "./model/Migration";
 import {
   organizerOffsetOf,
   organizersOf,
-} from "./model/item/canvas/CanvasLayout";
+} from "./model/item/drawer/DrawerLayout";
 import Baseplate from "./model/item/baseplate/Baseplate";
 import { baseplateLayoutOf } from "./model/item/baseplate/BaseplateLayout";
 import { drawBaseplatePiece } from "./draw/Baseplate";
@@ -27,7 +27,7 @@ const modelOf = (item: Item): ReplicadModelData | undefined => {
   if (
     item.type == ItemType.GridfinitySplit ||
     item.type == ItemType.ContourShell ||
-    item.type == ItemType.Canvas ||
+    item.type == ItemType.Drawer ||
     item.type == ItemType.Baseplate
   ) {
     return;
@@ -89,9 +89,9 @@ const splitOf = (organizer: Organizer) =>
   ) as (Item & SplitModification) | undefined;
 
 // One printable part per organizer, or per split piece, placed where the
-// organizer sits on the canvas.
+// organizer sits on the drawer.
 const organizerPartsOf = (
-  canvas: Canvas,
+  drawer: Drawer,
   organizer: Organizer
 ): ReplicadModelData[] => {
   const model = organizerModelOf(organizer);
@@ -100,39 +100,39 @@ const organizerPartsOf = (
     split && split.cuts.length > 0
       ? cutModel(model, split.cuts, organizer.params)
       : [model];
-  const offset = organizerOffsetOf(canvas.params, organizer);
+  const offset = organizerOffsetOf(drawer.params, organizer);
   return parts.map(
     (it) => (it as Shape3D).translate([offset.x, offset.y, offset.z]) as Shape3D
   );
 };
 
-export const baseplateOf = (canvas: Canvas) =>
-  canvas.items.find((it) => it.type == ItemType.Baseplate) as
+export const baseplateOf = (drawer: Drawer) =>
+  drawer.items.find((it) => it.type == ItemType.Baseplate) as
     | (Item & Baseplate)
     | undefined;
 
-// One printable part per baseplate piece, in the canvas frame.
-const baseplatePartsOf = (canvas: Canvas): ReplicadModelData[] => {
-  const baseplate = baseplateOf(canvas);
+// One printable part per baseplate piece, in the drawer frame.
+const baseplatePartsOf = (drawer: Drawer): ReplicadModelData[] => {
+  const baseplate = baseplateOf(drawer);
   if (!baseplate) return [];
-  const layout = baseplateLayoutOf(canvas.params, baseplate.params);
-  return layout.pieces.map((piece) => drawBaseplatePiece(piece, canvas.params));
+  const layout = baseplateLayoutOf(drawer.params, baseplate.params);
+  return layout.pieces.map((piece) => drawBaseplatePiece(piece, drawer.params));
 };
 
-// Renders the first canvas of the data: the editor passes only the canvas
+// Renders the first drawer of the data: the editor passes only the drawer
 // being viewed.
 export const processModelData = (data: ModelData): ReplicadModelData[] => {
   if (!data.items || data.items.length <= 0) {
-    throw new Error("Add a canvas to the project first.");
+    throw new Error("Add a drawer to the project first.");
   }
   const migrated = migrateModelData(data);
-  const canvas = migrated.items[0] as Item & Canvas;
-  const organizers = organizersOf(canvas);
-  if (organizers.length == 0 && !baseplateOf(canvas)) {
-    throw new Error("Add an organizer or a baseplate to the canvas first.");
+  const drawer = migrated.items[0] as Item & Drawer;
+  const organizers = organizersOf(drawer);
+  if (organizers.length == 0 && !baseplateOf(drawer)) {
+    throw new Error("Add an organizer or a baseplate to the drawer first.");
   }
   return [
-    ...baseplatePartsOf(canvas),
-    ...organizers.flatMap((it) => organizerPartsOf(canvas, it)),
+    ...baseplatePartsOf(drawer),
+    ...organizers.flatMap((it) => organizerPartsOf(drawer, it)),
   ];
 };

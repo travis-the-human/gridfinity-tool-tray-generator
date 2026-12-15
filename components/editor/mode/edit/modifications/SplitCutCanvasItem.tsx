@@ -8,8 +8,8 @@ import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ItemType from "@/lib/replicad/model/ItemType";
 import deepEqual from "@/lib/utils/Objects";
 import Item from "@/lib/replicad/model/Item";
-import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
-import { organizerOffsetOf } from "@/lib/replicad/model/item/canvas/CanvasLayout";
+import Drawer from "@/lib/replicad/model/item/drawer/Drawer";
+import { organizerOffsetOf } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { POINT_SCALE_THREEJS } from "@/lib/data/Point";
 import SplitCutPicker from "./SplitCutPicker";
 
@@ -30,8 +30,8 @@ const SplitCutCanvasItem = () => {
   const parentId = forModelData(modelData).findParentId(gridfinity.id);
   const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
   const offset =
-    parent?.type == ItemType.Canvas
-      ? organizerOffsetOf((parent as Item & Canvas).params, gridfinity)
+    parent?.type == ItemType.Drawer
+      ? organizerOffsetOf((parent as Item & Drawer).params, gridfinity)
       : { x: 0, y: 0, z: 0 };
 
   const hasSeparateHighlight =

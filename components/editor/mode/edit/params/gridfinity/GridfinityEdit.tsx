@@ -16,8 +16,8 @@ import ModelData from "@/lib/replicad/model/ModelData";
 import ItemType from "@/lib/replicad/model/ItemType";
 import { reconstructSplitCuts } from "@/lib/replicad/model/item/gridfinity/SplitCut";
 import { SplitModification } from "@/lib/replicad/model/item/gridfinity/SplitModification";
-import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
-import { maxHeightUnitsFor } from "@/lib/replicad/model/item/canvas/CanvasLayout";
+import Drawer from "@/lib/replicad/model/item/drawer/Drawer";
+import { maxHeightUnitsFor } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import Point from "@/lib/data/Point";
 
 type Props = {
@@ -106,10 +106,10 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
     [item, modelData, params, setModelData]
   );
 
-  const canvas = (() => {
+  const drawer = (() => {
     const parentId = forModelData(modelData).findParentId(item.id);
     const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
-    return parent?.type == ItemType.Canvas ? (parent as Item & Canvas) : undefined;
+    return parent?.type == ItemType.Drawer ? (parent as Item & Drawer) : undefined;
   })();
   const cell = item.cell ?? { x: 0, y: 0 };
 
@@ -145,10 +145,10 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
 
   return (
     <>
-      {canvas && (
+      {drawer && (
         <p id="organizer-position" className="text-xs opacity-80 self-center">
-          Column {cell.x + 1}, row {cell.y + 1} of {canvas.params.xCount} ×{" "}
-          {canvas.params.yCount}. Drag it in the view or use the arrows to
+          Column {cell.x + 1}, row {cell.y + 1} of {drawer.params.xCount} ×{" "}
+          {drawer.params.yCount}. Drag it in the view or use the arrows to
           move it.
         </p>
       )}
@@ -174,8 +174,8 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
         value={params.height}
         onChange={handleNumberChange("height")}
         label={
-          canvas
-            ? `Height (units, max ${maxHeightUnitsFor(canvas.params, params.includeLip != false)})`
+          drawer
+            ? `Height (units, max ${maxHeightUnitsFor(drawer.params, params.includeLip != false)})`
             : "Height (units)"
         }
         name={"height"}
@@ -252,9 +252,9 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
           numberRange={{ min: 0, max: 99999, step: 0.01 }}
         ></EditField>
       )}
-      {canvas ? (
+      {drawer ? (
         <p className="text-xs opacity-70 self-center">
-          Grid size {params.gridSize} mm, set on the canvas.
+          Grid size {params.gridSize} mm, set on the drawer.
         </p>
       ) : (
         <EditField

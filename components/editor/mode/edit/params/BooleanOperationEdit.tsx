@@ -28,7 +28,7 @@ const BooleanOperationEdit = ({ dictionary, item, onItemChange }: Props) => {
       // Inside an organizer the bin itself is the base shape, so every
       // child can choose to cut or add.
       if (parent.type == ItemType.Gridfinity) return false;
-      if (parent.type == ItemType.Canvas) return true;
+      if (parent.type == ItemType.Drawer) return true;
       const group = parent as Item & ItemGroup;
       return group.items[0].id == item.id;
     } else {

@@ -18,8 +18,8 @@ import RenderButton from "./ui/RenderButton";
 import LoadingIndicator from "./ui/canvas/LoadingIndicator";
 import { useModelContext } from "./ModelContext";
 import DuplicateModel from "./ui/DuplicateModel";
-import NewCanvasDialog from "./ui/NewCanvasDialog";
-import { useActiveCanvasSync } from "./ActiveCanvas";
+import NewDrawerDialog from "./ui/NewDrawerDialog";
+import { useActiveDrawerSync } from "./ActiveDrawer";
 
 type Props = {
   dictionary: Dictionary;
@@ -35,7 +35,7 @@ const EditorComponent = ({ dictionary }: Props) => {
 
   const { editorMode } = useEditorContext();
   const { model } = useModelContext();
-  useActiveCanvasSync();
+  useActiveDrawerSync();
 
   const editorModes = {
     [EditorMode.EDIT]: EditMode({
@@ -54,7 +54,7 @@ const EditorComponent = ({ dictionary }: Props) => {
 
   const content = (
     <div className="flex flex-col gap-2 h-[calc(100vh-4rem)] min-h-[36rem]">
-      <NewCanvasDialog></NewCanvasDialog>
+      <NewDrawerDialog></NewDrawerDialog>
       <div className="flex flex-row items-center gap-2 shrink-0">
         <ModelName dictionary={dictionary}></ModelName>
         <div className="ml-auto flex flex-row items-center gap-2">

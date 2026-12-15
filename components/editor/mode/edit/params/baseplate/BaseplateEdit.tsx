@@ -12,11 +12,11 @@ import Baseplate, {
 } from "@/lib/replicad/model/item/baseplate/Baseplate";
 import { baseplateLayoutOf } from "@/lib/replicad/model/item/baseplate/BaseplateLayout";
 import { PrinterBed } from "@/lib/replicad/model/item/gridfinity/BedSplit";
-import { drawerMarginOf } from "@/lib/replicad/model/item/canvas/Canvas";
+import { drawerMarginOf } from "@/lib/replicad/model/item/drawer/Drawer";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
-import { canvasOfItem } from "@/components/editor/ActiveCanvas";
+import { drawerOfItem } from "@/components/editor/ActiveDrawer";
 
 type Props = {
   dictionary: Dictionary;
@@ -32,14 +32,14 @@ const MODE_OPTIONS = [
 
 const BaseplateEdit = ({ item }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
-  const canvas = canvasOfItem(modelData, item.id);
+  const drawer = drawerOfItem(modelData, item.id);
   const params = item.params;
   const layout = useMemo(
-    () => (canvas ? baseplateLayoutOf(canvas.params, params) : undefined),
-    [canvas, params]
+    () => (drawer ? baseplateLayoutOf(drawer.params, params) : undefined),
+    [drawer, params]
   );
-  if (!canvas || !layout) return null;
-  const margin = drawerMarginOf(canvas.params);
+  if (!drawer || !layout) return null;
+  const margin = drawerMarginOf(drawer.params);
   const hasDrawer = margin.x > 0 || margin.y > 0;
 
   const update = (change: Partial<BaseplateParams>) =>
@@ -89,7 +89,7 @@ const BaseplateEdit = ({ item }: Props) => {
         label={
           hasDrawer
             ? `Fill the drawer (adds ${margin.x.toFixed(1)} × ${margin.y.toFixed(1)} mm at the edges)`
-            : "Fill the drawer (set the drawer size on the canvas)"
+            : "Fill the drawer (set the drawer size on the drawer)"
         }
         name="baseplateFillDrawer"
       ></CheckboxField>

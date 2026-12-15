@@ -34,20 +34,20 @@ const queriesFor = (data: ModelData) => {
     },
     // New items go into the selected group or organizer, next to the
     // selected item, or into the first organizer. Never directly into the
-    // canvas, which only holds organizers.
+    // drawer, which only holds organizers.
     getParentIdForObjectCreation: (selectedItem?: Item): string | undefined => {
       const firstOrganizer = () =>
         findByType(data, ItemType.Gridfinity)[0]?.id;
       if (!selectedItem) return firstOrganizer();
-      if (selectedItem.type == ItemType.Canvas) {
-        // The first organizer on that canvas.
+      if (selectedItem.type == ItemType.Drawer) {
+        // The first organizer on that drawer.
         return selectedItem.items.find((it) => it.type == ItemType.Gridfinity)?.id;
       }
       if (isContainer(selectedItem)) return selectedItem.id;
       const ownerId = findModificationOwnerId(data, selectedItem.id);
       const parentId = findParentGroupId(data, ownerId ?? selectedItem.id);
       const parent = parentId ? findById(data, parentId) : undefined;
-      if (!parent || parent.type == ItemType.Canvas) return firstOrganizer();
+      if (!parent || parent.type == ItemType.Drawer) return firstOrganizer();
       return parentId;
     },
     findAlignedItems: _findAlignedItems(data),

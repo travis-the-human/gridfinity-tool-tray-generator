@@ -21,9 +21,9 @@ const DeleteSelected = ({ dictionary, item }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
   const { setSelectedId, withHotkey } = useEditorContext();
 
-  // The canvas is the root of every model and cannot be removed.
+  // Drawers are removed from the drawer actions, not the tree.
   const isGridfinity = () => {
-    return item?.type == ItemType.Canvas;
+    return item?.type == ItemType.Drawer;
   };
 
   const onRemoveItem = () => {

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { baseplateLayoutOf, balancedBounds } from "./BaseplateLayout";
 import { BaseplateSplitMode, defaultBaseplateParams } from "./Baseplate";
 
-const canvas = { depth: 60, gridSize: 42, xCount: 20, yCount: 24 };
+const drawer = { depth: 60, gridSize: 42, xCount: 20, yCount: 24 };
 
 describe("baseplateLayoutOf", () => {
   test("balanced bounds differ by at most one cell", () => {
@@ -11,7 +11,7 @@ describe("baseplateLayoutOf", () => {
   });
 
   test("no split gives one piece with all corners rounded", () => {
-    const layout = baseplateLayoutOf(canvas, {
+    const layout = baseplateLayoutOf(drawer, {
       ...defaultBaseplateParams(),
       splitMode: BaseplateSplitMode.NONE,
       fillDrawer: false,
@@ -23,7 +23,7 @@ describe("baseplateLayoutOf", () => {
   });
 
   test("cell limit splits into balanced pieces", () => {
-    const layout = baseplateLayoutOf(canvas, {
+    const layout = baseplateLayoutOf(drawer, {
       ...defaultBaseplateParams(),
       splitMode: BaseplateSplitMode.CELLS,
       maxCellsX: 5,
@@ -39,7 +39,7 @@ describe("baseplateLayoutOf", () => {
 
   test("bed split uses the fewest pieces that fit, margin included", () => {
     const layout = baseplateLayoutOf(
-      { ...canvas, drawerWidth: 850, drawerLength: 1020 },
+      { ...drawer, drawerWidth: 850, drawerLength: 1020 },
       {
         ...defaultBaseplateParams(),
         splitMode: BaseplateSplitMode.BED,
@@ -59,7 +59,7 @@ describe("baseplateLayoutOf", () => {
   });
 
   test("manual lines ignore duplicates and out-of-range values", () => {
-    const layout = baseplateLayoutOf(canvas, {
+    const layout = baseplateLayoutOf(drawer, {
       ...defaultBaseplateParams(),
       splitMode: BaseplateSplitMode.MANUAL,
       cutsX: [10, 10, 0, 20, 25],
@@ -72,21 +72,21 @@ describe("baseplateLayoutOf", () => {
   });
 });
 
-import { isCellFree, movedOrganizerCell } from "../canvas/CanvasLayout";
-import { canvasItemOf } from "../canvas/Canvas";
+import { isCellFree, movedOrganizerCell } from "../drawer/DrawerLayout";
+import { drawerItemOf } from "../drawer/Drawer";
 import { gridfinityItemOf } from "../gridfinity/Gridfinity";
 import { defaultGridfinityParams } from "../gridfinity/GridfinityParams";
 
 describe("organizer moves", () => {
   const a = gridfinityItemOf({ ...defaultGridfinityParams(), xSize: 2, ySize: 2 }, [], { x: 0, y: 0 });
   const b = gridfinityItemOf({ ...defaultGridfinityParams(), xSize: 1, ySize: 1 }, [], { x: 3, y: 0 });
-  const canvas = canvasItemOf({ depth: 60, gridSize: 42, xCount: 5, yCount: 3 }, [a, b]);
+  const drawer = drawerItemOf({ depth: 60, gridSize: 42, xCount: 5, yCount: 3 }, [a, b]);
   test("moves into free cells only", () => {
-    expect(movedOrganizerCell(canvas, a, 1, 0)).toEqual({ x: 1, y: 0 });
-    expect(movedOrganizerCell(canvas, a, 2, 0)).toBeUndefined(); // overlaps b
-    expect(movedOrganizerCell(canvas, a, -1, 0)).toBeUndefined(); // off the canvas
-    expect(movedOrganizerCell(canvas, a, 0, 1)).toEqual({ x: 0, y: 1 });
-    expect(movedOrganizerCell(canvas, a, 0, 2)).toBeUndefined(); // past the top
-    expect(isCellFree(canvas, b.params, { x: 4, y: 2 }, b.id)).toBe(true);
+    expect(movedOrganizerCell(drawer, a, 1, 0)).toEqual({ x: 1, y: 0 });
+    expect(movedOrganizerCell(drawer, a, 2, 0)).toBeUndefined(); // overlaps b
+    expect(movedOrganizerCell(drawer, a, -1, 0)).toBeUndefined(); // off the drawer
+    expect(movedOrganizerCell(drawer, a, 0, 1)).toEqual({ x: 0, y: 1 });
+    expect(movedOrganizerCell(drawer, a, 0, 2)).toBeUndefined(); // past the top
+    expect(isCellFree(drawer, b.params, { x: 4, y: 2 }, b.id)).toBe(true);
   });
 });

@@ -16,7 +16,7 @@ type Props = {
 };
 
 // The millimetre grid helps when editing contour points; elsewhere the
-// canvas floor shows the drawer grid instead.
+// drawer floor shows the grid instead.
 const SceneGrid = () => {
   const { editorMode } = useEditorContext();
   if (editorMode != EditorMode.CONTOUR_EDIT) return null;

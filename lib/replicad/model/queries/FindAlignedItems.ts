@@ -24,7 +24,7 @@ const _findAlignedItems = (data: ModelData) => {
       const result: string[] = [];
       items.forEach((item) => {
         // The canvas and organizers are frames, not alignable items.
-        if (item.type == ItemType.Canvas) {
+        if (item.type == ItemType.Drawer) {
           result.push(...areAligned(item.items, offset));
           return;
         }

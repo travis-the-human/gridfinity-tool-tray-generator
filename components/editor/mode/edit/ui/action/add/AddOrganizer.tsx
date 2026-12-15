@@ -10,30 +10,30 @@ import { forModelData } from "@/lib/replicad/model/ForModelData";
 import React from "react";
 import getItemTypeIconFor from "../../icon/itemType/Icons";
 import ActionButton from "../../../../../ui/action/ActionButton";
-import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
+import Drawer from "@/lib/replicad/model/item/drawer/Drawer";
 import { gridfinityItemOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import { defaultGridfinityParams } from "@/lib/replicad/model/item/gridfinity/GridfinityParams";
 import {
   findFreeCell,
   maxHeightUnitsFor,
   organizersOf,
-} from "@/lib/replicad/model/item/canvas/CanvasLayout";
+} from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { useErrorModal } from "@/components/error/ErrorContext";
 
 type Props = {
   dictionary: Dictionary;
-  canvas?: Item & Canvas;
+  drawer?: Item & Drawer;
 };
 
-const AddOrganizer = ({ dictionary, canvas }: Props) => {
+const AddOrganizer = ({ dictionary, drawer }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
   const { setSelectedId } = useEditorContext();
   const { showError } = useErrorModal();
 
   const addOrganizer = () => {
-    if (!canvas) return;
+    if (!drawer) return;
     const defaults = defaultGridfinityParams();
-    const maxHeight = Math.max(1, maxHeightUnitsFor(canvas.params, true));
+    const maxHeight = Math.max(1, maxHeightUnitsFor(drawer.params, true));
     // Try a 2 x 2 bin first, then smaller ones, so it fits what is left.
     const sizes = [
       [2, 2],
@@ -47,16 +47,16 @@ const AddOrganizer = ({ dictionary, canvas }: Props) => {
         xSize,
         ySize,
         height: Math.min(defaults.height, maxHeight),
-        gridSize: canvas.params.gridSize,
+        gridSize: drawer.params.gridSize,
       };
-      const cell = findFreeCell(canvas, params);
+      const cell = findFreeCell(drawer, params);
       if (cell) {
         const organizer = {
           ...gridfinityItemOf(params, [], cell),
-          name: `Organizer ${organizersOf(canvas).length + 1}`,
+          name: `Organizer ${organizersOf(drawer).length + 1}`,
         };
         setModelData(
-          forModelData(modelData).addItem(organizer, canvas.id),
+          forModelData(modelData).addItem(organizer, drawer.id),
           EditorHistoryType.OBJ_ADDED,
           organizer.id
         );
@@ -65,7 +65,7 @@ const AddOrganizer = ({ dictionary, canvas }: Props) => {
       }
     }
     showError(
-      new Error("The canvas is full. Make it larger or resize an organizer.")
+      new Error("The drawer is full. Make it larger or resize an organizer.")
     );
   };
 
@@ -76,8 +76,8 @@ const AddOrganizer = ({ dictionary, canvas }: Props) => {
       onClick={addOrganizer}
       icon={getItemTypeIconFor(ItemType.Gridfinity)}
       label="Add organizer"
-      tooltip="Add an organizer bin to the canvas"
-      disabled={!canvas}
+      tooltip="Add an organizer bin to the drawer"
+      disabled={!drawer}
     ></ActionButton>
   );
 };

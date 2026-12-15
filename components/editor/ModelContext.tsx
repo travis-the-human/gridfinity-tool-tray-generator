@@ -47,7 +47,7 @@ export const ModelProvider = ({children}: { children: ReactNode }) => {
                 getByID(id).then(
                     dbModel => {
                         if (dbModel) {
-                            // Older single-bin models open as a canvas
+                            // Older single-bin models open as a drawer
                             // with one organizer.
                             const migrated = {
                                 ...dbModel,

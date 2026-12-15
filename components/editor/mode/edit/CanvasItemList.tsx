@@ -6,18 +6,18 @@ import CanvasItem from "./CanvasItem";
 import Item from "@/lib/replicad/model/Item";
 import ItemType from "@/lib/replicad/model/ItemType";
 import GroupTransform from "./three/GroupTransform";
-import CanvasFloor from "./canvas/CanvasFloor";
+import DrawerFloor from "./drawer/DrawerFloor";
 import { useEditorContext } from "../../EditorContext";
-import Canvas from "@/lib/replicad/model/item/canvas/Canvas";
-import CanvasDimensions from "./canvas/CanvasDimensions";
-import DraggableOrganizer from "./canvas/DraggableOrganizer";
-import BaseplatePreview from "./canvas/BaseplatePreview";
+import Drawer from "@/lib/replicad/model/item/drawer/Drawer";
+import DrawerDimensions from "./drawer/DrawerDimensions";
+import DraggableOrganizer from "./drawer/DraggableOrganizer";
+import BaseplatePreview from "./drawer/BaseplatePreview";
 
 type Props = {
   dictionary: Dictionary;
   items: Item[];
   parents?: Item[];
-  canvas?: Item & Canvas;
+  drawer?: Item & Drawer;
   onItemChange: (item: Item) => void;
 };
 
@@ -25,7 +25,7 @@ const CanvasItemList = ({
   dictionary,
   items,
   parents,
-  canvas,
+  drawer,
   onItemChange,
 }: Props) => {
   const { selectedId } = useEditorContext();
@@ -42,27 +42,27 @@ const CanvasItemList = ({
   return (
     <>
       {items.map((item) => {
-        if (item.type == ItemType.Canvas) {
+        if (item.type == ItemType.Drawer) {
           return (
             <group key={item.id}>
-              <CanvasFloor
-                canvas={item}
+              <DrawerFloor
+                drawer={item}
                 selected={selectedId == item.id}
-              ></CanvasFloor>
-              <CanvasDimensions canvas={item}></CanvasDimensions>
+              ></DrawerFloor>
+              <DrawerDimensions drawer={item}></DrawerDimensions>
               <CanvasItemList
                 dictionary={dictionary}
                 items={item.items}
                 onItemChange={onItemChange}
                 parents={getWithParents(item)}
-                canvas={item}
+                drawer={item}
               ></CanvasItemList>
             </group>
           );
         }
         if (item.type == ItemType.Baseplate) {
-          return canvas ? (
-            <BaseplatePreview key={item.id} canvas={canvas} baseplate={item} />
+          return drawer ? (
+            <BaseplatePreview key={item.id} drawer={drawer} baseplate={item} />
           ) : null;
         }
         if (item.type == ItemType.Gridfinity) {
@@ -82,9 +82,9 @@ const CanvasItemList = ({
             </>
           );
           // The bin and its contents move together to the organizer's
-          // place on the canvas, and can be dragged to another place.
-          return canvas ? (
-            <DraggableOrganizer key={item.id} canvas={canvas} organizer={item}>
+          // place on the drawer, and can be dragged to another place.
+          return drawer ? (
+            <DraggableOrganizer key={item.id} drawer={drawer} organizer={item}>
               {content}
             </DraggableOrganizer>
           ) : (

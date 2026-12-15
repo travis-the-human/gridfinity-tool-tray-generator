@@ -4,12 +4,12 @@ import React, { useMemo } from "react";
 import { Html } from "@react-three/drei";
 import { BufferGeometry, Float32BufferAttribute } from "three";
 import Item from "@/lib/replicad/model/Item";
-import Canvas, { drawerMarginOf } from "@/lib/replicad/model/item/canvas/Canvas";
-import { ORGANIZER_FLOOR } from "@/lib/replicad/model/item/canvas/CanvasLayout";
+import Drawer, { drawerMarginOf } from "@/lib/replicad/model/item/drawer/Drawer";
+import { ORGANIZER_FLOOR } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { POINT_SCALE_THREEJS } from "@/lib/data/Point";
 
 type Props = {
-  canvas: Item & Canvas;
+  drawer: Item & Drawer;
 };
 
 const linesGeometry = (segments: number[][]) => {
@@ -21,15 +21,15 @@ const linesGeometry = (segments: number[][]) => {
 const format = (mm: number) => (Number.isInteger(mm) ? `${mm}` : mm.toFixed(1));
 
 const labelClass =
-  "canvas-dimension px-1.5 py-0.5 rounded bg-white/90 dark:bg-black/80 text-xs whitespace-nowrap";
+  "drawer-dimension px-1.5 py-0.5 rounded bg-white/90 dark:bg-black/80 text-xs whitespace-nowrap";
 
 // Dimension lines along the front and left edges with the cell counts, and
-// the grid size and height beside the canvas.
-const CanvasDimensions = ({ canvas }: Props) => {
-  const { gridSize, xCount, yCount, depth, drawerWidth, drawerLength } = canvas.params;
+// the grid size and height beside the drawer.
+const DrawerDimensions = ({ drawer }: Props) => {
+  const { gridSize, xCount, yCount, depth, drawerWidth, drawerLength } = drawer.params;
   const width = xCount * gridSize;
   const length = yCount * gridSize;
-  const margin = drawerMarginOf(canvas.params);
+  const margin = drawerMarginOf(drawer.params);
   const halfW = width / 2 + margin.x;
   const halfL = length / 2 + margin.y;
   const offset = Math.max(12, 0.06 * Math.max(width, length));
@@ -101,4 +101,4 @@ const CanvasDimensions = ({ canvas }: Props) => {
   );
 };
 
-export default CanvasDimensions;
+export default DrawerDimensions;
