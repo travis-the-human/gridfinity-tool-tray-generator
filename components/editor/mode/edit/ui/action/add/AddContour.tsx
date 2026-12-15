@@ -4,7 +4,7 @@ import { Dictionary } from "@/app/dictionaries";
 import { useEditorContext } from "@/components/editor/EditorContext";
 import React, { useState } from "react";
 import ContourImportDialog from "../../contour-import/ContourImportDialog";
-import { gridfinityHeightOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import Gridfinity, { gridfinityHeightOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import { contourItemFromContext } from "@/lib/replicad/model/item/contour/Contour";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
@@ -36,6 +36,11 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
     UserPreference.AUTO_SCALE_ALONG_NORMALS_ON_CONTOUR_IMPORT_VALUE
   );
 
+  const targetId = forModelData(modelData).getParentIdForObjectCreation(selectedItem);
+  const target = targetId ? forModelData(modelData).findById(targetId) : undefined;
+  const targetOrganizer =
+    target?.type == ItemType.Gridfinity ? (target as Item & Gridfinity) : undefined;
+
   const openContourDialog = () => {
     setInputFieldFocused(true);
     setOpenImportDialog(true);
@@ -44,7 +49,8 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
   const onContourSelect = (
     detailsContext: Context,
     contourIndex: number,
-    height: number
+    height: number,
+    rotate: boolean
   ) => {
     const { addItem, getParentIdForObjectCreation: parentIdForObjectCreation } =
       forModelData(modelData);
@@ -61,6 +67,8 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
       item = {
         ...item,
         translation: { x: 0, y: 0, z: gridfinityHeightOf(modelData, parentId) },
+        // Turned 90° when that is the only way it fits the organizer.
+        rotation: rotate ? { x: 0, y: 0, z: Math.PI / 2 } : item.rotation,
       };
     }
     if (autoScale) {
@@ -91,6 +99,7 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
         isOpen={openImportDialog}
         onClose={() => setOpenImportDialog(false)}
         onContourSelect={onContourSelect}
+        organizer={targetOrganizer}
       ></ContourImportDialog>
     </>
   );

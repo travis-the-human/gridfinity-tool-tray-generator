@@ -55,3 +55,16 @@ export const drawerItemOf = (
 });
 
 export default Drawer;
+
+// As many grid cells as fit inside the drawer, or undefined when the drawer
+// size is not set.
+export const cellsFittingDrawer = (
+  params: Pick<DrawerParams, "gridSize" | "drawerWidth" | "drawerLength">
+) => {
+  const { gridSize, drawerWidth = 0, drawerLength = 0 } = params;
+  if (gridSize <= 0 || drawerWidth < gridSize || drawerLength < gridSize) return undefined;
+  return {
+    x: Math.floor(drawerWidth / gridSize + 1e-9),
+    y: Math.floor(drawerLength / gridSize + 1e-9),
+  };
+};

@@ -12,7 +12,7 @@ type Props = {
 // A labelled run of toolbar buttons, laid out horizontally.
 const ActionGroup = ({ name, children }: Props) => {
   return (
-    <div className="flex flex-row items-center gap-1">
+    <div className="action-group flex flex-row items-center gap-1">
       <span className="text-xs font-semibold uppercase tracking-wide opacity-60 mr-1">
         {name}
       </span>

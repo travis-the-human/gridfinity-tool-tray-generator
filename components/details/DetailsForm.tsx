@@ -18,6 +18,7 @@ import { defaultSettings } from "@/lib/opencv/Settings";
 import ImageField from "../fields/ImageField";
 import NumberField from "../fields/NumberField";
 import StepName from "@/lib/opencv/processor/steps/StepName";
+import { orientedReferenceSize } from "@/lib/opencv/processor/CornerOrder";
 import useNavigationHistory from "@/context/NavigationHistory";
 import { useErrorModal } from "../error/ErrorContext";
 import { idQuery } from "@/lib/utils/UrlParams";
@@ -73,6 +74,18 @@ const DEFAULT_DPI = 300;
 
 type DpiSource = "file" | "manual";
 
+// What the 4 clicked points are.
+enum PointsKind {
+  // The corners of a sheet of paper of known size.
+  PAPER = "paper",
+  // Crossings of a printed grid of known pitch.
+  GRID = "grid",
+}
+
+// The reference choices offered in one list.
+const POINTS_PAPER = "points-paper";
+const POINTS_GRID = "points-grid";
+
 type Props = {
   dictionary: any;
 };
@@ -90,6 +103,16 @@ type Form = {
   squaresY: number;
   tracedLine: boolean;
   dpi: number;
+  pointsKind: PointsKind;
+  // Sheet size for paper corners: a PaperSize key or "custom".
+  sheet: string;
+  // Tool thickness in mm (0 = not given).
+  thickness: number;
+};
+
+const sheetOf = (width: number, height: number) => {
+  const size = paperSizeOfDimensions(width, height);
+  return size != "custom" ? size : paperSizeOfDimensions(height, width);
 };
 
 const paperSettingsOf = (context: Context) => {
@@ -126,7 +149,9 @@ const initialFormDataOf = (context: Context): Form => {
   // First run: default to a scanned, hand-traced outline.
   const firstRun = !context?.settings;
   const isScan = firstRun || isFullFrame(savedCorners);
-  const manualCorners = isScan ? [] : savedCorners;
+  // Corners belong to one photo: a new upload starts without them.
+  const manualCorners = isScan || !context?.id ? [] : savedCorners;
+  const wasPoints = !isScan && savedCorners.length == 4;
   return {
     name: "",
     orientation: paperSettings.orientation,
@@ -135,7 +160,7 @@ const initialFormDataOf = (context: Context): Form => {
     skipPaperDetection: skipPaperDetection,
     referenceMode: isScan
       ? ReferenceMode.SCAN
-      : manualCorners.length == 4
+      : wasPoints
       ? ReferenceMode.POINTS
       : ReferenceMode.PAPER,
     manualCorners: manualCorners,
@@ -144,6 +169,10 @@ const initialFormDataOf = (context: Context): Form => {
     squaresY: Math.round(paperSettings.height / 10),
     tracedLine: firstRun || previousSettings?.tracedLine === true,
     dpi: previousSettings?.scanDpi ?? DEFAULT_DPI,
+    pointsKind:
+      previousSettings?.pointsKind == PointsKind.GRID ? PointsKind.GRID : PointsKind.PAPER,
+    sheet: sheetOf(paperSettings.width, paperSettings.height),
+    thickness: context?.details?.thickness ?? 0,
   };
 };
 
@@ -227,12 +256,14 @@ const DetailsForm = ({ dictionary }: Props) => {
   }, [detect, imageBlob]);
 
   const isPointsMode = formData.referenceMode == ReferenceMode.POINTS;
+  const isGridPoints = isPointsMode && formData.pointsKind == PointsKind.GRID;
+  const isPaperPoints = isPointsMode && formData.pointsKind == PointsKind.PAPER;
   const hasCorners = formData.manualCorners.length > 0;
   useEffect(() => {
-    if (isPointsMode && imageBlob && !hasCorners && gridDetection.status == "idle") {
+    if (isGridPoints && imageBlob && !hasCorners && gridDetection.status == "idle") {
       runGridDetection();
     }
-  }, [isPointsMode, imageBlob, hasCorners, gridDetection.status, runGridDetection]);
+  }, [isGridPoints, imageBlob, hasCorners, gridDetection.status, runGridDetection]);
 
   // Remove loading from previous screen, but not on form save
   useEffect(() => {
@@ -288,16 +319,33 @@ const DetailsForm = ({ dictionary }: Props) => {
   const handleReferenceModeChange = (
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
-    const mode = event.target.value as ReferenceMode;
-    if (mode == ReferenceMode.POINTS) {
+    const value = event.target.value;
+    const mode = (
+      value == POINTS_PAPER || value == POINTS_GRID ? ReferenceMode.POINTS : value
+    ) as ReferenceMode;
+    if (value == POINTS_GRID) {
       setPaperSize("custom");
       setFormData({
         ...formData,
         referenceMode: mode,
+        pointsKind: PointsKind.GRID,
         skipPaperDetection: false,
         orientation: Orientation.PORTRAIT,
         width: formData.squaresX * formData.gridPitch,
         height: formData.squaresY * formData.gridPitch,
+      });
+    } else if (value == POINTS_PAPER) {
+      const sheet = formData.sheet == "custom" ? PaperSize.US_LETTER : formData.sheet;
+      const dimensions = PaperDimensions[sheet as PaperSize];
+      setFormData({
+        ...formData,
+        referenceMode: mode,
+        pointsKind: PointsKind.PAPER,
+        sheet,
+        skipPaperDetection: false,
+        orientation: Orientation.PORTRAIT,
+        width: dimensions?.width ?? formData.width,
+        height: dimensions?.height ?? formData.height,
       });
     } else if (mode == ReferenceMode.SCAN) {
       setFormData({
@@ -310,6 +358,23 @@ const DetailsForm = ({ dictionary }: Props) => {
       setFormData({ ...formData, referenceMode: mode });
     }
   };
+
+  const handleSheetChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const sheet = event.target.value;
+    const dimensions = PaperDimensions[sheet as PaperSize];
+    setFormData((current) => ({
+      ...current,
+      sheet,
+      ...(dimensions ? { width: dimensions.width, height: dimensions.height } : {}),
+    }));
+  };
+
+  // The reference size turned to match the picked corners (a sheet lying
+  // landscape in the photo is measured landscape).
+  const oriented =
+    isPointsMode && imageSize && formData.manualCorners.length == 4
+      ? orientedReferenceSize(formData.manualCorners, imageSize, Number(formData.width), Number(formData.height))
+      : undefined;
 
   const handleDpiChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const dpi = Number.parseFloat(event.target.value);
@@ -355,8 +420,16 @@ const DetailsForm = ({ dictionary }: Props) => {
 
     const usesCorners = usesPoints || isScanMode;
     const settings = detailsContext?.settings || defaultSettings();
-    const width = isScanMode ? scanSize!.width : Number(formData.width);
-    const height = isScanMode ? scanSize!.height : Number(formData.height);
+    const width = isScanMode
+      ? scanSize!.width
+      : oriented
+      ? oriented.width
+      : Number(formData.width);
+    const height = isScanMode
+      ? scanSize!.height
+      : oriented
+      ? oriented.height
+      : Number(formData.height);
     settings.extractPaper.paperSettings = {
       width,
       height,
@@ -370,6 +443,7 @@ const DetailsForm = ({ dictionary }: Props) => {
       skipPaperDetection: usesCorners ? false : formData.skipPaperDetection,
       tracedLine: formData.tracedLine,
       scanDpi: formData.dpi,
+      pointsKind: formData.pointsKind,
     };
     if (formData.tracedLine) {
       // The traced line is found by colour, so keep the page in colour.
@@ -396,6 +470,7 @@ const DetailsForm = ({ dictionary }: Props) => {
         width,
         height,
         orientation: settings.extractPaper.paperSettings.orientation,
+        thickness: formData.thickness > 0 ? formData.thickness : undefined,
       },
       settings: settings,
       addDate: new Date(),
@@ -432,11 +507,12 @@ const DetailsForm = ({ dictionary }: Props) => {
       {usesPoints ? (
         <ReferencePointPicker
           blob={imageBlob}
-          dots={"dots" in gridDetection ? gridDetection.dots : undefined}
+          dots={isGridPoints && "dots" in gridDetection ? gridDetection.dots : undefined}
           points={formData.manualCorners}
           onChange={(points) =>
             setFormData((current) => ({ ...current, manualCorners: points }))
           }
+          snapToPaper={isPaperPoints}
         ></ReferencePointPicker>
       ) : (
         <ImageField dictionary={dictionary} blob={imageBlob}></ImageField>
@@ -451,6 +527,17 @@ const DetailsForm = ({ dictionary }: Props) => {
         autofocus
         required
       ></InputField>
+      <NumberField
+        className="w-full"
+        value={formData.thickness}
+        onChange={(event) => {
+          const value = Number.parseFloat(event.target.value);
+          setFormData((current) => ({ ...current, thickness: Number.isFinite(value) ? value : 0 }));
+        }}
+        label={dictionary.details.thickness}
+        name={"thickness"}
+        numberRange={{ min: 0, max: 500, step: 0.1 }}
+      ></NumberField>
 
       <SelectField
         className="w-full"
@@ -475,14 +562,68 @@ const DetailsForm = ({ dictionary }: Props) => {
         name={"referenceMode"}
         options={[
           { value: ReferenceMode.SCAN, label: dictionary.details.referenceScan },
-          { value: ReferenceMode.POINTS, label: dictionary.details.referencePoints },
+          { value: POINTS_PAPER, label: dictionary.details.referencePaperCorners },
+          { value: POINTS_GRID, label: dictionary.details.referenceGridPoints },
           { value: ReferenceMode.PAPER, label: dictionary.details.referencePaper },
         ]}
-        value={formData.referenceMode}
+        value={
+          isPointsMode
+            ? formData.pointsKind == PointsKind.GRID
+              ? POINTS_GRID
+              : POINTS_PAPER
+            : formData.referenceMode
+        }
         onChange={handleReferenceModeChange}
       ></SelectField>
 
-      {usesPoints && (
+      {isPaperPoints && (
+        <>
+          <p className="text-sm">{dictionary.details.referencePaperCornersHelp}</p>
+          <div className="flex flex-col xl:flex-row w-full gap-2">
+            <SelectField
+              className="w-full"
+              label={dictionary.details.paperSize}
+              name={"sheet"}
+              options={paperSizeOptionsFor(dictionary)}
+              value={formData.sheet}
+              onChange={handleSheetChange}
+            ></SelectField>
+          </div>
+          {formData.sheet == "custom" && (
+            <div className="flex flex-col xl:flex-row w-full gap-2">
+              <NumberField
+                className="w-full"
+                value={formData.width}
+                onChange={handleChange}
+                label={dictionary.details.width}
+                name={"width"}
+                numberRange={paperSizeNumberRange}
+              ></NumberField>
+              <NumberField
+                className="w-full"
+                value={formData.height}
+                onChange={handleChange}
+                label={dictionary.details.height}
+                name={"height"}
+                numberRange={paperSizeNumberRange}
+              ></NumberField>
+            </div>
+          )}
+        </>
+      )}
+      {isPointsMode && (
+        <p className="text-sm" id="reference-orientation">
+          {oriented
+            ? fillTemplate(
+                oriented.landscape
+                  ? dictionary.details.orientationLandscape
+                  : dictionary.details.orientationPortrait,
+                { width: oriented.width, height: oriented.height }
+              )
+            : dictionary.details.orientationAfterCorners}
+        </p>
+      )}
+      {isGridPoints && (
         <>
           <div className="flex flex-row items-start gap-2">
             <p className="text-sm grow">{dictionary.details.referencePointsHelp}</p>

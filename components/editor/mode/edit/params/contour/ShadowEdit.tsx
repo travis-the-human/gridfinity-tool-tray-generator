@@ -12,6 +12,12 @@ import CutoutParams, {
   defaultCutoutParams,
 } from "@/lib/replicad/model/item/contour/CutoutParams";
 import BooleanOperation from "@/lib/replicad/model/BooleanOperation";
+import FingerPullEdit from "./FingerPullEdit";
+import { fingerPullSettingsOf } from "@/lib/replicad/model/item/contour/CutoutParams";
+import { useModelDataContext } from "@/components/editor/ModelDataContext";
+import { forModelData } from "@/lib/replicad/model/ForModelData";
+import ItemType from "@/lib/replicad/model/ItemType";
+import { gridfinityHeightOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 
 type Props = {
   dictionary: Dictionary;
@@ -33,6 +39,17 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
     item.booleanOperation == BooleanOperation.CUT;
   const hasShell = !!item.modifications && item.modifications.length > 0;
   const cutout = item.cutout;
+  const { modelData } = useModelDataContext();
+  // Solid left under the deepest point of the finger pulls; organizers are
+  // solid from their base (z = 0) to their top.
+  const parentId = forModelData(modelData).findParentId(item.id);
+  const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
+  const floorLeft =
+    cutout && parent?.type == ItemType.Gridfinity
+      ? gridfinityHeightOf(modelData, parentId!) -
+        item.height -
+        fingerPullSettingsOf(cutout).extraDepth
+      : undefined;
 
   const updateCutout = (changes: Partial<CutoutParams>) => {
     onItemChange({ ...item, cutout: { ...(cutout ?? defaultCutoutParams()), ...changes } });
@@ -140,6 +157,13 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
                   ></EditField>
                 </>
               )}
+              <h4 className="span-all mt-1 opacity-70">Finger pulls</h4>
+              <FingerPullEdit
+                item={item}
+                cutout={cutout}
+                floorLeft={floorLeft}
+                onChange={updateCutout}
+              ></FingerPullEdit>
             </>
           )}
         </>

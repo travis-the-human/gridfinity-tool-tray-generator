@@ -23,6 +23,13 @@ type ResultContextType = {
   updateObjectOutlines: (objectOutlines: ArrayBuffer[]) => void;
   paperOutlineImages: ArrayBuffer[];
   updatePaperOutlines: (paperOutlines: ArrayBuffer[]) => void;
+  // Outline hovered in "Choose outlines", shown alone on the image.
+  highlightedOutline?: number;
+  setHighlightedOutline: (index?: number) => void;
+  // While set, a click on the calibration image is passed here (normalized
+  // 0-1 coordinates) instead of panning: the marker-colour eyedropper.
+  imagePicker?: (point: { x: number; y: number }) => void;
+  setImagePicker: (picker?: (point: { x: number; y: number }) => void) => void;
 };
 
 const ResultContext = createContext<ResultContextType | undefined>(undefined);
@@ -33,6 +40,13 @@ export const ResultProvider = ({ children }: { children: ReactNode }) => {
     placeholderSteps(detailsContext)
   );
   const [outdatedSteps, setOutdatedSteps] = useState<StepName[]>([]);
+  const [highlightedOutline, setHighlightedOutline] = useState<number>();
+  const [imagePicker, setImagePickerState] = useState<
+    ((point: { x: number; y: number }) => void) | undefined
+  >();
+  // Functions in state must be wrapped, or React calls them as updaters.
+  const setImagePicker = (picker?: (point: { x: number; y: number }) => void) =>
+    setImagePickerState(() => picker);
   const [paperOutlineImages, setPaperOutlineImages] = useState<ArrayBuffer[]>([]);
   const [objectOutlineImages, setObjectOutlineImages] = useState<ArrayBuffer[]>(
     []
@@ -70,6 +84,11 @@ export const ResultProvider = ({ children }: { children: ReactNode }) => {
 
         paperOutlineImages: paperOutlineImages,
         updatePaperOutlines: setPaperOutlineImages,
+
+        highlightedOutline,
+        setHighlightedOutline,
+        imagePicker,
+        setImagePicker,
       }}
     >
       {children}

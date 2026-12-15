@@ -5,10 +5,8 @@ import React, { useMemo } from "react";
 import { useEditorContext } from "../../EditorContext";
 import ItemTree from "./ui/tree/ItemTree";
 import ParamsEdit from "./params/ParamsEdit";
-import ActionButtons from "../../ui/action/ActionButtons";
 import { useModelDataContext } from "../../ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
-import ContextActions from "./ui/action/ContextActions";
 import { useActiveDrawer } from "../../ActiveDrawer";
 import Item from "@/lib/replicad/model/Item";
 import ItemType, { nameItemTypeOf } from "@/lib/replicad/model/ItemType";
@@ -32,15 +30,6 @@ const useSelectedItem = () => {
 
 export const EditSidebar = ({ dictionary }: Props) => {
   return <ItemTree dictionary={dictionary}></ItemTree>;
-};
-
-export const EditActions = ({ dictionary }: Props) => {
-  const selectedItem = useSelectedItem();
-  return (
-    <ActionButtons dictionary={dictionary}>
-      <ContextActions dictionary={dictionary} item={selectedItem}></ContextActions>
-    </ActionButtons>
-  );
 };
 
 const typeLabelOf = (item: Item) => {

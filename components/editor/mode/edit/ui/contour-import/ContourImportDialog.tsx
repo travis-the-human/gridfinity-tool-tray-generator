@@ -1,7 +1,7 @@
 "use client";
 
 import { Dictionary } from "@/app/dictionaries";
-import React, { ChangeEvent, useCallback, useState } from "react";
+import React, { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
 import DetailsContextContourSelect from "./DetailsContextContourSelect";
 import Button from "@/components/Button";
 import Modal from "@/components/Modal";
@@ -10,6 +10,15 @@ import NumberField from "@/components/fields/NumberField";
 import { Context } from "@/context/DetailsContext";
 import ContourPointPreview from "./ContourPointPreview";
 import AutoScaleAlongNormal from "./AutoScaleAlongNormal";
+import { contourOutlineOf } from "@/context/DetailsContext";
+import Item from "@/lib/replicad/model/Item";
+import Gridfinity from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import {
+  cellsNeededFor,
+  fitsOrganizer,
+  outlineSizeOf,
+} from "@/lib/replicad/model/item/contour/CutoutFit";
+import { defaultCutoutParams } from "@/lib/replicad/model/item/contour/CutoutParams";
 
 type Props = {
   dictionary: Dictionary;
@@ -18,8 +27,11 @@ type Props = {
   onContourSelect: (
     detailsContext: Context,
     contourIndex: number,
-    height: number
+    height: number,
+    rotate: boolean
   ) => void;
+  // The organizer the cutout goes into, to check that it fits.
+  organizer?: Item & Gridfinity;
 };
 
 const ContourImportDialog = ({
@@ -27,6 +39,7 @@ const ContourImportDialog = ({
   isOpen,
   onClose,
   onContourSelect,
+  organizer,
 }: Props) => {
   const { setInputFieldFocused } = useEditorContext();
   const [shadowHeight, setShadowHeight] = useState(10);
@@ -40,9 +53,37 @@ const ContourImportDialog = ({
     onClose();
   }, [onClose, setInputFieldFocused]);
 
+  const fitInfo = useMemo(() => {
+    if (!detailsContext || detailsContext.contours.length == 0) return undefined;
+    const outline = contourOutlineOf(detailsContext, contourIndex);
+    const size = outlineSizeOf(outline.outline.points);
+    const cutout = defaultCutoutParams();
+    const options = {
+      gridSize: organizer?.params.gridSize ?? 42,
+      wallThickness: organizer?.params.wallThickness ?? 1.2,
+      clearance: cutout.clearance,
+      chamfer: cutout.chamfer,
+    };
+    return {
+      size,
+      needed: cellsNeededFor(size, options),
+      fit: organizer
+        ? fitsOrganizer(size, organizer.params.xSize, organizer.params.ySize, options)
+        : undefined,
+      thickness: detailsContext.details.thickness,
+    };
+  }, [detailsContext, contourIndex, organizer]);
+
+  // The tool thickness recorded with the outline is the default depth.
+  useEffect(() => {
+    const thickness = detailsContext?.details.thickness;
+    if (thickness && thickness > 0) setShadowHeight(thickness);
+  }, [detailsContext]);
+
   const onImport = useCallback(() => {
     if (detailsContext) {
-      onContourSelect(detailsContext, contourIndex, shadowHeight);
+      const rotate = !!fitInfo?.fit?.fits && !!fitInfo.fit.rotated;
+      onContourSelect(detailsContext, contourIndex, shadowHeight, rotate);
       onModalClose();
     }
   }, [
@@ -51,6 +92,7 @@ const ContourImportDialog = ({
     contourIndex,
     shadowHeight,
     onModalClose,
+    fitInfo,
   ]);
 
   const onHeightChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -76,6 +118,28 @@ const ContourImportDialog = ({
           dictionary={dictionary}
           onSelect={onDetailsContextSelect}
         ></DetailsContextContourSelect>
+        {fitInfo && (
+          <div id="cutout-size-info" className="text-sm my-2 p-2 rounded-md bg-gray/20">
+            <p>
+              Outline <b>{fitInfo.size.width.toFixed(1)} × {fitInfo.size.length.toFixed(1)} mm</b>
+              {fitInfo.thickness ? `, ${fitInfo.thickness} mm thick` : ""}.
+            </p>
+            <p className="opacity-80">
+              Needs at least {fitInfo.needed.x} × {fitInfo.needed.y} cells
+              {fitInfo.needed.rotated ? " (turned 90°)" : ""} with the default
+              clearance and chamfer.
+            </p>
+            {fitInfo.fit && organizer && (
+              <p className={fitInfo.fit.fits ? "text-green-700 dark:text-green-400" : "text-red"}>
+                {fitInfo.fit.fits
+                  ? fitInfo.fit.rotated
+                    ? `Fits ${organizer.name} (${organizer.params.xSize} × ${organizer.params.ySize}) when turned 90°; it will be added turned.`
+                    : `Fits ${organizer.name} (${organizer.params.xSize} × ${organizer.params.ySize}).`
+                  : `Too big for ${organizer.name} (${organizer.params.xSize} × ${organizer.params.ySize}): make the organizer at least ${fitInfo.needed.x} × ${fitInfo.needed.y}.`}
+              </p>
+            )}
+          </div>
+        )}
         <NumberField
           label={"Cutout depth (mm)"}
           name={"shadow-height"}

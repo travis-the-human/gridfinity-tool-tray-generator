@@ -42,49 +42,8 @@ export const defaultTraceInkSettings = (): TraceInkSettings => ({
 
 const MIN_VALUE = 35;
 
-export const hexToRgb = (hex: string) => {
-  const value = hex.replace("#", "");
-  const full =
-    value.length == 3
-      ? value
-          .split("")
-          .map((it) => it + it)
-          .join("")
-      : value;
-  const n = Number.parseInt(full, 16);
-  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
-};
-
-export const rgbToHex = (r: number, g: number, b: number) =>
-  "#" +
-  [r, g, b]
-    .map((it) => Math.round(Math.min(255, Math.max(0, it))).toString(16).padStart(2, "0"))
-    .join("");
-
-// Hue in OpenCV's 0-180 scale, saturation and value in 0-255.
-export const rgbToHsv = (r: number, g: number, b: number) => {
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const delta = max - min;
-  let hue = 0;
-  if (delta > 0) {
-    if (max == r) hue = ((g - b) / delta) % 6;
-    else if (max == g) hue = (b - r) / delta + 2;
-    else hue = (r - g) / delta + 4;
-  }
-  hue = (hue * 60 + 360) % 360;
-  return {
-    h: hue / 2,
-    s: max == 0 ? 0 : (delta / max) * 255,
-    v: max,
-  };
-};
-
-// Circular difference between two OpenCV hues (0-180 scale), in degrees.
-export const hueDistance = (a: number, b: number) => {
-  const d = Math.abs(a - b) % 180;
-  return Math.min(d, 180 - d) * 2;
-};
+import { hexToRgb, hueDistance, rgbToHsv } from "./MarkerColor";
+export { hexToRgb, hueDistance, rgbToHex, rgbToHsv } from "./MarkerColor";
 
 const oddPixels = (mm: number, pixelsPerMm: number, minimum = 1) => {
   const size = Math.max(minimum, Math.round(mm * pixelsPerMm));
@@ -118,23 +77,49 @@ const openThinLines = (mask: cv.Mat, settings: TraceInkSettings, pixelsPerMm: nu
   }
 };
 
+// Marker lines are a few mm wide at most. A pixel only counts as ink when
+// it is clearly more colourful than its surroundings (the mean over a
+// window several times wider than a line), so paper tinted by warm light or
+// shadow, or any other wide coloured area, is ignored however colourful it
+// is. This is a top-hat on saturation.
+export const MAX_STROKE_WIDTH = 6;
+export const LOCAL_CONTRAST = 25;
+
+const localSaturationOf = (hsv: cv.Mat, pixelsPerMm: number): cv.Mat => {
+  const channels = new cv.MatVector();
+  cv.split(hsv, channels);
+  const saturation = channels.get(1);
+  const mean = new cv.Mat();
+  const size = oddPixels(2 * MAX_STROKE_WIDTH, pixelsPerMm, 9);
+  cv.blur(saturation, mean, new cv.Size(size, size), new cv.Point(-1, -1), cv.BORDER_REPLICATE);
+  saturation.delete();
+  channels.delete();
+  return mean;
+};
+
 const colorfulMaskOf = (
   hsv: cv.Mat,
   minSaturation: number,
+  pixelsPerMm: number,
   hueOk?: Uint8Array
 ): cv.Mat => {
   const mask = new cv.Mat(hsv.rows, hsv.cols, cv.CV_8UC1, new cv.Scalar(0));
+  const localMean = localSaturationOf(hsv, pixelsPerMm);
   const src = hsv.data;
+  const local = localMean.data;
   const dst = mask.data;
   for (let i = 0, p = 0; i < dst.length; i++, p += 3) {
+    const saturation = src[p + 1];
     if (
-      src[p + 1] >= minSaturation &&
+      saturation >= minSaturation &&
+      saturation - local[i] >= LOCAL_CONTRAST &&
       src[p + 2] >= MIN_VALUE &&
       (!hueOk || hueOk[src[p]])
     ) {
       dst[i] = 255;
     }
   }
+  localMean.delete();
   return mask;
 };
 
@@ -150,7 +135,7 @@ export const dominantMarkerHueOf = (
   settings: TraceInkSettings,
   pixelsPerMm: number
 ): number | undefined => {
-  const mask = colorfulMaskOf(hsv, settings.minSaturation);
+  const mask = colorfulMaskOf(hsv, settings.minSaturation, pixelsPerMm);
   openThinLines(mask, settings, pixelsPerMm);
   const histogram = new Float64Array(180);
   let total = 0;
@@ -209,7 +194,7 @@ const colorInkOf = (
   for (let h = 0; h < 180; h++) {
     hueOk[h] = hueDistance(h, hue) <= settings.hueTolerance ? 1 : 0;
   }
-  const mask = colorfulMaskOf(hsv, settings.minSaturation, hueOk);
+  const mask = colorfulMaskOf(hsv, settings.minSaturation, pixelsPerMm, hueOk);
   hsv.delete();
   openThinLines(mask, settings, pixelsPerMm);
   return mask;

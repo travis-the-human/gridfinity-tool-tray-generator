@@ -57,7 +57,8 @@ export const useActiveDrawer = () => {
 // active one is deleted.
 export const useActiveDrawerSync = () => {
   const { modelData } = useModelDataContext();
-  const { selectedId, activeDrawerId, setActiveDrawerId } = useEditorContext();
+  const { selectedId, setSelectedId, activeDrawerId, setActiveDrawerId } =
+    useEditorContext();
 
   useEffect(() => {
     const drawer = drawerOfItem(modelData, selectedId);
@@ -71,4 +72,12 @@ export const useActiveDrawerSync = () => {
       setActiveDrawerId(drawers[0]?.id);
     }
   }, [modelData, activeDrawerId, setActiveDrawerId]);
+
+  // With nothing selected, the drawer on screen is selected, so its row in
+  // the tree shows the Actions menu.
+  useEffect(() => {
+    if (selectedId) return;
+    const drawer = activeDrawerOf(modelData, activeDrawerId);
+    if (drawer) setSelectedId(drawer.id);
+  }, [selectedId, modelData, activeDrawerId, setSelectedId]);
 };

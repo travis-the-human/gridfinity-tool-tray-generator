@@ -122,6 +122,22 @@ const BaseplatePreview = ({ drawer, baseplate }: Props) => {
   };
 
   const gap = 0.6; // visual gap between pieces, mm
+  // The filled margin outside the grid, drawn darker than the cells.
+  const marginStrips = useMemo(() => {
+    const { x: mx, y: my } = layout.margin;
+    const strips: { x: number; y: number; w: number; h: number }[] = [];
+    const w = xCount * gridSize;
+    const l = yCount * gridSize;
+    if (mx > 0.05) {
+      strips.push({ x: -w / 2 - mx / 2, y: 0, w: mx, h: l + 2 * my });
+      strips.push({ x: w / 2 + mx / 2, y: 0, w: mx, h: l + 2 * my });
+    }
+    if (my > 0.05) {
+      strips.push({ x: 0, y: -l / 2 - my / 2, w, h: my });
+      strips.push({ x: 0, y: l / 2 + my / 2, w, h: my });
+    }
+    return strips;
+  }, [gridSize, layout.margin, xCount, yCount]);
   const s = POINT_SCALE_THREEJS;
 
   return (
@@ -162,6 +178,12 @@ const BaseplatePreview = ({ drawer, baseplate }: Props) => {
           </group>
         );
       })}
+      {marginStrips.map((strip, index) => (
+        <mesh key={`margin-${index}`} position={[strip.x, strip.y, top + 0.02]} raycast={() => null}>
+          <planeGeometry args={[strip.w, strip.h]} />
+          <meshBasicMaterial color={selected ? "#9fc3cf" : "#bdbdbd"} />
+        </mesh>
+      ))}
       <lineSegments geometry={gridLines} raycast={() => null}>
         <lineBasicMaterial color="#7a7a7a" />
       </lineSegments>

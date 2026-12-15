@@ -1,6 +1,7 @@
 "use client";
 
 import Point from "@/lib/data/Point";
+import { snapPaperCornerInWindow } from "@/lib/image/SnapPaperCorner";
 import React, {
   KeyboardEvent,
   PointerEvent,
@@ -16,6 +17,8 @@ type Props = {
   dots?: Point[];
   points: Point[];
   onChange: (points: Point[]) => void;
+  // Snap new points to the nearest corner of a sheet of paper.
+  snapToPaper?: boolean;
 };
 
 const LOUPE_SIZE = 180;
@@ -56,12 +59,15 @@ type Drag = {
   index: number;
   pointerStart: Point;
   markerStart: Point;
+  // The point was created by this click (snapped on release if not dragged).
+  added?: boolean;
+  moved?: boolean;
 };
 
 const fractionLabel = (value: number) =>
   value == 1 ? "1×" : value == 0.5 ? "½×" : value == 0.25 ? "¼×" : `${value}×`;
 
-const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
+const ReferencePointPicker = ({ blob, dots, points, onChange, snapToPaper }: Props) => {
   const imageRef = useRef<HTMLImageElement>(null);
   const loupeRef = useRef<HTMLCanvasElement>(null);
   const [url, setUrl] = useState<string>();
@@ -70,6 +76,63 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
   const [drag, setDrag] = useState<Drag>();
   const [selected, setSelected] = useState<number>();
   const [settings, setSettings] = useState<PickerSettings>(DEFAULT_SETTINGS);
+  const [snapMessage, setSnapMessage] = useState<string>();
+
+  // Moves `point` onto the paper corner near it, if one is found.
+  const snappedToPaper = useCallback(
+    (point: Point, all: Point[]): Point | undefined => {
+      const image = imageRef.current;
+      if (!image || !size) return;
+      const radius = Math.max(40, Math.round(0.03 * Math.max(size.width, size.height)));
+      const px = point.x * size.width;
+      const py = point.y * size.height;
+      const x0 = Math.max(0, Math.round(px - radius));
+      const y0 = Math.max(0, Math.round(py - radius));
+      const w = Math.min(size.width, Math.round(px + radius)) - x0;
+      const h = Math.min(size.height, Math.round(py + radius)) - y0;
+      if (w < 10 || h < 10) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      if (!context) return;
+      context.drawImage(image, x0, y0, w, h, 0, 0, w, h);
+      const { data } = context.getImageData(0, 0, w, h);
+      // Outward = from the middle of the sheet (or of the photo) to the click.
+      const others = all.filter((it) => it != point);
+      const centre =
+        others.length >= 3
+          ? {
+              x: (others.reduce((a, it) => a + it.x, 0) + point.x) / (others.length + 1),
+              y: (others.reduce((a, it) => a + it.y, 0) + point.y) / (others.length + 1),
+            }
+          : { x: 0.5, y: 0.5 };
+      let ox = (point.x - centre.x) * size.width;
+      let oy = (point.y - centre.y) * size.height;
+      const length = Math.hypot(ox, oy) || 1;
+      ox /= length;
+      oy /= length;
+      const corner = snapPaperCornerInWindow(data, w, h, { x: ox, y: oy });
+      if (!corner) return;
+      return { x: (x0 + corner.x) / size.width, y: (y0 + corner.y) / size.height };
+    },
+    [size]
+  );
+
+  const snapAll = () => {
+    let snapped = 0;
+    const result = points.map((it) => {
+      const moved = snappedToPaper(it, points);
+      if (moved) snapped++;
+      return moved ?? it;
+    });
+    onChange(result);
+    setSnapMessage(
+      snapped == points.length
+        ? "All corners snapped to the paper."
+        : `${snapped} of ${points.length} corners snapped; place the others by hand.`
+    );
+  };
 
   useEffect(() => setSettings(loadSettings()), []);
 
@@ -179,7 +242,7 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
       if (points.length >= 4) return;
       index = points.length;
       onChange([...points, point]);
-      setDrag({ index, pointerStart: raw, markerStart: point });
+      setDrag({ index, pointerStart: raw, markerStart: point, added: true });
     } else {
       setDrag({ index, pointerStart: raw, markerStart: points[index] });
     }
@@ -200,11 +263,25 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
       x: clamp(drag.markerStart.x + (raw.x - drag.pointerStart.x) * factor),
       y: clamp(drag.markerStart.y + (raw.y - drag.pointerStart.y) * factor),
     };
+    if (!drag.moved && Math.hypot(raw.x - drag.pointerStart.x, raw.y - drag.pointerStart.y) > 0.004) {
+      setDrag({ ...drag, moved: true });
+    }
     onChange(points.map((it, i) => (i == drag.index ? moved : it)));
   };
 
   const onPointerUp = (event: PointerEvent<SVGSVGElement>) => {
     event.currentTarget.releasePointerCapture(event.pointerId);
+    // A new point placed with a plain click snaps to the paper corner.
+    if (snapToPaper && drag?.added && !drag.moved) {
+      const point = points[drag.index];
+      const snapped = point && snappedToPaper(point, points);
+      if (snapped) {
+        onChange(points.map((it, i) => (i == drag.index ? snapped : it)));
+        setSnapMessage(`Corner ${drag.index + 1} snapped to the paper.`);
+      } else {
+        setSnapMessage(`No paper corner found near corner ${drag.index + 1}; place it by hand.`);
+      }
+    }
     setDrag(undefined);
   };
 
@@ -362,6 +439,11 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
       </div>
 
       <div className="flex flex-row items-center gap-2 flex-wrap">
+        {snapMessage && (
+          <p className="w-full text-xs opacity-70 order-last" id="snap-status">
+            {snapMessage}
+          </p>
+        )}
         <p className="grow text-sm" id="corner-picker-status">
           {points.length < 4
             ? `Click corner ${points.length + 1} of 4.`
@@ -370,6 +452,18 @@ const ReferencePointPicker = ({ blob, dots, points, onChange }: Props) => {
             ? `Corner ${selected! + 1} selected at ${(selectedPoint.x * size.width).toFixed(2)}, ${(selectedPoint.y * size.height).toFixed(2)} px.`
             : ""}
         </p>
+        {snapToPaper && (
+          <button
+            id="snap-to-paper"
+            type="button"
+            className={smallButton}
+            onClick={snapAll}
+            disabled={points.length == 0}
+            title="Move each corner onto the nearest corner of the paper"
+          >
+            Snap to paper
+          </button>
+        )}
         <button
           type="button"
           className={smallButton}

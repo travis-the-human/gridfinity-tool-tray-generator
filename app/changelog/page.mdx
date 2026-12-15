@@ -4,6 +4,29 @@
 
 # Changelog
 
+## Fork 2026.12.14 - drawers, finger pulls, easier tracing
+
+### Editor
+
+- "Canvas" is now "Drawer" everywhere: Project → Drawer → Baseplate / Organizers → Cutouts. Saved projects open unchanged
+- The action bar under the view is gone. The selected item in the tree has an **Actions ▾** pull-down with only the actions that apply to it; properties stay below the view
+- **Fill drawer with cells** (new-drawer dialog and drawer properties) sets the cell counts from the drawer size and grid size
+- Baseplate: the "fill the gap to the drawer walls" checkbox is explained, also offered when creating a drawer, says what to do when no drawer size is set, and the filled margin is shaded darker in the view
+- Picking a cutout shows the outline size and thickness, how many cells it needs and whether it fits the organizer (turning it 90° if that is the only way it fits)
+- Pocket depth defaults to the tool thickness entered on the Details page
+- **Finger pulls**: click the cutout outline to place slots that run across the pocket edge and go below the floor, so a finger can get beside and under the tool. Width, reach outside, reach under the tool and depth below the floor are adjustable
+- Pockets with clearance and chamfer are built with a faster, more robust method; hand-traced outlines no longer fail to render
+
+### Details and calibration
+
+- Points mode has two kinds: **paper corners** (choose the sheet size) or **grid crossings** (grid fields only shown there)
+- Portrait or landscape is worked out from the picked corners, so a landscape sheet is no longer squashed
+- Clicked corners snap to the paper corner; a *Snap to paper* button snaps all four
+- Tool thickness field on the Details page
+- "Filter Objects" is now **Choose outlines**: each outline is listed with its size, hovering highlights it, and clicking it in the image picks it
+- Traced Line: "?" help on every setting, the detected marker colour is shown, picking *Colour* starts from the detected colour, an eyedropper picks the colour from the image, and the error message says which colour was looked for
+- Coloured marker detection ignores tinted or shadowed paper
+
 ## Fork 2026.12.13.2 - projects, multiple canvases, baseplates
 
 ### Editor

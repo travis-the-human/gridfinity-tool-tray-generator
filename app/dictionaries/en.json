@@ -18,7 +18,7 @@
     "findOutline": "Find Outline",
     "referenceMode": "Reference",
     "referencePaper": "Paper sheet (detect edges automatically)",
-    "referencePoints": "Grid / reference points (auto-detect or click 4 corners)",
+    "referencePoints": "Grid / reference points",
     "referencePointsHelp": "The grid is detected automatically. Enter its pitch (spacing between lines). Otherwise click 4 corners of a rectangle of known size around your part: grid intersections, or the inner corners of a printed calibration frame. Width is the left-right span as seen in the photo.",
     "gridPitch": "Grid pitch (mm)",
     "squaresX": "Squares across",
@@ -38,7 +38,14 @@
     "referenceScanHelp": "Scan at 100% scale. The whole image is used and measured from its resolution. Save the scan as PNG or JPEG.",
     "scanDpi": "Scan resolution (DPI)",
     "scanDpiFromFile": "Resolution read from the file.",
-    "scanSize": "Scanned area {width} × {height} mm ({pixelsX} × {pixelsY} px)."
+    "scanSize": "Scanned area {width} × {height} mm ({pixelsX} × {pixelsY} px).",
+    "referencePaperCorners": "Photo: click the 4 corners of the paper",
+    "referenceGridPoints": "Photo: grid crossings (auto-detect or click 4)",
+    "referencePaperCornersHelp": "Click the 4 corners of the sheet. Each click snaps to the paper corner nearby; use the loupe and nudge arrows to fine-tune. Landscape or portrait is worked out from the corners.",
+    "orientationLandscape": "Measured landscape: {width} × {height} mm (from the corners you picked).",
+    "orientationPortrait": "Measured portrait: {width} × {height} mm (from the corners you picked).",
+    "orientationAfterCorners": "Landscape or portrait is worked out once all 4 corners are placed.",
+    "thickness": "Tool thickness (mm, optional – becomes the pocket depth)"
   },
   "orientation": {
     "landscape": "Landscape",
@@ -151,7 +158,7 @@
       "closeCorners": "Close Contours",
       "closeCornersPaper": "Close Contours Paper",
       "holeSettings": "Hole Settings And Smoothing",
-      "filterObjects": "Filter Objects",
+      "filterObjects": "Choose outlines",
       "tracedLine": "Traced Line"
     },
     "settings": "Settings",

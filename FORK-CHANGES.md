@@ -35,7 +35,7 @@ This is a modified copy of [georgslazdans/outline-app](https://github.com/georgs
    *Download STEP* produce one file per piece in a zip, as before. The bed size is remembered in
    the browser.
 
-3. **Canvas → Organizer → Cutout editor** (Models → open or *Create model*):
+3. **Canvas (now Drawer) → Organizer → Cutout editor** (Models → open or *Create model*):
    - **Canvas** (top of the tree, one per model) is the drawer or toolbox: number of grid cells X/Y,
      grid size (42 mm standard) and usable depth. The editor shows it as a floor with grid cells
      and the walls up to the depth, and fits the camera to it.
@@ -227,6 +227,20 @@ image.
 - Splits are grid-aligned (whole 42 mm cells) with straight guillotine cuts. No dovetails or
   pins are added. The baseplate keeps the pieces aligned, and they can be glued.
 - The fit check uses nominal grid size (cells × 42 mm), which is slightly conservative.
+
+7. **Drawers, Actions menu, finger pulls** (fork 2026.12.14): *Canvas* is renamed *Drawer*
+   throughout (Project → Drawer → Baseplate / Organizers → Cutouts; old projects migrate). The
+   action bar is replaced by an **Actions ▾** pull-down on the selected tree row. *Fill drawer with
+   cells* sets the cell counts from the drawer size. Baseplate fill-gap option explained, offered
+   in the new-drawer dialog, margin shaded. Cutout picker shows outline size, cells needed and fit.
+   Details has a tool **thickness** field used as the default pocket depth. **Finger pulls** are
+   placed by clicking the outline in the cutout properties; pockets, clearance and slots are now
+   offset/unioned in 2D with Clipper (new dependency `clipper-lib`) and chamfered with a loft of
+   resampled outlines (≈1–3 s per pocket instead of failing on traced outlines). Points mode
+   chooses **paper corners** (sheet size) or **grid crossings**, orientation comes from the picked
+   corners, and clicks snap to the paper corner. *Filter Objects* became *Choose outlines* (sizes,
+   hover highlight, click in image). Traced Line settings have help tips, show the detected marker
+   colour, prefill it, and offer an eyedropper; colour detection ignores tinted paper.
 
 ## Files changed
 

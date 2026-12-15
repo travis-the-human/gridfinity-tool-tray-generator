@@ -45,7 +45,7 @@ const SimpleCalibration = ({
               <ExportFileButtons dictionary={dictionary}></ExportFileButtons>
             </div>
           </div>
-          <div className="xl:h-[calc(100vh-12rem)] overflow-auto xl:w-1/3">
+          <div className="xl:h-[calc(100vh-12rem)] overflow-y-auto overflow-x-hidden min-w-0 xl:w-1/3">
             <SimpleSettingsEditor
               dictionary={dictionary}
               settings={settings}

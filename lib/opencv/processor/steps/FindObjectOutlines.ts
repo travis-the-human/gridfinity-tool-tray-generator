@@ -19,6 +19,7 @@ import { drawContourOutlines } from "../../util/contours/Drawing";
 import PreviousData from "../PreviousData";
 import { tracedOutlinesOf } from "../../trace/TracedLine";
 import { pixelsPerMmOfPaper } from "./TraceInk";
+import { colorNameOf } from "../../trace/MarkerColor";
 
 interface ContourResult {
   index: number;
@@ -105,7 +106,14 @@ const tracedOutlinesFrom = (
     },
   });
   if ("errorMessage" in result) {
-    return result;
+    const ink = previous.settingsOf(StepName.TRACE_INK) as any;
+    const looking =
+      ink?.markerType == "color"
+        ? ` Looking for a ${colorNameOf(ink.markerColor)} line (${ink.markerColor}): check the marker colour, or set Marker to Automatic.`
+        : ink?.markerType == "dark"
+        ? " Looking for dark ink."
+        : "";
+    return { errorMessage: result.errorMessage + looking };
   }
   return {
     image: drawContourOutlines(result.outlines, ink.size()),

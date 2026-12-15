@@ -17,6 +17,7 @@ import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 import { drawerOfItem } from "@/components/editor/ActiveDrawer";
+import { useEditorContext } from "@/components/editor/EditorContext";
 
 type Props = {
   dictionary: Dictionary;
@@ -32,6 +33,7 @@ const MODE_OPTIONS = [
 
 const BaseplateEdit = ({ item }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
+  const { setSelectedId } = useEditorContext();
   const drawer = drawerOfItem(modelData, item.id);
   const params = item.params;
   const layout = useMemo(
@@ -83,16 +85,30 @@ const BaseplateEdit = ({ item }: Props) => {
         <EditField className="w-full" value={params.bed.depth} onChange={bedChange("depth")} label="Bed Y (mm)" name="baseplateBedDepth" numberRange={{ min: 50, max: 2000, step: 1 }} tooltip="Printer bed depth"></EditField>
         <EditField className="w-full" value={params.bed.margin} onChange={bedChange("margin")} label="Margin" name="baseplateBedMargin" numberRange={{ min: 0, max: 50, step: 1 }} tooltip="Space kept clear around each piece on the bed"></EditField>
       </div>
-      <CheckboxField
-        value={params.fillDrawer}
-        onChange={(event) => update({ fillDrawer: event.target.checked })}
-        label={
-          hasDrawer
-            ? `Fill the drawer (adds ${margin.x.toFixed(1)} × ${margin.y.toFixed(1)} mm at the edges)`
-            : "Fill the drawer (set the drawer size on the drawer)"
-        }
-        name="baseplateFillDrawer"
-      ></CheckboxField>
+      <div className="span-all flex flex-col gap-1" id="baseplate-fill">
+        <CheckboxField
+          value={params.fillDrawer && hasDrawer}
+          onChange={(event) => update({ fillDrawer: event.target.checked })}
+          label="Fill the gap between the grid and the drawer walls"
+          name="baseplateFillDrawer"
+        ></CheckboxField>
+        <p className="text-xs opacity-70">
+          {hasDrawer
+            ? params.fillDrawer
+              ? `The outer pieces grow by ${margin.x.toFixed(1)} mm left and right and ${margin.y.toFixed(1)} mm front and back (shaded darker in the view).`
+              : `Only the grid is printed; ${margin.x.toFixed(1)} × ${margin.y.toFixed(1)} mm stays open at each side.`
+            : "The drawer has no inside size, so the plate is exactly the grid. "}
+          {!hasDrawer && (
+            <button
+              type="button"
+              className="underline"
+              onClick={() => setSelectedId(drawer.id)}
+            >
+              Set the drawer size
+            </button>
+          )}
+        </p>
+      </div>
       <div id="baseplate-summary" className="span-all text-xs">
         <p className={tooBig.length > 0 ? "text-red" : "opacity-80"}>
           {layout.pieces.length == 1

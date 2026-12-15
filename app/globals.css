@@ -166,3 +166,27 @@ input[type="range"]:focus::-moz-range-thumb {
 .editor-properties .span-all {
   grid-column: 1 / -1;
 }
+
+/* Actions pull-down in the item tree: groups stack, buttons fill the width. */
+.action-menu .action-group {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.125rem;
+}
+.action-menu .action-group > span:first-child {
+  margin: 0.25rem 0 0.125rem 0.25rem;
+}
+.action-menu .action-group > button {
+  width: 100%;
+  justify-content: flex-start;
+  border-color: transparent;
+}
+.action-menu .action-row {
+  display: flex;
+  flex-direction: row;
+  gap: 0.25rem;
+}
+.action-menu .action-row > button {
+  flex: 1;
+  justify-content: center;
+}

@@ -6,7 +6,12 @@ import { useModelDataContext } from "../ModelDataContext";
 import { useModelContext } from "../ModelContext";
 import EditorHistoryType from "../history/EditorHistoryType";
 import { drawerItemOf } from "@/lib/replicad/model/item/drawer/Drawer";
-import { baseplateItemOf } from "@/lib/replicad/model/item/baseplate/Baseplate";
+import {
+  baseplateItemOf,
+  defaultBaseplateParams,
+} from "@/lib/replicad/model/item/baseplate/Baseplate";
+import { cellsFittingDrawer } from "@/lib/replicad/model/item/drawer/Drawer";
+import { loadBed } from "../mode/edit/params/gridfinity/PrinterBedSplit";
 import { drawersOf } from "../ActiveDrawer";
 
 type Fields = {
@@ -18,6 +23,7 @@ type Fields = {
   gridSize: string;
   depth: string;
   baseplate: boolean;
+  fillGap: boolean;
 };
 
 const numberOf = (value: string) => {
@@ -34,6 +40,7 @@ const initialFields = (index: number): Fields => ({
   gridSize: "42",
   depth: "60",
   baseplate: false,
+  fillGap: true,
 });
 
 const fieldClass =
@@ -82,7 +89,7 @@ const NewDrawerDialog = () => {
   }, [fields]);
 
   const update = (name: keyof Fields) => (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = name == "baseplate" ? event.target.checked : event.target.value;
+    const value = name == "baseplate" || name == "fillGap" ? event.target.checked : event.target.value;
     setFields((current) => {
       const next = { ...current, [name]: value } as Fields;
       const sizeField = ["drawerWidth", "drawerLength", "gridSize"].includes(name);
@@ -96,6 +103,13 @@ const NewDrawerDialog = () => {
       return next;
     });
     if (name == "xCount" || name == "yCount") setCountsEdited(true);
+  };
+
+  const fill = cellsFittingDrawer(values);
+  const fillWithCells = () => {
+    if (!fill) return;
+    setFields((current) => ({ ...current, xCount: `${fill.x}`, yCount: `${fill.y}` }));
+    setCountsEdited(false);
   };
 
   const gridWidth = values.xCount * values.gridSize;
@@ -122,7 +136,9 @@ const NewDrawerDialog = () => {
         drawerWidth: values.drawerWidth || 0,
         drawerLength: values.drawerLength || 0,
       },
-      fields.baseplate ? [baseplateItemOf()] : [],
+      fields.baseplate
+        ? [baseplateItemOf({ ...defaultBaseplateParams(), bed: loadBed(), fillDrawer: fields.fillGap })]
+        : [],
       fields.name.trim() || `Drawer ${drawerCount + 1}`
     );
     setModelData(
@@ -146,8 +162,8 @@ const NewDrawerDialog = () => {
       >
         <h2 className="text-lg">What are the dimensions of your drawer?</h2>
         <p className="opacity-70">
-          The drawer is the drawer or toolbox your organizers go in. Enter its
-          inside size to fill in the grid, or set the cells directly.
+          The drawer (or toolbox tray) your organizers go in. Enter its inside
+          size and fill it with grid cells, or set the cells directly.
         </p>
         <label className="flex flex-col gap-1">
           Name
@@ -160,6 +176,16 @@ const NewDrawerDialog = () => {
             <span>×</span>
             <input id="drawer-length" className={fieldClass} inputMode="decimal" placeholder="Length (mm)" value={fields.drawerLength} onChange={update("drawerLength")} />
             <span>mm</span>
+            <button
+              id="drawer-fill-cells"
+              type="button"
+              disabled={!fill}
+              onClick={fillWithCells}
+              className="shrink-0 px-2 py-1 rounded-md border border-black dark:border-white disabled:opacity-40"
+              title="Set the cells along X and Y to as many as fit in the drawer"
+            >
+              Fill with cells
+            </button>
           </div>
         </fieldset>
         <div className="grid grid-cols-2 gap-2">
@@ -184,6 +210,14 @@ const NewDrawerDialog = () => {
           <input id="drawer-baseplate" type="checkbox" checked={fields.baseplate} onChange={update("baseplate")} />
           Add a baseplate for the whole drawer
         </label>
+        {fields.baseplate && (
+          <label className="flex flex-row gap-2 items-center ml-6">
+            <input id="drawer-baseplate-fill" type="checkbox" checked={fields.fillGap} onChange={update("fillGap")} disabled={!(values.drawerWidth > 0 && values.drawerLength > 0)} />
+            {values.drawerWidth > 0 && values.drawerLength > 0
+              ? "Fill the gap between the grid and the drawer walls"
+              : "Fill the gap to the drawer walls (enter the drawer size above)"}
+          </label>
+        )}
         <p id="drawer-summary" className={tooSmall ? "text-red" : "opacity-70"}>
           Grid {gridWidth.toFixed(1)} × {gridLength.toFixed(1)} mm
           {values.drawerWidth > 0 && values.drawerLength > 0 && !tooSmall

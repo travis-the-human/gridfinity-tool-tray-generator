@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useResultContext } from "../../ResultContext";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import DrawOutlineButton from "./DrawOutlineButton";
 import MeasureButton from "./MeasureButton";
@@ -96,6 +97,7 @@ export const OutlineImageViewer = ({
   canMeasure = true,
 }: Props) => {
   const [drawOutline, setDrawOutline] = useState(true);
+  const { imagePicker, setImagePicker } = useResultContext();
   const [measureMode, setMeasureMode] = useState(false);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -213,8 +215,20 @@ export const OutlineImageViewer = ({
         <TransformComponent wrapperClass="!mx-auto">
           <div className="relative inline-block">
             <canvas
-              className="block max-w-full max-h-[30vh] xl:max-h-[calc(100vh-15rem)]"
+              className={
+                "block max-w-full max-h-[30vh] xl:max-h-[calc(100vh-15rem)] " +
+                (imagePicker ? "cursor-crosshair" : "")
+              }
               ref={canvasRef}
+              onClick={(event) => {
+                if (!imagePicker) return;
+                const rect = event.currentTarget.getBoundingClientRect();
+                imagePicker({
+                  x: (event.clientX - rect.left) / rect.width,
+                  y: (event.clientY - rect.top) / rect.height,
+                });
+                setImagePicker(undefined);
+              }}
             />
             {measureMode && (
               <MeasureOverlay

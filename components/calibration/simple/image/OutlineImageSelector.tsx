@@ -105,7 +105,7 @@ const hasSameImages = (
 
 export const OutlineImageSelector = ({ settings, dictionary }: Props) => {
   const { detailsContext } = useDetails();
-  const { stepResults, objectOutlineImages, paperOutlineImages } =
+  const { stepResults, objectOutlineImages, paperOutlineImages, highlightedOutline } =
     useResultContext();
   const { settingStep } = useSettingStepContext();
   const [displayImageInfo, setDisplayImageInfo] = useState<DisplayImageInfo>({
@@ -139,6 +139,9 @@ export const OutlineImageSelector = ({ settings, dictionary }: Props) => {
   }, [paperOutlineImages, currentPaperIndex]);
 
   const currentObjectOutlineImages = useCallback(() => {
+    if (highlightedOutline != undefined && objectOutlineImages[highlightedOutline]) {
+      return [objectOutlineImages[highlightedOutline]];
+    }
     const objectIndexes =
       detailsContext.settings[StepName.FILTER_OBJECTS]["objectIndexes"];
     if (objectIndexes && objectIndexes.length > 0) {
@@ -149,7 +152,7 @@ export const OutlineImageSelector = ({ settings, dictionary }: Props) => {
     } else {
       return objectOutlineImages;
     }
-  }, [detailsContext.settings, objectOutlineImages]);
+  }, [detailsContext.settings, objectOutlineImages, highlightedOutline]);
 
   const outlineImagesForCurrentStep = useCallback((): ArrayBuffer[] => {
     if (

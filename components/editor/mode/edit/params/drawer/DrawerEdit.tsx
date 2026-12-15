@@ -10,6 +10,7 @@ import Item from "@/lib/replicad/model/Item";
 import ItemType from "@/lib/replicad/model/ItemType";
 import Drawer, { DrawerParams } from "@/lib/replicad/model/item/drawer/Drawer";
 import { maxHeightUnitsFor } from "@/lib/replicad/model/item/drawer/DrawerLayout";
+import { cellsFittingDrawer } from "@/lib/replicad/model/item/drawer/Drawer";
 
 type Props = {
   dictionary: Dictionary;
@@ -44,6 +45,8 @@ const DrawerEdit = ({ item }: Props) => {
       onParamsChange({ ...params, [name]: value });
     };
   };
+
+  const fill = cellsFittingDrawer(params);
 
   return (
     <>
@@ -95,8 +98,24 @@ const DrawerEdit = ({ item }: Props) => {
         numberRange={{ min: 0, max: 5000, step: 0.1 }}
         tooltip="Inside front-to-back length of the drawer; 0 if not known."
       ></EditField>
+      <div className="span-all flex flex-row items-center gap-2 text-xs">
+        <button
+          id="fill-drawer-with-cells"
+          type="button"
+          className="px-2 py-1 rounded-md border border-black dark:border-white disabled:opacity-40"
+          disabled={!fill}
+          onClick={() => fill && onParamsChange({ ...params, xCount: fill.x, yCount: fill.y })}
+        >
+          Fill drawer with cells
+        </button>
+        <span className="opacity-70">
+          {fill
+            ? `As many ${params.gridSize} mm cells as fit: ${fill.x} × ${fill.y}.`
+            : "Enter the drawer width and length to fill it with cells."}
+        </span>
+      </div>
       <p className="span-all text-xs opacity-70">
-        Drawer area {(params.xCount * params.gridSize).toFixed(1)} ×{" "}
+        Grid area {(params.xCount * params.gridSize).toFixed(1)} ×{" "}
         {(params.yCount * params.gridSize).toFixed(1)} mm. Organizers up to{" "}
         {maxHeightUnitsFor(params, true)} height units (with lip) fit the
         depth.

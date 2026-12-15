@@ -38,7 +38,14 @@
     "referenceScanHelp": "Skenējiet 100% mērogā. Tiek izmantots viss attēls, un izmērus aprēķina no tā izšķirtspējas. Saglabājiet skenējumu kā PNG vai JPEG.",
     "scanDpi": "Skenēšanas izšķirtspēja (DPI)",
     "scanDpiFromFile": "Izšķirtspēja nolasīta no faila.",
-    "scanSize": "Skenētais laukums {width} × {height} mm ({pixelsX} × {pixelsY} px)."
+    "scanSize": "Skenētais laukums {width} × {height} mm ({pixelsX} × {pixelsY} px).",
+    "referencePaperCorners": "Foto: noklikšķiniet 4 papīra stūrus",
+    "referenceGridPoints": "Foto: režģa krustpunkti (automātiski vai 4 klikšķi)",
+    "referencePaperCornersHelp": "Noklikšķiniet 4 lapas stūrus. Katrs klikšķis pievelkas tuvākajam papīra stūrim; precizējiet ar lupu un bultiņām. Ainava vai portrets tiek noteikts pēc stūriem.",
+    "orientationLandscape": "Ainavas orientācija: {width} × {height} mm (pēc izvēlētajiem stūriem).",
+    "orientationPortrait": "Portreta orientācija: {width} × {height} mm (pēc izvēlētajiem stūriem).",
+    "orientationAfterCorners": "Orientācija tiks noteikta, kad būs izvēlēti visi 4 stūri.",
+    "thickness": "Instrumenta biezums (mm, neobligāti – kļūst par kabatas dziļumu)"
   },
   "orientation": {
     "landscape": "Ainava",
@@ -151,7 +158,7 @@
       "closeCorners": "Close Contours",
       "closeCornersPaper": "Close Contours Paper",
       "holeSettings": "Hole Settings And Smoothing",
-      "filterObjects": "Filter Objects",
+      "filterObjects": "Izvēlēties kontūras",
       "tracedLine": "Apvilktā līnija"
     },
     "settings": "Iestatījumi",

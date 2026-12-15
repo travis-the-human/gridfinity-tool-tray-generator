@@ -55,7 +55,7 @@ const COPY_ICON = arrow(
 // Duplicate and delete for the selected item.
 const ItemActions = ({ dictionary, item, label }: Props & { label: string }) => {
   const { modelData, setModelData } = useModelDataContext();
-  const { setSelectedId } = useEditorContext();
+  const { setSelectedId, withHotkey } = useEditorContext();
   if (!item) return null;
   const canDuplicate = ![ItemType.GridfinitySplit, ItemType.ContourShell, ItemType.Baseplate].includes(item.type);
   const duplicate = () => {
@@ -93,6 +93,8 @@ const ItemActions = ({ dictionary, item, label }: Props & { label: string }) => 
         icon={TRASH_CAN_SVG}
         label="Delete"
         className="text-red"
+        // The Delete key never removes a whole drawer.
+        {...(item.type == ItemType.Drawer ? {} : withHotkey("Delete"))}
         tooltip={`Delete this ${label.toLowerCase()} (undo with Ctrl + Z)`}
       />
     </>
@@ -138,7 +140,7 @@ const DrawerActions = ({ dictionary, drawer }: Props & { drawer: Item & Drawer }
           tooltip="Add another drawer or toolbox to this project"
         />
       </ActionGroup>
-      <span className="text-xs opacity-60">Drag organizers in the view to move them.</span>
+      <span className="text-xs opacity-60 px-1">Drag organizers in the view to move them.</span>
     </>
   );
 };
@@ -181,11 +183,13 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
   );
   return (
     <>
-      <ActionGroup dictionary={dictionary} name="Move">
-        {moveButton("move-organizer-left", "ArrowLeft", ARROWS.left, -1, 0, "Move left")}
-        {moveButton("move-organizer-up", "ArrowUp", ARROWS.up, 0, 1, "Move back")}
-        {moveButton("move-organizer-down", "ArrowDown", ARROWS.down, 0, -1, "Move forward")}
-        {moveButton("move-organizer-right", "ArrowRight", ARROWS.right, 1, 0, "Move right")}
+      <ActionGroup dictionary={dictionary} name="Move (or drag, or arrow keys)">
+        <div className="action-row flex flex-row gap-1">
+          {moveButton("move-organizer-left", "ArrowLeft", ARROWS.left, -1, 0, "Move left")}
+          {moveButton("move-organizer-up", "ArrowUp", ARROWS.up, 0, 1, "Move back")}
+          {moveButton("move-organizer-down", "ArrowDown", ARROWS.down, 0, -1, "Move forward")}
+          {moveButton("move-organizer-right", "ArrowRight", ARROWS.right, 1, 0, "Move right")}
+        </div>
         {blocked && <span id="move-blocked" className="text-xs text-red ml-1">That spot is taken</span>}
       </ActionGroup>
       <ActionGroup dictionary={dictionary} name="Add">
