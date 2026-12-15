@@ -34,6 +34,11 @@ const Entry = ({ context, dictionary, onDelete }: Props) => {
   const openSettings = async () => {
     setLoading(true);
     const savedFile = await getFileById(context.imageFile);
+    if (!savedFile?.blob) {
+      setLoading(false);
+      console.warn(`Contour ${context.id} has no saved image (file ${context.imageFile}).`);
+      return;
+    }
     const imageData = await getImageData(savedFile.blob);
     setDetailsContext(context);
     setContextImagePng(await encodeImageDataToPngBuffer(imageData));

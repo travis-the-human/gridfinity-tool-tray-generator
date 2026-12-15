@@ -72,7 +72,11 @@ const DetailsProvider = ({ children }: Props) => {
       if (detailsContext?.id != id) {
         getByID(id).then((dbModel: Context) => {
           if (dbModel) {
-            getFileById(dbModel.imageFile).then((savedFile: SavedFile) => {
+            getFileById(dbModel.imageFile).then((savedFile?: SavedFile) => {
+              if (!savedFile?.blob) {
+                console.warn(`Contour ${id} has no saved image (file ${dbModel.imageFile}); not loading it.`);
+                return;
+              }
               savedFile.blob.arrayBuffer().then((buffer) => {
                 setDetailsContext(dbModel);
                 setContextImagePng(buffer);
@@ -85,15 +89,24 @@ const DetailsProvider = ({ children }: Props) => {
       if (!detailsContext) {
         getAll().then((allContexts: Context[]) => {
           if (allContexts && allContexts.length > 0) {
-            const loadedContext = allContexts.pop();
-            if (loadedContext) {
-              getFileById(loadedContext.imageFile).then((it: SavedFile) => {
-                it.blob.arrayBuffer().then((buffer) => {
-                  setDetailsContext(loadedContext);
-                  setContextImagePng(buffer);
-                });
-              });
-            }
+            // Load the newest contour whose image still exists. A contour
+            // whose image file is missing is skipped instead of crashing.
+            const loadNewest = async () => {
+              for (let i = allContexts.length - 1; i >= 0; i--) {
+                const candidate = allContexts[i];
+                if (candidate.imageFile === undefined || candidate.imageFile === null) continue;
+                const savedFile: SavedFile | undefined = await getFileById(candidate.imageFile);
+                if (!savedFile?.blob) {
+                  console.warn(`Contour ${candidate.id} has no saved image (file ${candidate.imageFile}); skipping it.`);
+                  continue;
+                }
+                const buffer = await savedFile.blob.arrayBuffer();
+                setDetailsContext(candidate);
+                setContextImagePng(buffer);
+                return;
+              }
+            };
+            loadNewest().catch((e) => console.warn("Could not load the last contour", e));
           }
         });
       }

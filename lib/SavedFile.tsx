@@ -13,8 +13,8 @@ export const useSavedFile = (id?: number) => {
 
   useEffect(() => {
     if (id) {
-      getByID(id).then((it: SavedFile) => {
-        setImageBlob(it.blob);
+      getByID(id).then((it?: SavedFile) => {
+        setImageBlob(it?.blob);
       });
     }
   }, [getByID, id]);
