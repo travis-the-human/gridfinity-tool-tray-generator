@@ -183,7 +183,7 @@ const DetailsForm = ({ dictionary }: Props) => {
   const { setLoading } = useLoading();
   const { add } = useIndexedDB("details");
 
-  const imageBlob = useSavedFile(detailsContext.imageFile);
+  const imageBlob = useSavedFile(detailsContext?.imageFile);
   const [paperSize, setPaperSize] = useState(
     paperSizeOfContext(detailsContext)
   );
@@ -507,6 +507,20 @@ const DetailsForm = ({ dictionary }: Props) => {
     max: 1000000,
     step: 0.001,
   };
+
+  // Opened directly (bookmark, shared link, reload after the photo was lost):
+  // there is no photo to describe yet.
+  if (!detailsContext) {
+    return (
+      <div id="details-no-photo" className="m-8 flex flex-col items-center gap-4 text-center">
+        <p>There is no photo to describe yet.</p>
+        <p>Start by choosing a photo or scan of your tool on the home page.</p>
+        <Link href="/" className="px-4 py-2 rounded-md bg-black text-white dark:bg-white dark:text-black">
+          Go to the home page
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <form
