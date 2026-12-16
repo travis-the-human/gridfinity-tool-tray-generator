@@ -190,3 +190,20 @@ input[type="range"]:focus::-moz-range-thumb {
   flex: 1;
   justify-content: center;
 }
+
+/* Whole buttons show the hand cursor, including their label text. */
+button,
+button *,
+[role="button"],
+[role="button"] * {
+  cursor: pointer;
+}
+button:disabled,
+button:disabled * {
+  cursor: default;
+}
+
+/* Below this width the page scrolls sideways instead of reflowing. */
+body {
+  min-width: 900px;
+}

@@ -44,10 +44,10 @@ const ExportFileButtons = ({ dictionary }: Props) => {
 
   return (
     <>
-      <label className="mx-auto xl:mr-4 my-auto mb-2">
+      <label className="mr-4 my-auto mb-2">
         {dictionary.calibration.export}
       </label>
-      <div className="flex flex-row gap-4 mx-auto xl:ml-0 mx:mr-2">
+      <div className="flex flex-row gap-4 ml-0 mr-2">
         <Button
           size="medium"
           className="w-32"

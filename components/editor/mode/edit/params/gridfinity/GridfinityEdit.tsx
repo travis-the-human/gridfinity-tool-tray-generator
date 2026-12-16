@@ -25,6 +25,8 @@ type Props = {
   item: Item & Gridfinity;
 };
 
+const HEIGHT_UNIT_MM = 7;
+
 const updateAlignedItems = (
   data: ModelData,
   oldParams: GridfinityParams,
@@ -136,6 +138,32 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
     };
   };
 
+  // Heights are stored in Gridfinity units (7 mm each) but entered in mm.
+  // Values below one unit are ignored while typing.
+  const handleMmAsUnits = (name: "height" | "insideHeight") => {
+    return (event: ChangeEvent<HTMLInputElement>) => {
+      const mm = Number.parseFloat(event.target.value);
+      if (!Number.isFinite(mm) || mm < HEIGHT_UNIT_MM) return;
+      onParamsChange({ ...params, [name]: Math.round((mm / HEIGHT_UNIT_MM) * 1e6) / 1e6 });
+    };
+  };
+
+  // Magnet and screw holes are entered as diameters, stored as radii.
+  const handleDiameter = (name: "magnetRadius" | "screwRadius") => {
+    return (event: ChangeEvent<HTMLInputElement>) => {
+      const diameter = Number.parseFloat(event.target.value);
+      if (!Number.isFinite(diameter) || diameter < 0) return;
+      onParamsChange({ ...params, [name]: diameter / 2 });
+    };
+  };
+
+  const mmOf = (units: number) => Math.round(units * HEIGHT_UNIT_MM * 100) / 100;
+  const unitsText = (units: number) => {
+    const rounded = Math.round(units * 100) / 100;
+    const whole = Math.abs(units - Math.round(units)) < 1e-6;
+    return `${rounded} unit${rounded == 1 ? "" : "s"}${whole ? "" : " – not a whole unit, will not stack evenly with standard bins"}`;
+  };
+
   const handleCheckboxChange = (name: string) => {
     return (event: ChangeEvent<HTMLInputElement>) => {
       const updatedParams = { ...params, [name]: event.target.checked };
@@ -171,17 +199,20 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
         ></EditField>
       </div>
       <EditField
-        value={params.height}
-        onChange={handleNumberChange("height")}
+        value={mmOf(params.height)}
+        onChange={handleMmAsUnits("height")}
         label={
           drawer
-            ? `Height (units, max ${maxHeightUnitsFor(drawer.params, params.includeLip != false)})`
-            : "Height (units)"
+            ? `Height (mm, max ${maxHeightUnitsFor(drawer.params, params.includeLip != false) * HEIGHT_UNIT_MM})`
+            : "Height (mm)"
         }
         name={"height"}
-        numberRange={{ min: 1, max: 99999, step: 1 }}
-        tooltip="Standard Gridfinity height units of 7mm. Defines the height of the bin."
+        numberRange={{ min: HEIGHT_UNIT_MM, max: 99999, step: 1 }}
+        tooltip="Height of the bin without the stacking lip. Gridfinity heights come in 7 mm units; multiples of 7 mm stack evenly with standard bins."
       ></EditField>
+      <p id="height-units" className="text-xs opacity-70 self-center">
+        = {unitsText(params.height)}
+      </p>
       <CheckboxField
         value={params.keepFull}
         onChange={handleCheckboxChange("keepFull")}
@@ -190,12 +221,12 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
       ></CheckboxField>
       {!params.keepFull && (
         <EditField
-          value={params.insideHeight}
-          onChange={handleNumberChange("insideHeight")}
-          label={"Inside Height"}
+          value={mmOf(params.insideHeight)}
+          onChange={handleMmAsUnits("insideHeight")}
+          label={"Inside Height (mm)"}
           name={"insideHeight"}
-          numberRange={{ min: 1, max: 99999, step: 1 }}
-          tooltip="Standard Gridfinity height units of 7mm. Defines the inside height of the bin."
+          numberRange={{ min: HEIGHT_UNIT_MM, max: 99999, step: 1 }}
+          tooltip="Height of the solid part inside a hollow bin, in mm (7 mm per Gridfinity unit)."
         ></EditField>
       )}
       <CheckboxField
@@ -207,9 +238,10 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
       <EditField
         value={params.wallThickness}
         onChange={handleNumberChange("wallThickness")}
-        label={"Wall Thickness"}
+        label={"Wall Thickness (mm)"}
         name={"wallThickness"}
         numberRange={{ min: 0.00001, max: 99999, step: 0.01 }}
+        tooltip="Also the thinnest the floor can get: pockets and finger holes stop this far above the bottom."
       ></EditField>
       <CheckboxField
         value={params.withMagnet}
@@ -221,9 +253,9 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
         <div className="flex flex-row gap-2">
           <EditField
             className="w-full"
-            value={params.magnetRadius}
-            onChange={handleNumberChange("magnetRadius")}
-            label={"Magnet Radius"}
+            value={Math.round(params.magnetRadius * 2 * 1000) / 1000}
+            onChange={handleDiameter("magnetRadius")}
+            label={"Magnet Diameter (mm)"}
             name={"magnetRadius"}
             numberRange={{ min: 0, max: 99999, step: 0.01 }}
           ></EditField>
@@ -231,7 +263,7 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
             className="w-full"
             value={params.magnetHeight}
             onChange={handleNumberChange("magnetHeight")}
-            label={"Magnet Height"}
+            label={"Magnet Height (mm)"}
             name={"magnetHeight"}
             numberRange={{ min: 0, max: 99999, step: 0.01 }}
           ></EditField>
@@ -245,9 +277,9 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
       ></CheckboxField>
       {params.withScrew && (
         <EditField
-          value={params.screwRadius}
-          onChange={handleNumberChange("screwRadius")}
-          label={"Screw Radius"}
+          value={Math.round(params.screwRadius * 2 * 1000) / 1000}
+          onChange={handleDiameter("screwRadius")}
+          label={"Screw Diameter (mm)"}
           name={"screwRadius"}
           numberRange={{ min: 0, max: 99999, step: 0.01 }}
         ></EditField>
@@ -260,7 +292,7 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
         <EditField
           value={params.gridSize}
           onChange={handleNumberChange("gridSize")}
-          label={"Grid Size"}
+          label={"Grid Size (mm)"}
           name={"gridSize"}
           numberRange={{ min: 0, max: 99999, step: 0.01 }}
         ></EditField>

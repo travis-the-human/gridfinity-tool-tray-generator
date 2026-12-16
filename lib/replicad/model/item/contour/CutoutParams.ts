@@ -1,3 +1,5 @@
+import Point from "@/lib/data/Point";
+
 // How a contour is cut into its organizer as a tool pocket.
 type CutoutParams = {
   // Extra space around the traced outline, in mm.
@@ -11,32 +13,29 @@ type CutoutParams = {
   notchOffsetY: number;
   // 0 means as deep as the cutout.
   notchDepth: number;
-  // Finger pulls: slots across the edge of the pocket, deeper than its
-  // floor, so a finger can get beside and under the tool to lift it out.
-  // Positions are fractions (0-1) of the way round the outline.
+  // Finger holes: round holes placed anywhere in the organizer (positions in
+  // the cutout's own frame, mm), going from the top down to `holeDepth`
+  // below the pocket floor, so a finger can get beside and under the tool.
+  fingerHoles?: Point[];
+  holeDiameter?: number;
+  holeDepth?: number;
+  // Replaced by fingerHoles (fork 2026.12.14 finger pulls); migrated on load.
   fingerPulls?: number[];
   pullWidth?: number;
-  // How far the slot reaches outside the pocket edge, mm.
   pullReach?: number;
-  // How far it reaches in under the tool, mm.
   pullInset?: number;
-  // How much deeper than the pocket floor it goes, mm.
   pullExtraDepth?: number;
 };
 
-export const FINGER_PULL_DEFAULTS = {
-  pullWidth: 20,
-  pullReach: 10,
-  pullInset: 8,
-  pullExtraDepth: 4,
+export const FINGER_HOLE_DEFAULTS = {
+  holeDiameter: 20,
+  holeDepth: 4,
 };
 
-export const fingerPullSettingsOf = (params: CutoutParams) => ({
-  positions: params.fingerPulls ?? [],
-  width: params.pullWidth ?? FINGER_PULL_DEFAULTS.pullWidth,
-  reach: params.pullReach ?? FINGER_PULL_DEFAULTS.pullReach,
-  inset: params.pullInset ?? FINGER_PULL_DEFAULTS.pullInset,
-  extraDepth: params.pullExtraDepth ?? FINGER_PULL_DEFAULTS.pullExtraDepth,
+export const fingerHoleSettingsOf = (params: CutoutParams) => ({
+  positions: params.fingerHoles ?? [],
+  diameter: params.holeDiameter ?? FINGER_HOLE_DEFAULTS.holeDiameter,
+  depth: params.holeDepth ?? FINGER_HOLE_DEFAULTS.holeDepth,
 });
 
 export const defaultCutoutParams = (): CutoutParams => ({

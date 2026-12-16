@@ -31,6 +31,7 @@ import SplitGridfinityBox from "./gridfinity/SplitGridfinityBox";
 import EditContour from "./contour/EditContour";
 import SplitContour from "./contour/SplitContour";
 import CreateContourShell from "./contour/CreateContourShell";
+import FingerHolesAction from "./contour/FingerHolesAction";
 
 type Props = {
   dictionary: Dictionary;
@@ -211,6 +212,7 @@ const ContourActions = ({ dictionary, contour }: Props & { contour: Item & Conto
   return (
     <ActionGroup dictionary={dictionary} name="Cutout">
       <EditContour dictionary={dictionary}></EditContour>
+      {canAddShell && <FingerHolesAction dictionary={dictionary} item={contour} />}
       <SplitContour dictionary={dictionary}></SplitContour>
       {canAddShell && <CreateContourShell dictionary={dictionary} item={contour}></CreateContourShell>}
       <ItemActions dictionary={dictionary} item={contour} label="Cutout" />

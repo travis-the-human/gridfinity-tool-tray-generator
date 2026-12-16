@@ -105,8 +105,13 @@ const hasSameImages = (
 
 export const OutlineImageSelector = ({ settings, dictionary }: Props) => {
   const { detailsContext } = useDetails();
-  const { stepResults, objectOutlineImages, paperOutlineImages, highlightedOutline } =
-    useResultContext();
+  const {
+    stepResults,
+    objectOutlineImages,
+    paperOutlineImages,
+    highlightedOutline,
+    imagePicker,
+  } = useResultContext();
   const { settingStep } = useSettingStepContext();
   const [displayImageInfo, setDisplayImageInfo] = useState<DisplayImageInfo>({
     baseStepName: StepName.RESIZE_IMAGE,
@@ -272,6 +277,19 @@ export const OutlineImageSelector = ({ settings, dictionary }: Props) => {
     setBackgroundImageOptions(filteredOptions);
   }, [stepResults, settingStep, dictionary, settings]);
 
+  // While the colour eyedropper is active, show the plain photo (squared-up
+  // paper, or the resized photo when paper detection is skipped) without any
+  // outlines or processing, so the marker line looks as it does on paper.
+  const pickerImageInfo = useMemo((): DisplayImageInfo | undefined => {
+    if (!imagePicker) return undefined;
+    const plainStep = inSettings(settings).isPaperDetectionSkipped()
+      ? StepName.RESIZE_IMAGE
+      : StepName.EXTRACT_PAPER;
+    const step = stepResults.find((it) => it.stepName == plainStep);
+    if (!step) return undefined;
+    return { baseStepName: step.stepName, baseImage: step.pngBuffer, outlineImages: [] };
+  }, [imagePicker, settings, stepResults]);
+
   return (
     <>
       <div className="mb-2">
@@ -286,11 +304,11 @@ export const OutlineImageSelector = ({ settings, dictionary }: Props) => {
         ></SelectField>
       </div>
       <OutlineImageViewer
-        className="max-h-[30vh] xl:max-h-[calc(100vh-15rem)]"
-        displayImageInfo={displayImageInfo}
-        outlinePoints={outlinePoints}
+        className="max-h-[calc(100vh-15rem)]"
+        displayImageInfo={pickerImageInfo ?? displayImageInfo}
+        outlinePoints={pickerImageInfo ? NO_POINTS : outlinePoints}
         dictionary={dictionary}
-        canMeasure={!isPaperStep}
+        canMeasure={!isPaperStep && !pickerImageInfo}
       ></OutlineImageViewer>
     </>
   );
@@ -299,6 +317,7 @@ export const OutlineImageSelector = ({ settings, dictionary }: Props) => {
 // Empty contours get a shared constant so a placeholder step keeps a stable
 // identity across renders and does not invalidate the points memo.
 const NO_CONTOURS: ContourOutline[] = [];
+const NO_POINTS: ReturnType<typeof contourPointsOf> = [];
 
 const contoursOfStep = (
   stepResults: StepResult[],

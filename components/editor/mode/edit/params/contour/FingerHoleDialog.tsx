@@ -1,0 +1,273 @@
+"use client";
+
+import React, { useMemo, useRef, useState } from "react";
+import Modal from "@/components/Modal";
+import Button from "@/components/Button";
+import Point from "@/lib/data/Point";
+import Item from "@/lib/replicad/model/Item";
+import ItemType from "@/lib/replicad/model/ItemType";
+import Contour from "@/lib/replicad/model/item/contour/Contour";
+import Gridfinity, {
+  organizerTopOf,
+} from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import CutoutParams, {
+  defaultCutoutParams,
+  fingerHoleSettingsOf,
+} from "@/lib/replicad/model/item/contour/CutoutParams";
+import { useModelDataContext } from "@/components/editor/ModelDataContext";
+import { forModelData } from "@/lib/replicad/model/ForModelData";
+import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
+import { queryContourList } from "@/lib/data/contour/ContourPoints";
+import { offsetPolygon } from "@/lib/replicad/draw/PolygonOffset";
+
+type Props = {
+  itemId: string;
+  onClose: () => void;
+};
+
+type Organizer = Item & Gridfinity;
+type Cutout = Item & Contour;
+
+// Organizer bins are drawn centred on their own origin; this matches the
+// clearance used for the bin footprint.
+const BIN_CLEARANCE = 0.5;
+
+const rotationOf = (item: Item) => item.rotation?.z ?? 0;
+
+// Contour-local point -> organizer frame (rotate about Z, then translate).
+const toOrganizer = (item: Item, p: Point): Point => {
+  const a = rotationOf(item);
+  const t = item.translation ?? { x: 0, y: 0, z: 0 };
+  return {
+    x: p.x * Math.cos(a) - p.y * Math.sin(a) + t.x,
+    y: p.x * Math.sin(a) + p.y * Math.cos(a) + t.y,
+  };
+};
+
+const toLocal = (item: Item, p: Point): Point => {
+  const a = -rotationOf(item);
+  const t = item.translation ?? { x: 0, y: 0, z: 0 };
+  const x = p.x - t.x;
+  const y = p.y - t.y;
+  return { x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a) };
+};
+
+const pocketOutlineOf = (item: Cutout): Point[] => {
+  if (!item.points || item.points.length == 0) return [];
+  const outer = queryContourList(item.points).findLargestContourOf().contour.points;
+  const clearance = item.cutout?.clearance ?? 0;
+  return clearance != 0 ? offsetPolygon(outer, clearance) : outer;
+};
+
+const pathOf = (points: Point[]) =>
+  points.length == 0
+    ? ""
+    : "M" + points.map((it) => `${it.x.toFixed(2)} ${(-it.y).toFixed(2)}`).join(" L") + " Z";
+
+// Pop-up for placing finger holes: a top view of the organizer with the
+// cutouts in it. Click anywhere in the organizer to add a hole there, click a
+// hole to remove it. Only the hole size and its depth below the pocket floor
+// can be set.
+const FingerHoleDialog = ({ itemId, onClose }: Props) => {
+  const { modelData, setModelData } = useModelDataContext();
+  const query = forModelData(modelData);
+  const item = query.findById(itemId) as Cutout | undefined;
+  const parentId = query.findParentId(itemId);
+  const parent = parentId ? (query.findById(parentId) as Item | undefined) : undefined;
+  const organizer =
+    parent?.type == ItemType.Gridfinity ? (parent as Organizer) : undefined;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [hover, setHover] = useState<Point>();
+
+  const cutout: CutoutParams = item?.cutout ?? defaultCutoutParams();
+  const holes = fingerHoleSettingsOf(cutout);
+
+  const binWidth = organizer
+    ? organizer.params.xSize * organizer.params.gridSize - BIN_CLEARANCE
+    : 100;
+  const binLength = organizer
+    ? organizer.params.ySize * organizer.params.gridSize - BIN_CLEARANCE
+    : 100;
+
+  const outlines = useMemo(() => {
+    const children = (organizer?.items ?? [item]).filter(
+      (it): it is Cutout => !!it && it.type == ItemType.Contour
+    );
+    return children.map((child) => ({
+      id: child.id,
+      path: pathOf(pocketOutlineOf(child).map((p) => toOrganizer(child, p))),
+    }));
+  }, [organizer, item]);
+
+  if (!item) return null;
+
+  const update = (changes: Partial<CutoutParams>) => {
+    const updated = { ...item, cutout: { ...cutout, ...changes } };
+    setModelData(query.updateItem(updated), EditorHistoryType.OBJ_UPDATED, item.id);
+  };
+
+  const pointerOf = (event: React.MouseEvent): Point | undefined => {
+    const svg = svgRef.current;
+    if (!svg) return undefined;
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return undefined;
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    return { x: p.x, y: -p.y };
+  };
+
+  const insideBin = (p: Point) =>
+    Math.abs(p.x) <= binWidth / 2 && Math.abs(p.y) <= binLength / 2;
+
+  const onClick = (event: React.MouseEvent) => {
+    const p = pointerOf(event);
+    if (!p || !insideBin(p)) return;
+    const local = toLocal(item, p);
+    const round = (v: number) => Math.round(v * 10) / 10;
+    update({ fingerHoles: [...holes.positions, { x: round(local.x), y: round(local.y) }] });
+  };
+
+  const removeHole = (index: number) => {
+    update({ fingerHoles: holes.positions.filter((_, i) => i != index) });
+  };
+
+  // Floor that stays under the deepest point (organizer floor = wall thickness).
+  const top = organizer ? organizerTopOf(organizer) : undefined;
+  const minFloor = organizer?.params.wallThickness ?? 0;
+  const maxDepth = top != undefined ? Math.max(0, top - minFloor) : undefined;
+  const wanted = item.height + holes.depth;
+  const limited = maxDepth != undefined && wanted > maxDepth + 1e-6;
+
+  const margin = 6;
+  const r = holes.diameter / 2;
+
+  return (
+    <Modal isOpen={true} onClose={onClose} wide>
+      <div id="finger-hole-dialog" className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Finger holes for {item.name}</h2>
+        <p className="text-sm">
+          Click anywhere in the organizer to add a round finger hole there;
+          click a hole to remove it. Each hole goes from the top down to below
+          the pocket floor, so a finger can get beside and under the tool.
+        </p>
+        <svg
+          ref={svgRef}
+          id="finger-hole-view"
+          className="w-full max-h-[55vh] border border-black/20 dark:border-white/30 rounded-md bg-white dark:bg-black cursor-crosshair"
+          viewBox={`${-binWidth / 2 - margin} ${-binLength / 2 - margin} ${binWidth + 2 * margin} ${binLength + 2 * margin}`}
+          onClick={onClick}
+          onMouseMove={(event) => setHover(pointerOf(event))}
+          onMouseLeave={() => setHover(undefined)}
+        >
+          <rect
+            x={-binWidth / 2}
+            y={-binLength / 2}
+            width={binWidth}
+            height={binLength}
+            rx={4}
+            fill="#f1f1ef"
+            stroke="#444"
+            strokeWidth={0.6}
+          />
+          {outlines.map((it) => (
+            <path
+              key={it.id}
+              d={it.path}
+              fill={it.id == item.id ? "#c9d7e3" : "#e3e3e0"}
+              stroke={it.id == item.id ? "#1d4f7a" : "#999"}
+              strokeWidth={it.id == item.id ? 0.6 : 0.4}
+            />
+          ))}
+          {holes.positions.map((p, i) => {
+            const c = toOrganizer(item, p);
+            return (
+              <circle
+                key={i}
+                className="finger-hole"
+                cx={c.x}
+                cy={-c.y}
+                r={r}
+                fill="rgba(217,72,15,0.25)"
+                stroke="#d9480f"
+                strokeWidth={0.6}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  removeHole(i);
+                }}
+                style={{ cursor: "pointer" }}
+              />
+            );
+          })}
+          {hover && insideBin(hover) && (
+            <circle
+              cx={hover.x}
+              cy={-hover.y}
+              r={r}
+              fill="none"
+              stroke="#d9480f"
+              strokeWidth={0.4}
+              strokeDasharray="1.5 1"
+              pointerEvents="none"
+            />
+          )}
+        </svg>
+        <div className="flex flex-row flex-wrap gap-4 items-end">
+          <label className="flex flex-col text-sm">
+            Hole diameter (mm)
+            <input
+              id="hole-diameter"
+              className="border rounded px-2 py-1 w-32 bg-white dark:bg-black"
+              type="number"
+              min={2}
+              max={200}
+              step={0.5}
+              value={holes.diameter}
+              onChange={(event) => {
+                const value = Number.parseFloat(event.target.value);
+                if (Number.isFinite(value) && value > 0) update({ holeDiameter: value });
+              }}
+            />
+          </label>
+          <label className="flex flex-col text-sm">
+            Depth below the pocket floor (mm)
+            <input
+              id="hole-depth"
+              className="border rounded px-2 py-1 w-32 bg-white dark:bg-black"
+              type="number"
+              min={0}
+              max={200}
+              step={0.5}
+              value={holes.depth}
+              onChange={(event) => {
+                const value = Number.parseFloat(event.target.value);
+                if (Number.isFinite(value) && value >= 0) update({ holeDepth: value });
+              }}
+            />
+          </label>
+          <span id="finger-hole-count" className="text-sm">
+            {holes.positions.length == 0
+              ? "No finger holes yet."
+              : `${holes.positions.length} finger hole${holes.positions.length == 1 ? "" : "s"}.`}
+          </span>
+          {holes.positions.length > 0 && (
+            <Button size="medium" style="secondary" type="button" onClick={() => update({ fingerHoles: [] })}>
+              Remove all
+            </Button>
+          )}
+        </div>
+        {limited && (
+          <p id="finger-hole-floor" className="text-sm text-red">
+            The holes stop {maxDepth!.toFixed(1)} mm below the top so at least{" "}
+            {minFloor} mm of floor (the organizer&apos;s wall thickness) stays under them.
+          </p>
+        )}
+        <div className="flex flex-row justify-end">
+          <Button id="finger-hole-done" size="medium" type="button" onClick={onClose}>
+            Done
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+export default FingerHoleDialog;

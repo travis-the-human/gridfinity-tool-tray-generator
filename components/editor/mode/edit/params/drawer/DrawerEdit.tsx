@@ -117,8 +117,9 @@ const DrawerEdit = ({ item }: Props) => {
       <p className="span-all text-xs opacity-70">
         Grid area {(params.xCount * params.gridSize).toFixed(1)} ×{" "}
         {(params.yCount * params.gridSize).toFixed(1)} mm. Organizers up to{" "}
-        {maxHeightUnitsFor(params, true)} height units (with lip) fit the
-        depth.
+        {maxHeightUnitsFor(params, true) * 7} mm tall (
+        {maxHeightUnitsFor(params, true)} Gridfinity units, plus the lip) fit
+        the depth.
       </p>
     </>
   );

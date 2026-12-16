@@ -216,7 +216,7 @@ export const OutlineImageViewer = ({
           <div className="relative inline-block">
             <canvas
               className={
-                "block max-w-full max-h-[30vh] xl:max-h-[calc(100vh-15rem)] " +
+                "block max-w-full max-h-[calc(100vh-15rem)] " +
                 (imagePicker ? "cursor-crosshair" : "")
               }
               ref={canvasRef}

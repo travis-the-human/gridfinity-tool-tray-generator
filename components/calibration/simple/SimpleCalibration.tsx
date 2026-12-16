@@ -34,27 +34,27 @@ const SimpleCalibration = ({
   return (
     <>
       <SettingStepProvider settings={settings}>
-        <div className="flex flex-col gap-4 xl:flex-row flex-grow">
-          <div className="xl:w-2/3">
+        {/* Image on the left, settings on the right at every window width.
+            Both columns shrink together; below the page's minimum width the
+            page scrolls sideways instead of stacking them. */}
+        <div className="flex flex-row gap-4 flex-grow min-w-[860px]">
+          <div className="flex-[2] min-w-0">
             <OutlineImageSelector
               dictionary={dictionary}
               settings={settings}
             ></OutlineImageSelector>
             {children}
-            <div className="hidden xl:flex flex-row gap-2 mt-3">
+            <div className="flex flex-row gap-2 mt-3">
               <ExportFileButtons dictionary={dictionary}></ExportFileButtons>
             </div>
           </div>
-          <div className="xl:h-[calc(100vh-12rem)] overflow-y-auto overflow-x-hidden min-w-0 xl:w-1/3">
+          <div className="h-[calc(100vh-12rem)] min-h-[480px] overflow-y-auto overflow-x-hidden flex-[1] min-w-[320px]">
             <SimpleSettingsEditor
               dictionary={dictionary}
               settings={settings}
               onChange={handleSettingsChange}
               openDetailedSettings={openDetailedSettings}
             ></SimpleSettingsEditor>
-            <div className="xl:hidden flex flex-col md:flex-row md:gap-2 mt-2">
-              <ExportFileButtons dictionary={dictionary}></ExportFileButtons>
-            </div>
           </div>
         </div>
       </SettingStepProvider>

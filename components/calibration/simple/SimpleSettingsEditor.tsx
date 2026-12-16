@@ -11,6 +11,7 @@ import StepName from "@/lib/opencv/processor/steps/StepName";
 import CalibrationSettingStep from "./settings/CalibrationSettingStep";
 import { isQuadrilateral } from "@/lib/opencv/processor/ManualCorners";
 import TracedLineSettings from "./settings/TracedLineSettings";
+import ReferenceSwitcher from "./settings/ReferenceSwitcher";
 
 type Props = {
   dictionary: Dictionary;
@@ -49,6 +50,12 @@ const SimpleSettingsEditor = ({
           ></PreferencesModal>
         </div>
       </div>
+
+      <ReferenceSwitcher
+        dictionary={dictionary}
+        settings={settings}
+        onSettingsChange={onChange}
+      />
 
       <div>
         {!inSettings(settings).isPaperDetectionSkipped() && (

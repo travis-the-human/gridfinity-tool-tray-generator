@@ -11,6 +11,8 @@ import Gridfinity, {
 } from "./item/gridfinity/Gridfinity";
 import { defaultGridfinityParams } from "./item/gridfinity/GridfinityParams";
 import { zeroPoint } from "@/lib/Point3D";
+import { queryContourList } from "@/lib/data/contour/ContourPoints";
+import { pullPlacementOf } from "./item/contour/FingerPull";
 
 type Organizer = Item & Gridfinity;
 
@@ -34,6 +36,11 @@ const withDrawerGrid = (drawer: Item & Drawer): Item & Drawer => ({
 // Drawers were called canvases before fork 2026.12.15.
 const LEGACY_DRAWER_TYPE = "canvas";
 
+const withFingerHolesData = (data: ModelData): ModelData => {
+  const items = data.items.map(withFingerHoles);
+  return items.some((it, i) => it != data.items[i]) ? { ...data, items } : data;
+};
+
 const withDrawerType = (data: ModelData): ModelData => ({
   ...data,
   items: data.items.map((it) =>
@@ -43,9 +50,44 @@ const withDrawerType = (data: ModelData): ModelData => ({
   ),
 });
 
+// Finger pulls (slots on the outline, fork 2026.12.14) became finger holes
+// placed anywhere: each pull becomes a hole centred on the outline where the
+// pull was, with the same depth below the floor.
+const withFingerHoles = (item: Item): Item => {
+  let result = item;
+  if (item.type == ItemType.Contour && item.cutout?.fingerPulls) {
+    const { fingerPulls, pullWidth, pullReach, pullInset, pullExtraDepth, ...cutout } =
+      item.cutout;
+    let holes = cutout.fingerHoles ?? [];
+    if (!cutout.fingerHoles && fingerPulls.length > 0 && item.points.length > 0) {
+      const outer = queryContourList(item.points).findLargestContourOf().contour.points;
+      holes = fingerPulls.map((it) => pullPlacementOf(outer, it).edge);
+    }
+    void pullReach;
+    void pullInset;
+    result = {
+      ...item,
+      cutout: {
+        ...cutout,
+        fingerHoles: holes,
+        holeDiameter: cutout.holeDiameter ?? pullWidth,
+        holeDepth: cutout.holeDepth ?? pullExtraDepth,
+      },
+    } as Item;
+  }
+  if ("items" in result && Array.isArray((result as any).items)) {
+    const items = (result as any).items as Item[];
+    const migrated = items.map(withFingerHoles);
+    if (migrated.some((it, i) => it != items[i])) {
+      result = { ...result, items: migrated } as Item;
+    }
+  }
+  return result;
+};
+
 export const migrateModelData = (input: ModelData): ModelData => {
   if (!input?.items) return input;
-  const data = withDrawerType(input);
+  const data = withFingerHolesData(withDrawerType(input));
   if (isProject(data)) {
     return {
       ...data,

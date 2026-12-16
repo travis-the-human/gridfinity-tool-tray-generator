@@ -1,4 +1,4 @@
-import { Shape3D } from "replicad";
+import { makeBox, Shape3D } from "replicad";
 import ItemType from "./model/ItemType";
 import ModelData from "./model/ModelData";
 import Item from "./model/Item";
@@ -19,6 +19,9 @@ import {
 import Baseplate from "./model/item/baseplate/Baseplate";
 import { baseplateLayoutOf } from "./model/item/baseplate/BaseplateLayout";
 import { drawBaseplatePiece } from "./draw/Baseplate";
+import { drawFingerHoles } from "./draw/Cutout";
+import BooleanOperation from "./model/BooleanOperation";
+import { organizerTopOf } from "./model/item/gridfinity/Gridfinity";
 
 type Organizer = Item & Gridfinity;
 
@@ -68,16 +71,36 @@ const processItems = (items: Item[]) => {
 
 // The bin with every child applied in order (cutouts cut, raised items
 // fused), in the organizer's own frame.
+//
+// Nothing cuts deeper than the floor: every cutting tool is trimmed so at
+// least the organizer's wall thickness of floor stays under it.
 const organizerModelOf = (organizer: Organizer): ReplicadModelData => {
   let result = drawItem(organizer) as Shape3D;
+  const floor = Math.max(0, organizer.params.wallThickness ?? 0);
+  const keepFloor = (tool: Shape3D): Shape3D => {
+    const [[, , zMin]] = tool.boundingBox.bounds;
+    if (zMin >= floor - 1e-6) return tool;
+    const top = organizerTopOf(organizer) + 1000;
+    const span = 10000;
+    return tool.intersect(makeBox([-span, -span, floor], [span, span, top])) as Shape3D;
+  };
   (organizer.items ?? []).forEach((child) => {
     const model = modelOf(child);
+    const cuts =
+      child.booleanOperation == undefined ||
+      child.booleanOperation == BooleanOperation.CUT;
     if (model) {
       result = processBooleanOperation(
         result,
-        model as Shape3D,
+        cuts ? keepFloor(model as Shape3D) : (model as Shape3D),
         child.booleanOperation
       ) as Shape3D;
+    }
+    if (child.type == ItemType.Contour && child.cutout && cuts) {
+      drawFingerHoles(child.height, child.cutout).forEach((hole) => {
+        const placed = translateModel(rotateModel(hole, child), child) as Shape3D;
+        result = result.cut(keepFloor(placed)) as Shape3D;
+      });
     }
   });
   return result;

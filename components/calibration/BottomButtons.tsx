@@ -37,15 +37,8 @@ const BottomButtons = ({
           <label className="cursor-pointer">{calibrationStrings.rerun}</label>
         </Button>
       )}
-      <Button onClick={() => onClose()} className="xl:max-w-[50%]">
-        <label className="cursor-pointer xl:hidden">
-          {simpleMode
-            ? autoRerun
-              ? calibrationStrings.saveAndClose
-              : calibrationStrings.close
-            : calibrationStrings.done}
-        </label>
-        <label className="cursor-pinter hidden xl:block">
+      <Button onClick={() => onClose()} className="max-w-[50%]">
+        <label className="cursor-pointer">
           {simpleMode
             ? calibrationStrings.saveAndClose
             : calibrationStrings.done}

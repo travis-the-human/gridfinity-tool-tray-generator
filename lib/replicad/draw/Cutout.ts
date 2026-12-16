@@ -4,17 +4,16 @@ import ContourPoints, {
   queryContourList,
 } from "@/lib/data/contour/ContourPoints";
 import CutoutParams, {
-  fingerPullSettingsOf,
+  fingerHoleSettingsOf,
 } from "../model/item/contour/CutoutParams";
-import { pullPlacementOf } from "../model/item/contour/FingerPull";
+import { offsetPolygon } from "./PolygonOffset";
 import {
-  offsetPolygon,
-  perimeterOf,
-  resampleClosed,
-  slotPolygon,
-  startingNear,
-  unionPolygons,
-} from "./PolygonOffset";
+  counterClockwise,
+  densifyClosed,
+  outwardNormals,
+  simplifyClosed,
+  widenedOutline,
+} from "./ChamferOutline";
 
 // Tools reach this far above the top face, so the cut never leaves a
 // paper-thin skin where faces would otherwise coincide.
@@ -49,47 +48,25 @@ const outlinesOf = (contourPoints: ContourPoints[]) => {
   return { outerPoints: outer.points, holePoints: holes.map((it) => it.points) };
 };
 
-// Finger pulls: slots across the pocket edge, deeper than the floor, so a
-// finger can get beside and under the tool. Each is a rounded slot centred
-// on the outline (grown by the clearance), reaching `reach` outside and
-// `inset` inside. Returned as 2D outlines: they are merged into the pocket
-// outline (so they get the lead-in chamfer too) and extended below the
-// floor separately.
-const fingerPullSlotsOf = (outerPoints: Point[], params: CutoutParams): Point[][] => {
-  const pulls = fingerPullSettingsOf(params);
-  if (pulls.positions.length == 0 || pulls.width <= 0) return [];
-  const length = Math.max(pulls.width, pulls.reach + pulls.inset);
-  const shift = (pulls.reach - pulls.inset) / 2;
-  return pulls.positions.map((position) => {
-    const { edge, normal } = pullPlacementOf(outerPoints, position);
-    const center = {
-      x: edge.x + normal.x * (params.clearance + shift),
-      y: edge.y + normal.y * (params.clearance + shift),
-    };
-    return slotPolygon(center, normal, length, pulls.width);
-  });
-};
-
-const sectionCountFor = (points: Point[]) =>
-  Math.min(900, Math.max(160, Math.round(perimeterOf(points) / 0.5)));
-
-// Pocket with a 45° lead-in chamfer, as one ruled loft through the pocket
-// outline at the bottom, at the start of the chamfer, and widened just above
-// the top. A loft needs sections with the same number of edges; offsetting
-// adds round corners, so both outlines are resampled to the same count.
+// Pocket with a 45° lead-in chamfer, as one ruled loft through three copies
+// of the pocket outline: at the bottom, where the chamfer starts, and widened
+// just above the top. The widened copy moves every point straight out along
+// its normal (see ChamferOutline), so point i of each copy lines up with
+// point i of the others and the loft cannot twist. In narrow gaps the chamfer
+// gets smaller instead of folding over itself.
 const chamferedPocketOf = (
   pocket: Point[],
   height: number,
   chamferSize: number
-): Shape3D => {
+): Shape3D | undefined => {
   const chamfer = Math.min(chamferSize, height);
-  const count = sectionCountFor(pocket);
-  const bottom = resampleClosed(pocket, count);
-  const top = startingNear(
-    resampleClosed(offsetPolygon(pocket, chamfer + OVERSHOOT), count),
-    bottom[0]
-  );
-  const bottomOutline = drawContour(bottom);
+  // Fewer, longer edges: a traced outline has a point every fraction of a
+  // millimetre, and each edge becomes a face.
+  const base = counterClockwise(densifyClosed(simplifyClosed(pocket, 0.08), 2.5));
+  const normals = outwardNormals(base, 1.5);
+  const top = widenedOutline(base, normals, chamfer + OVERSHOOT);
+  if (!top) return undefined;
+  const bottomOutline = drawContour(base);
   const sections = [
     bottomOutline.sketchOnPlane("XY", -chamfer),
     drawContour(top).sketchOnPlane("XY", OVERSHOOT),
@@ -113,9 +90,7 @@ export const drawCutout = (
   params: CutoutParams
 ): Shape3D => {
   const { outerPoints, holePoints } = outlinesOf(contourPoints);
-  const slots = fingerPullSlotsOf(outerPoints, params);
-  const outline = offsetPolygon(outerPoints, params.clearance);
-  const pocket = slots.length > 0 ? unionPolygons([outline, ...slots]) : outline;
+  const pocket = offsetPolygon(outerPoints, params.clearance);
   const outerWithClearance = drawContour(pocket);
   // Islands shrink by the clearance; one that vanishes is dropped.
   const islands = holePoints
@@ -123,18 +98,18 @@ export const drawCutout = (
     .filter((it) => it.length >= 3)
     .map(drawContour);
 
-  let tool: Shape3D;
+  let tool: Shape3D | undefined;
   if (params.chamfer > 0) {
     tool = chamferedPocketOf(pocket, height, params.chamfer);
-  } else {
+  }
+  if (!tool) {
     tool = outerWithClearance
-      .sketchOnPlane("XY")
-      .extrude(height)
-      .translateZ(-height) as Shape3D;
+      .sketchOnPlane("XY", -height)
+      .extrude(height + OVERSHOOT) as Shape3D;
   }
 
   islands.forEach((island) => {
-    tool = tool.cut(
+    tool = tool!.cut(
       island
         .sketchOnPlane("XY", -height - 1)
         .extrude(height + OVERSHOOT + 2) as Shape3D
@@ -150,19 +125,24 @@ export const drawCutout = (
       .extrude(depth + OVERSHOOT) as Shape3D;
     tool = tool.fuse(notch);
   }
-
-  // The finger pulls go deeper than the floor: one prism per slot, from
-  // below the floor to a little above it (overlapping the pocket).
-  const extraDepth = fingerPullSettingsOf(params).extraDepth;
-  if (slots.length > 0 && extraDepth > 0) {
-    const below = slots
-      .map((slot) =>
-        drawContour(slot)
-          .sketchOnPlane("XY", -height - extraDepth)
-          .extrude(extraDepth + 0.5) as Shape3D
-      )
-      .reduce((all, prism) => all.fuse(prism));
-    tool = tool.fuse(below);
-  }
   return tool;
+};
+
+// Finger holes of a cutout, in the cutout's own frame: round holes from just
+// above the organizer top down to `holeDepth` below the pocket floor. They
+// are cut from the organizer separately (they may sit outside the pocket).
+export const drawFingerHoles = (
+  height: number,
+  params: CutoutParams
+): Shape3D[] => {
+  const holes = fingerHoleSettingsOf(params);
+  if (holes.positions.length == 0 || holes.diameter <= 0) return [];
+  const depth = height + holes.depth;
+  return holes.positions.map(
+    (it) =>
+      drawCircle(holes.diameter / 2)
+        .translate(it.x, it.y)
+        .sketchOnPlane("XY", -depth)
+        .extrude(depth + OVERSHOOT) as Shape3D
+  );
 };

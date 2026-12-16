@@ -17,6 +17,7 @@ import {
   toImagePixels,
 } from "../ManualCorners";
 import { contourShapeOf } from "../../util/contours/Drawing";
+import { findBrightPaper } from "../BrightPaper";
 
 interface ContourResult {
   index: number;
@@ -52,7 +53,11 @@ const findPaperOutline: Process<FindPaperOutlineSettings> = async (
   );
 
   if (possibleOutlines.length == 0) {
-    return { errorMessage: PAPER_NOT_FOUND_MESSAGE };
+    imageContours.delete();
+    // Edges not found (e.g. white paper on light wood): look for the bright,
+    // colourless sheet instead.
+    const fallback = await brightPaperOutline(image, previous);
+    return fallback ?? { errorMessage: PAPER_NOT_FOUND_MESSAGE };
   }
 
   const filteredOutlines = settings.filterSimilarOutlines
@@ -89,11 +94,20 @@ const manualPaperOutline = async (
 ): Promise<ProcessFunctionResult> => {
   let corners = toImagePixels(settings.manualCorners, image.cols, image.rows);
   if (settings.refineManualCorners) {
-    const gray = await previous.intermediateImageOf(StepName.GRAY_SCALE);
+    // The gray image is missing when only part of the pipeline is rerun and
+    // the cache has none; the corners are then used as picked.
+    let gray: cv.Mat | undefined;
     try {
-      corners = refineCorners(gray, corners);
-    } finally {
-      gray.delete();
+      gray = await previous.intermediateImageOf(StepName.GRAY_SCALE);
+    } catch {
+      gray = undefined;
+    }
+    if (gray) {
+      try {
+        corners = refineCorners(gray, corners);
+      } finally {
+        gray.delete();
+      }
     }
   }
   corners = orderReferenceCorners(corners);
@@ -104,6 +118,30 @@ const manualPaperOutline = async (
     .withStrokeWidth(Math.max(2, Math.round(image.cols / 400)))
     .drawImageOfSize(image.size());
   return { image: result, contours: [{ outline }] };
+};
+
+const brightPaperOutline = async (
+  image: cv.Mat,
+  previous: PreviousData
+): Promise<ProcessFunctionResult | undefined> => {
+  let color: cv.Mat | undefined;
+  try {
+    color = await previous.intermediateImageOf(StepName.RESIZE_IMAGE);
+  } catch {
+    return undefined;
+  }
+  try {
+    if (color.cols != image.cols || color.rows != image.rows) return undefined;
+    const found = findBrightPaper(color);
+    if (!found) return undefined;
+    const corners = orderReferenceCorners(found);
+    const result = contourShapeOf([{ points: corners }])
+      .withStrokeWidth(Math.max(2, Math.round(image.cols / 400)))
+      .drawImageOfSize(image.size());
+    return { image: result, contours: [{ outline: { points: corners } }] };
+  } finally {
+    color.delete();
+  }
 };
 
 const paperOutlineThreshold = (image: cv.Mat) => {

@@ -40,7 +40,7 @@ export const AdvancedSettingsEditor = ({
   };
 
   return (
-    <div className="xl:w-1/2">
+    <div className="w-1/2 min-w-0">
       <h2 className="text-center p-2 w-full">
         {dictionary.calibration.settings}
       </h2>

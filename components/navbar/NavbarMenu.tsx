@@ -22,13 +22,13 @@ const NavbarMenu = ({ dictionary }: Props) => {
   };
 
   return (
-    <div className="border-b-4 xl:border-b border-black dark:border-white bg-white dark:bg-black">
-      <ul className="list-image-none flex flex-col xl:flex-row xl:items-center xl:px-4">
+    <div className="border-b border-black dark:border-white bg-white dark:bg-black">
+      <ul className="list-image-none flex flex-row items-center px-4 whitespace-nowrap">
         {paths.map((it) => {
           return (
             <li
               key={it.path}
-              className={`cursor-pointer mx-1 px-3 py-4 xl:py-2 ${
+              className={`cursor-pointer mx-1 px-3 py-2 ${
                 pathname == it.path ? "underline" : ""
               }`}
               onClick={onNavigation(it)}

@@ -60,8 +60,8 @@ export const AdvancedCalibration = ({ dictionary, children }: Props) => {
         onDataChange={handleDataChange}
       ></ImageSelector>
 
-      <div className="mt-2 flex flex-col gap-2 xl:flex-row flex-grow">
-        <div className="xl:w-1/2">
+      <div className="mt-2 flex flex-row gap-2 flex-grow min-w-[860px]">
+        <div className="w-1/2 min-w-0">
           <StepImage currentStep={currentStep}></StepImage>
           {children}
         </div>

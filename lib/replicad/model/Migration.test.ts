@@ -119,4 +119,24 @@ describe("canvas to drawer", () => {
     expect(migrated.items.map((it) => it.type)).toEqual([ItemType.Drawer, ItemType.Drawer]);
     expect(migrated.items.map((it) => it.name)).toEqual(["Drawer", "Top drawer"]);
   });
+
+  test("finger pulls become finger holes on the outline", () => {
+    const contour = {
+      id: "c",
+      type: ItemType.Contour,
+      name: "Cutout",
+      points: [{ points: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }] }],
+      height: 5,
+      offset: { x: 0, y: 0 },
+      cutout: { clearance: 0.5, chamfer: 1, fingerNotch: false, notchDiameter: 20, notchOffsetX: 0, notchOffsetY: 0, notchDepth: 0, fingerPulls: [0], pullWidth: 18, pullExtraDepth: 3 },
+    } as any;
+    const organizer = { ...gridfinityItemOf(defaultGridfinityParams()), items: [contour] };
+    const drawer = drawerItemOf(defaultDrawerParams(), [organizer]);
+    const migrated = migrateModelData({ items: [drawer] } as any) as any;
+    const cutout = migrated.items[0].items[0].items[0].cutout;
+    expect(cutout.fingerPulls).toBeUndefined();
+    expect(cutout.fingerHoles).toEqual([{ x: 0, y: 0 }]);
+    expect(cutout.holeDiameter).toBe(18);
+    expect(cutout.holeDepth).toBe(3);
+  });
 });

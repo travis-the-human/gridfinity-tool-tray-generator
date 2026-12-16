@@ -17,6 +17,8 @@ let cacheableSteps = [
   StepName.INPUT,
   StepName.RESIZE_IMAGE,
   StepName.BILATERAL_FILTER,
+  // Needed to refine hand-picked paper corners when only the corner step is rerun.
+  StepName.GRAY_SCALE,
   StepName.BLUR,
   StepName.FIND_PAPER_OUTLINE,
   StepName.EXTRACT_PAPER,

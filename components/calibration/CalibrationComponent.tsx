@@ -123,7 +123,7 @@ const CalibrationComponent = ({ dictionary }: Props) => {
   }, [saveAndClose, simpleMode]);
 
   const largeScreenErrorMessage = (
-    <div className="hidden xl:block ml-4 mt-2">
+    <div className="ml-4 mt-2">
       {errorMessage && (
         <ErrorMessage className="" text={errorMessage}></ErrorMessage>
       )}
@@ -133,12 +133,7 @@ const CalibrationComponent = ({ dictionary }: Props) => {
   return (
     <>
       <ContextDetailsName></ContextDetailsName>
-      <div className="xl:hidden">
-        {errorMessage && (
-          <ErrorMessage className="mb-2" text={errorMessage}></ErrorMessage>
-        )}
-      </div>
-      <div className="flex flex-col h-[calc(100vh-5.9rem)] xl:h-[calc(100vh-9.9rem)]">
+      <div className="flex flex-col h-[calc(100vh-9.9rem)] min-h-[520px]">
         <div className="flex-grow overflow-auto mb-auto">
           {simpleMode && detailsContext && (
             <>

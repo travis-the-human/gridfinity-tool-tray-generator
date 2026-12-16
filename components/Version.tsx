@@ -2,7 +2,7 @@ import packageJson from "../package.json"; // Adjust path as needed
 
 const Version = () => {
   return (
-    <div className="ml-auto mr-4 mb-2 xl:my-auto">
+    <div className="ml-auto mr-4 my-auto">
       <a href="/changelog">
         <label className="text-base cursor-pointer">
           Version: {packageJson.version} · fork {packageJson.forkVersion}

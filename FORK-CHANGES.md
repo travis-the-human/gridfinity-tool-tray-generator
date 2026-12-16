@@ -242,6 +242,16 @@ image.
    hover highlight, click in image). Traced Line settings have help tips, show the detected marker
    colour, prefill it, and offer an eyedropper; colour detection ignores tinted paper.
 
+8. **Pocket geometry, finger holes, layout** (fork 2026.12.15): the chamfer loft's widened outline
+   moves each point along its own normal, limited in narrow gaps and inside bends, so it can't
+   twist (`lib/replicad/draw/ChamferOutline.ts`); outlines are simplified first. Cutting tools are
+   trimmed so the floor keeps the organizer's wall thickness (`ModelProcessor`). Finger pulls became
+   round finger holes placed anywhere from a pop-up (`FingerHoleDialog`), migrated on load.
+   Organizer heights entered in mm, magnet/screw as diameters. Calibration page: reference switch
+   with a corner-picking pop-up (`ReferenceSwitcher`), bright-paper fallback detection
+   (`BrightPaper.ts`), plain photo while using the eyedropper, side-by-side layout at all widths.
+   Full menu bar always; whole buttons show the pointer cursor.
+
 ## Files changed
 
 New (editor): `lib/replicad/model/item/canvas/` (Canvas, CanvasLayout),

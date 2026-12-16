@@ -1,7 +1,7 @@
 "use client";
 
 import { Dictionary } from "@/app/dictionaries";
-import React, { ChangeEvent } from "react";
+import React, { ChangeEvent, useState } from "react";
 import TransformEdit from "../TransformEdit";
 import EditField from "../../../EditField";
 import BooleanOperationEdit from "../BooleanOperationEdit";
@@ -12,12 +12,13 @@ import CutoutParams, {
   defaultCutoutParams,
 } from "@/lib/replicad/model/item/contour/CutoutParams";
 import BooleanOperation from "@/lib/replicad/model/BooleanOperation";
-import FingerPullEdit from "./FingerPullEdit";
-import { fingerPullSettingsOf } from "@/lib/replicad/model/item/contour/CutoutParams";
+import FingerHoleDialog from "./FingerHoleDialog";
+import { fingerHoleSettingsOf } from "@/lib/replicad/model/item/contour/CutoutParams";
+import Button from "@/components/Button";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ItemType from "@/lib/replicad/model/ItemType";
-import { gridfinityHeightOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import Gridfinity, { organizerTopOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 
 type Props = {
   dictionary: Dictionary;
@@ -40,16 +41,16 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
   const hasShell = !!item.modifications && item.modifications.length > 0;
   const cutout = item.cutout;
   const { modelData } = useModelDataContext();
-  // Solid left under the deepest point of the finger pulls; organizers are
-  // solid from their base (z = 0) to their top.
+  const [holesOpen, setHolesOpen] = useState(false);
+  // The organizer floor never gets thinner than its wall thickness: deeper
+  // pockets and finger holes are cut short (see ModelProcessor).
   const parentId = forModelData(modelData).findParentId(item.id);
   const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
-  const floorLeft =
-    cutout && parent?.type == ItemType.Gridfinity
-      ? gridfinityHeightOf(modelData, parentId!) -
-        item.height -
-        fingerPullSettingsOf(cutout).extraDepth
-      : undefined;
+  const organizer = parent?.type == ItemType.Gridfinity ? (parent as Item & Gridfinity) : undefined;
+  const minFloor = organizer?.params.wallThickness ?? 0;
+  const maxDepth = organizer ? Math.max(0, organizerTopOf(organizer) - minFloor) : undefined;
+  const depthLimited = isPocket && maxDepth != undefined && item.height > maxDepth + 1e-6;
+  const holes = cutout ? fingerHoleSettingsOf(cutout) : undefined;
 
   const updateCutout = (changes: Partial<CutoutParams>) => {
     onItemChange({ ...item, cutout: { ...(cutout ?? defaultCutoutParams()), ...changes } });
@@ -87,6 +88,12 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
         name={"height"}
         numberRange={{ min: 0.1, max: 1000, step: 0.1 }}
       ></EditField>
+      {depthLimited && (
+        <p id="depth-limited" className="span-all text-sm text-red">
+          Cut to {maxDepth!.toFixed(1)} mm deep so {minFloor} mm of floor (the
+          organizer&apos;s wall thickness) stays under the pocket.
+        </p>
+      )}
 
       {isPocket && !hasShell && (
         <>
@@ -114,6 +121,10 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
                 numberRange={{ min: 0, max: 20, step: 0.1 }}
                 tooltip="45° chamfer around the top edge of the pocket, so the tool drops in easily. 0 = none."
               ></EditField>
+              {/* The old centre notch is only shown on cutouts that use it;
+                  finger holes replace it. */}
+              {cutout.fingerNotch && (
+              <>
               <h4 className="span-all mt-1 opacity-70">Finger notch</h4>
               <CheckboxField
                 value={cutout.fingerNotch}
@@ -157,13 +168,28 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
                   ></EditField>
                 </>
               )}
-              <h4 className="span-all mt-1 opacity-70">Finger pulls</h4>
-              <FingerPullEdit
-                item={item}
-                cutout={cutout}
-                floorLeft={floorLeft}
-                onChange={updateCutout}
-              ></FingerPullEdit>
+              </>
+              )}
+              <h4 className="span-all mt-1 opacity-70">Finger holes</h4>
+              <div className="span-all text-sm" style={{ display: "flex", flexDirection: "row", gap: "0.75rem", alignItems: "center" }}>
+                <span id="finger-hole-summary">
+                  {holes && holes.positions.length > 0
+                    ? `${holes.positions.length} hole${holes.positions.length == 1 ? "" : "s"}, ${holes.diameter} mm across, ${holes.depth} mm below the floor`
+                    : "None"}
+                </span>
+                <Button
+                  id="place-finger-holes"
+                  size="medium"
+                  style="secondary"
+                  type="button"
+                  onClick={() => setHolesOpen(true)}
+                >
+                  Place finger holes…
+                </Button>
+              </div>
+              {holesOpen && (
+                <FingerHoleDialog itemId={item.id} onClose={() => setHolesOpen(false)} />
+              )}
             </>
           )}
         </>

@@ -68,11 +68,11 @@ const EditorComponent = ({ dictionary }: Props) => {
         </div>
       </div>
 
-      <div className="flex flex-col xl:flex-row gap-2 flex-1 min-h-0">
+      <div className="flex flex-row gap-2 flex-1 min-h-0">
         {sidebar && (
           <aside
             id="editor-sidebar"
-            className="xl:w-64 shrink-0 max-h-48 xl:max-h-none overflow-auto border border-black/20 dark:border-white/30 rounded-md"
+            className="w-64 shrink-0 overflow-auto border border-black/20 dark:border-white/30 rounded-md"
           >
             {sidebar()}
           </aside>
