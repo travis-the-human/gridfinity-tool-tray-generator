@@ -1,4 +1,43 @@
-# Outline App
+# Gridfinity Tool Tray Generator
+
+Photograph or trace your tools, and get 3D-printable [Gridfinity](https://gridfinity.xyz/) organizers with a pocket for each tool.
+
+**Live site:** https://travis-the-human.github.io/gridfinity-tool-tray-generator/
+
+This is a fork of [Outline App](https://github.com/georgslazdans/outline-app) by Georgs Lazdans ([outline.georgs.lv](https://outline.georgs.lv/)). Everything runs in your browser: photos, outlines and projects are stored locally in your browser and never uploaded.
+
+## What this fork adds
+
+- **Calibration** beyond a single sheet: large printed calibration sheets, cutting mats and printed grids (automatic grid detection), flatbed scans, and picking the 4 paper corners by hand with a magnifier.
+- **Hand-traced outlines**: trace around a tool with a marker, then follow the line by colour. Draw, erase and redraw parts of the outline with line, pencil and eraser tools; close gaps to pocket areas such as the space between pliers jaws.
+- **Projects with drawers, organizers and cutouts**: lay out several organizers in a drawer, with baseplates, dimension labels, renaming and straightening tools to X/Y.
+- **Pockets made for real use**: lead-in chamfers, a floor never thinner than the wall, round finger holes anywhere around a tool, sizes in mm.
+- **Printer-bed splitting**: organizers and baseplates larger than your printer are split automatically.
+
+See the in-app [changelog](app/changelog/page.mdx) for every release and [FORK-CHANGES.md](FORK-CHANGES.md) for technical notes.
+
+This fork was developed with [Claude](https://claude.ai) (Anthropic), which wrote the code changes at the direction of the repository owner.
+
+## License
+
+AGPL-3.0, like the original. See [LICENSE](LICENSE).
+
+## Run it locally
+
+Requirements: [Node.js](https://nodejs.org/) 20 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000. `npm run build` creates the static site in `out/`.
+
+The live site is built and published to GitHub Pages by `.github/workflows/pages.yml` on every push to `develop`.
+
+---
+
+## About the original Outline App
 
 This is a app that creates an outline from an image using OpenCv and allows to create a Gridfinity box using the built in editor. This is available online [here](https://outline.georgs.lv/)
 
@@ -64,9 +103,9 @@ npm run build
 npm run start
 ```
 
-## Support Me
+## Support the original author
 
-If you find this project useful, consider supporting me on Ko-Fi.
+If you find this project useful, consider supporting Georgs Lazdans, who wrote the original Outline App, on Ko-Fi.
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/L3L41134QC)
 

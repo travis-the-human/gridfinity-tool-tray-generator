@@ -13,6 +13,7 @@ import {
 import { cellsFittingDrawer } from "@/lib/replicad/model/item/drawer/Drawer";
 import { loadBed } from "../mode/edit/params/gridfinity/PrinterBedSplit";
 import { drawersOf } from "../ActiveDrawer";
+import { withBasePath } from "@/lib/utils/BasePath";
 
 type Fields = {
   name: string;
@@ -236,7 +237,7 @@ const NewDrawerDialog = () => {
               Cancel
             </button>
           ) : (
-            <a href="/projects" className="px-3 py-1 rounded-md border border-black dark:border-white">
+            <a href={withBasePath("/projects")} className="px-3 py-1 rounded-md border border-black dark:border-white">
               Back to projects
             </a>
           )}

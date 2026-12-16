@@ -1,5 +1,6 @@
 import opencascade from "replicad-opencascadejs";
 import { loadFont, setOC } from "replicad";
+import { withBasePath } from "@/lib/utils/BasePath";
 
 let initialized = false;
 
@@ -8,11 +9,11 @@ const initializedPromise = new Promise<void>(async (resolve) => {
     resolve();
   } else {
     const OC = await opencascade({
-      locateFile: () => "/replicad_single.wasm",
+      locateFile: () => withBasePath("/replicad_single.wasm"),
     });
 
     setOC(OC);
-    await loadFont("/fonts/Roboto-Regular.ttf");
+    await loadFont(withBasePath("/fonts/Roboto-Regular.ttf"));
     initialized = true;
     resolve();
   }

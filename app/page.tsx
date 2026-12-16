@@ -3,6 +3,7 @@ import { getDictionary } from "./dictionaries";
 import wrenchPic from "./wrench_with_outline.png";
 import Upload from "@/components/image/Upload";
 import ExportedImage from "next-image-export-optimizer";
+import { BASE_PATH, withBasePath } from "@/lib/utils/BasePath";
 
 export default async function Home() {
   const dictionary = await getDictionary("en");
@@ -17,6 +18,7 @@ export default async function Home() {
             <ExportedImage
               className="object-contain"
               src={wrenchPic}
+              basePath={BASE_PATH}
               alt={dictionary.pictureAlt}
               priority
               fill
@@ -26,7 +28,7 @@ export default async function Home() {
         <Upload dictionary={dictionary}></Upload>
 
         <div className="w-full mt-8 flex">
-          <a href="/editor" className="w-full max-w-[50vh] mx-auto">
+          <a href={withBasePath("/editor")} className="w-full max-w-[50vh] mx-auto">
             <Button className="">
               <label>{dictionary.createModel}</label>
             </Button>
@@ -35,7 +37,7 @@ export default async function Home() {
       </div>
 
       <p className="mt-6 text-center">
-        <a href="/instructions#quick-start">{dictionary.learnMore}</a>
+        <a href={withBasePath("/instructions#quick-start")}>{dictionary.learnMore}</a>
       </p>
     </>
   );

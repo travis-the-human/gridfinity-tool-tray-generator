@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import Navbar from "@/components/navbar/Navbar";
 import MainContainer from "@/components/MainContainer";
 import { ErrorProvider } from "@/components/error/ErrorContext";
+import { withBasePath } from "@/lib/utils/BasePath";
 
 const IndexedDbContext = dynamic(() => import("@/db/IndexedDbContext"), {
   ssr: false,
@@ -17,7 +18,7 @@ const DetailsProvider = dynamic(() => import("@/context/DetailsContext"), {
 export const metadata: Metadata = {
   title: "Outline App",
   description: "Create SVG paths from images",
-  manifest: "/manifest.json",
+  manifest: withBasePath("/manifest.json"),
 };
 
 export default async function RootLayout({
