@@ -260,6 +260,12 @@ image.
    rectangle) and placed along the organizer's long side; 15° rotation snap. Finger hole markers in the
    edit view, chamfered finger holes. Rename action, zoom-all button, no camera refit on selection.
 
+10. **Drawing tools** (fork 2026.12.17): strokes are polylines with a kind (line / pencil / eraser,
+    `lib/opencv/trace/InkStroke.ts`; older two-point strokes still load). `InkDrawOverlay` draws
+    and edits them over the calibration image (end handles, selection, brush cursor); the Traced
+    Line settings register it through `inkEditor` in `ResultContext`. `TraceInk` applies the
+    strokes in order. A new upload starts with no strokes or removed holes.
+
 ## Files changed
 
 New (editor): `lib/replicad/model/item/canvas/` (Canvas, CanvasLayout),

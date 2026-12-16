@@ -13,6 +13,21 @@ import StepResult, {
 } from "@/lib/opencv/StepResult";
 import { useDetails } from "@/context/DetailsContext";
 import StepName from "@/lib/opencv/processor/steps/StepName";
+import { InkStroke, InkTool } from "@/lib/opencv/trace/InkStroke";
+
+// Drawing on the traced outline: set by the Traced Line settings while that
+// step is open, drawn and edited by the overlay on the calibration image.
+export type InkEditor = {
+  tool?: InkTool;
+  // Width of the active tool, mm.
+  widthMm: number;
+  // Image pixels per mm of the squared-up page.
+  pixelsPerMm?: number;
+  strokes: InkStroke[];
+  onChange: (strokes: InkStroke[]) => void;
+  selected?: number;
+  onSelect: (index?: number) => void;
+};
 
 type ResultContextType = {
   stepResults: StepResult[];
@@ -36,6 +51,8 @@ type ResultContextType = {
   // The eyedropper wants the plain photo shown while picking; drawing on the
   // outline keeps the current image.
   imagePickerPlain: boolean;
+  inkEditor?: InkEditor;
+  setInkEditor: (editor?: InkEditor) => void;
 };
 
 const ResultContext = createContext<ResultContextType | undefined>(undefined);
@@ -59,6 +76,7 @@ export const ResultProvider = ({ children }: { children: ReactNode }) => {
     setImagePickerState(() => picker);
     setImagePickerPlain(!!picker && plainPhoto);
   };
+  const [inkEditor, setInkEditor] = useState<InkEditor>();
   const [paperOutlineImages, setPaperOutlineImages] = useState<ArrayBuffer[]>([]);
   const [objectOutlineImages, setObjectOutlineImages] = useState<ArrayBuffer[]>(
     []
@@ -102,6 +120,8 @@ export const ResultProvider = ({ children }: { children: ReactNode }) => {
         imagePicker,
         setImagePicker,
         imagePickerPlain,
+        inkEditor,
+        setInkEditor,
       }}
     >
       {children}

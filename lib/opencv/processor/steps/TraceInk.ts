@@ -14,6 +14,7 @@ import {
   defaultTraceInkSettings,
   inkMaskOf,
 } from "../../trace/TracedLine";
+import { isEraseStroke, strokePointsOf } from "../../trace/InkStroke";
 
 export const markerTypeOptionsFor = (dictionary: any) =>
   Options.of(MarkerType).withTranslation(dictionary, "markerType");
@@ -41,17 +42,20 @@ const traceInk: Process<TraceInkSettings> = async (
   }
   const pixelsPerMm = pixelsPerMmOfPaper(image, previous);
   const mask = inkMaskOf(image, settings, pixelsPerMm);
-  // Lines drawn by hand go on top of the traced ink.
+  // Strokes drawn by hand, in order: lines and pencil add ink, the eraser
+  // removes it (thick cv.line segments have round ends).
   (settings.strokes ?? []).forEach((stroke) => {
     const thickness = Math.max(1, Math.round(stroke.width * pixelsPerMm));
-    cv.line(
-      mask,
-      new cv.Point(Math.round(stroke.a.x * mask.cols), Math.round(stroke.a.y * mask.rows)),
-      new cv.Point(Math.round(stroke.b.x * mask.cols), Math.round(stroke.b.y * mask.rows)),
-      new cv.Scalar(stroke.erase ? 0 : 255),
-      thickness,
-      cv.LINE_8
+    const color = new cv.Scalar(isEraseStroke(stroke) ? 0 : 255);
+    const points = strokePointsOf(stroke).map(
+      (p) => new cv.Point(Math.round(p.x * mask.cols), Math.round(p.y * mask.rows))
     );
+    if (points.length == 1) {
+      cv.circle(mask, points[0], Math.max(1, Math.round(thickness / 2)), color, -1, cv.LINE_8);
+    }
+    for (let i = 1; i < points.length; i++) {
+      cv.line(mask, points[i - 1], points[i], color, thickness, cv.LINE_8);
+    }
   });
   return { image: mask };
 };

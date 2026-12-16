@@ -13,6 +13,7 @@ import ContourPoints from "@/lib/data/contour/ContourPoints";
 import { useUserPreference } from "@/lib/preferences/useUserPreference";
 import UserPreference from "@/lib/preferences/UserPreference";
 import { decodePngToImageData } from "@/lib/utils/ImagePng";
+import InkDrawOverlay from "./InkDrawOverlay";
 
 type Props = {
   className?: string;
@@ -97,7 +98,7 @@ export const OutlineImageViewer = ({
   canMeasure = true,
 }: Props) => {
   const [drawOutline, setDrawOutline] = useState(true);
-  const { imagePicker, setImagePicker } = useResultContext();
+  const { imagePicker, setImagePicker, inkEditor } = useResultContext();
   const [measureMode, setMeasureMode] = useState(false);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -195,7 +196,10 @@ export const OutlineImageViewer = ({
 
   return (
     <div className={`relative ${className ?? ""}`}>
-      <TransformWrapper panning={{ velocityDisabled: true }}>
+      <TransformWrapper
+        panning={{ velocityDisabled: true, excluded: ["ink-editing", "ink-handle"] }}
+        doubleClick={{ excluded: ["ink-editing", "ink-handle"] }}
+      >
         <div className="z-10 relative">
           <div className="absolute left-2 top-2 flex flex-col gap-2">
             <DrawOutlineButton
@@ -232,6 +236,13 @@ export const OutlineImageViewer = ({
                 });
               }}
             />
+            {inkEditor && !measureMode && !imagePicker && canvasSize.width > 0 && (
+              <InkDrawOverlay
+                width={canvasSize.width}
+                height={canvasSize.height}
+                editor={inkEditor}
+              ></InkDrawOverlay>
+            )}
             {measureMode && (
               <MeasureOverlay
                 canvasWidth={canvasSize.width}

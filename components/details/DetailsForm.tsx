@@ -459,6 +459,16 @@ const DetailsForm = ({ dictionary }: Props) => {
       // A scan's frame is exact; there is no corner to snap to.
       refineManualCorners: !isScanMode,
     };
+    if (!detailsContext?.id) {
+      // Drawn strokes and hole choices belong to one photo: a new upload
+      // starts without them.
+      if (settings[StepName.TRACE_INK]) {
+        settings[StepName.TRACE_INK] = { ...settings[StepName.TRACE_INK], strokes: [] };
+      }
+      if (settings[StepName.FILTER_OBJECTS]) {
+        settings[StepName.FILTER_OBJECTS] = { ...settings[StepName.FILTER_OBJECTS], removedHoles: [] };
+      }
+    }
     if (usesCorners) {
       settings.extractPaper.paperIndex = 0;
       settings.extractPaper.shrinkPaper = 0;

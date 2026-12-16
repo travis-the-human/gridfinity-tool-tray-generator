@@ -2,7 +2,7 @@
 
 import { Dictionary } from "@/app/dictionaries";
 import Settings from "@/lib/opencv/Settings";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SettingGroup from "./SettingGroup";
 import StepSettingField from "../../fields/StepSettingField";
 import StepName from "@/lib/opencv/processor/steps/StepName";
@@ -22,7 +22,8 @@ import {
 import { findStep } from "@/lib/opencv/StepResult";
 import { decodePngToImageData } from "@/lib/utils/ImagePng";
 import { useResultContext } from "../../ResultContext";
-import { InkStroke } from "@/lib/opencv/trace/TracedLine";
+import { InkStroke, InkTool } from "@/lib/opencv/trace/InkStroke";
+import { useSettingStepContext } from "../SettingStepContext";
 import HelpTip from "@/components/HelpTip";
 
 const FIELDS = [
@@ -67,13 +68,22 @@ type Props = {
 
 // Replaces the object detection settings when the image is a traced line.
 const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) => {
-  const { stepResults, imagePicker, setImagePicker } = useResultContext();
+  const { stepResults, imagePicker, setImagePicker, setInkEditor } = useResultContext();
+  const { settingStep } = useSettingStepContext();
   const stepSettings = settings[StepName.TRACE_INK];
   const [page, setPage] = useState<ImageData>();
-  const [drawMode, setDrawMode] = useState<"line" | "erase">();
-  const [drawStart, setDrawStart] = useState<{ x: number; y: number }>();
-  const [lineWidth, setLineWidth] = useState(2);
-  const [eraseWidth, setEraseWidth] = useState(4);
+  const [tool, setTool] = useState<InkTool>();
+  const [widths, setWidths] = useState<{ [tool in InkTool]: number }>({
+    [InkTool.LINE]: 2,
+    [InkTool.PENCIL]: 2,
+    [InkTool.ERASER]: 4,
+  });
+  const [selectedStroke, setSelectedStroke] = useState<number>();
+  const strokes: InkStroke[] = stepSettings?.strokes ?? NO_STROKES;
+  // Latest settings for the overlay's callbacks.
+  const latest = useRef({ settings, stepSettings, onSettingsChange });
+  latest.current = { settings, stepSettings, onSettingsChange };
+  const drawingOpen = settingStep == CalibrationSettingStep.FIND_OBJECT && !!stepSettings;
 
   // The squared-up page, for the detected colour and the eyedropper.
   const pageBuffer = useMemo(
@@ -103,6 +113,35 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
     const window = Math.max(9, Math.round(2 * MAX_STROKE_WIDTH * pixelsPerMm));
     return dominantMarkerColorOf(page.data, page.width, page.height, minSaturation, window, LOCAL_CONTRAST);
   }, [page, minSaturation, paper]);
+
+  const paperWidth = paper ? paperDimensionsOf(paper).width : undefined;
+  const pixelsPerMm = page && paperWidth ? page.width / paperWidth : paper ? undefined : 1;
+  const onStrokesChange = useCallback((next: InkStroke[]) => {
+    const { settings, stepSettings, onSettingsChange } = latest.current;
+    onSettingsChange({ ...settings, [StepName.TRACE_INK]: { ...stepSettings, strokes: next } });
+  }, []);
+  // The overlay on the image draws and edits the strokes while this step is open.
+  useEffect(() => {
+    if (!drawingOpen) {
+      setInkEditor(undefined);
+      return;
+    }
+    setInkEditor({
+      tool,
+      widthMm: tool ? widths[tool] : widths[InkTool.LINE],
+      pixelsPerMm,
+      strokes,
+      onChange: onStrokesChange,
+      selected: selectedStroke != undefined && selectedStroke < strokes.length ? selectedStroke : undefined,
+      onSelect: setSelectedStroke,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drawingOpen, tool, widths, pixelsPerMm, strokes, selectedStroke, onStrokesChange]);
+  useEffect(() => () => setInkEditor(undefined), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Leaving the step puts the tool down.
+  useEffect(() => {
+    if (!drawingOpen) setTool(undefined);
+  }, [drawingOpen]);
 
   if (!stepSettings) return <></>;
 
@@ -136,29 +175,25 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
     }, true);
 
   const markerType = stepSettings.markerType as MarkerType;
-  const strokes: InkStroke[] = stepSettings.strokes ?? [];
-
-  // Drawing on the outline: two clicks on the image make a line that adds
-  // ink (to close a gap or split an area) or erases it.
-  const startDrawing = (erase: boolean) => {
-    setDrawMode(erase ? "erase" : "line");
-    setDrawStart(undefined);
-    setImagePicker((start) => {
-      setDrawStart(start);
-      setImagePicker((end) => {
-        update({
-          strokes: [...strokes, { a: start, b: end, width: erase ? eraseWidth : lineWidth, erase }],
-        });
-        setDrawStart(undefined);
-        setDrawMode(undefined);
-      });
-    });
-  };
-  const stopDrawing = () => {
+  const chooseTool = (next: InkTool) => {
     setImagePicker(undefined);
-    setDrawMode(undefined);
-    setDrawStart(undefined);
+    setTool(tool == next ? undefined : next);
   };
+  const selected = selectedStroke != undefined && selectedStroke < strokes.length ? selectedStroke : undefined;
+  const toolButton = (id: string, which: InkTool, label: string, title: string) => (
+    <button
+      id={id}
+      type="button"
+      title={title}
+      className={
+        "px-2 py-0.5 rounded-md border text-xs " +
+        (tool == which ? "bg-black text-white dark:bg-white dark:text-black" : "border-black dark:border-white")
+      }
+      onClick={() => chooseTool(which)}
+    >
+      {label}
+    </button>
+  );
 
   return (
     <SettingGroup
@@ -199,7 +234,10 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
             (imagePicker ? "bg-black text-white dark:bg-white dark:text-black" : "border-black dark:border-white")
           }
           disabled={!page}
-          onClick={() => (imagePicker ? setImagePicker(undefined) : startEyedropper())}
+          onClick={() => {
+            setTool(undefined);
+            imagePicker ? setImagePicker(undefined) : startEyedropper();
+          }}
           title="Click, then click the marker line on the image"
         >
           {imagePicker ? "Click the line…" : "Pick colour from image"}
@@ -229,92 +267,94 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
         <div className="flex flex-row items-center gap-1">
           <b className="grow">Draw on the outline</b>
           <HelpTip id="help-draw">
-            Click two points on the image to draw a straight line. A drawn line
-            counts as marker ink: draw across a gap (for example between the
-            tips of pliers jaws) to close it, so the area inside becomes its
-            own inner area that you can pocket or keep in &quot;Choose
-            outlines&quot;. An erase line removes ink, e.g. a stray mark.
+            Drawn lines count as marker ink. Draw across a gap (for example
+            between the tips of pliers jaws) to close it, so the area inside
+            becomes its own outline that you can pocket or keep in &quot;Choose
+            outlines&quot;. Use the eraser to rub out parts of the traced line
+            you don&apos;t want, then redraw them with the line or pencil.
+            Straight lines have round handles at their ends: drag them to
+            adjust. With no tool chosen, click a drawn stroke to select it and
+            press Delete to remove it. Esc cancels.
           </HelpTip>
         </div>
         <div className="flex flex-row flex-wrap items-center gap-2">
-          <button
-            id="draw-line"
-            type="button"
-            className={
-              "px-2 py-0.5 rounded-md border text-xs " +
-              (drawMode == "line" ? "bg-black text-white dark:bg-white dark:text-black" : "border-black dark:border-white")
-            }
-            onClick={() => (drawMode == "line" ? stopDrawing() : startDrawing(false))}
-          >
-            {drawMode == "line" ? (drawStart ? "Click the end…" : "Click the start…") : "Draw line"}
-          </button>
-          <button
-            id="erase-line"
-            type="button"
-            className={
-              "px-2 py-0.5 rounded-md border text-xs " +
-              (drawMode == "erase" ? "bg-black text-white dark:bg-white dark:text-black" : "border-black dark:border-white")
-            }
-            onClick={() => (drawMode == "erase" ? stopDrawing() : startDrawing(true))}
-          >
-            {drawMode == "erase" ? (drawStart ? "Click the end…" : "Click the start…") : "Erase line"}
-          </button>
+          {toolButton("draw-line", InkTool.LINE, "Line", "Drag (or click twice) on the image to draw a straight line")}
+          {toolButton("draw-pencil", InkTool.PENCIL, "Pencil", "Drag on the image to draw freehand")}
+          {toolButton("draw-eraser", InkTool.ERASER, "Eraser", "Drag over the traced line to rub it out")}
           <button
             id="draw-undo"
             type="button"
             className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
             disabled={strokes.length == 0}
-            onClick={() => update({ strokes: strokes.slice(0, -1) })}
+            onClick={() => {
+              setSelectedStroke(undefined);
+              onStrokesChange(strokes.slice(0, -1));
+            }}
           >
             Undo
+          </button>
+          <button
+            id="draw-delete"
+            type="button"
+            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            disabled={selected == undefined}
+            onClick={() => {
+              onStrokesChange(strokes.filter((_, i) => i != selected));
+              setSelectedStroke(undefined);
+            }}
+          >
+            Delete selected
           </button>
           <button
             id="draw-clear"
             type="button"
             className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
             disabled={strokes.length == 0}
-            onClick={() => update({ strokes: [] })}
+            onClick={() => {
+              setSelectedStroke(undefined);
+              onStrokesChange([]);
+            }}
           >
             Clear
           </button>
-          <span id="draw-count" className="opacity-70">
-            {strokes.length == 0 ? "No lines drawn." : `${strokes.length} line${strokes.length == 1 ? "" : "s"} drawn.`}
-          </span>
         </div>
         <div className="flex flex-row flex-wrap items-center gap-3">
           <label className="flex flex-row items-center gap-1">
-            Line width (mm)
+            {tool == InkTool.ERASER ? "Eraser" : tool == InkTool.PENCIL ? "Pencil" : "Line"} width (mm)
             <input
-              id="draw-line-width"
-              type="number"
-              min={0.5}
-              max={20}
-              step={0.5}
-              value={lineWidth}
-              onChange={(e) => Number(e.target.value) > 0 && setLineWidth(Number(e.target.value))}
-              className="w-16 border rounded px-1 bg-white dark:bg-black"
-            />
-          </label>
-          <label className="flex flex-row items-center gap-1">
-            Erase width (mm)
-            <input
-              id="draw-erase-width"
+              id="draw-width"
               type="number"
               min={0.5}
               max={30}
               step={0.5}
-              value={eraseWidth}
-              onChange={(e) => Number(e.target.value) > 0 && setEraseWidth(Number(e.target.value))}
+              value={widths[tool ?? InkTool.LINE]}
+              onChange={(e) =>
+                Number(e.target.value) > 0 &&
+                setWidths({ ...widths, [tool ?? InkTool.LINE]: Number(e.target.value) })
+              }
               className="w-16 border rounded px-1 bg-white dark:bg-black"
             />
           </label>
+          <span id="draw-count" className="opacity-70">
+            {strokes.length == 0
+              ? "Nothing drawn."
+              : `${strokes.length} stroke${strokes.length == 1 ? "" : "s"} drawn.`}
+          </span>
         </div>
-        <p className="text-xs opacity-70">
-          Tip: show the &quot;Trace Ink&quot; background image to see the lines.
+        <p id="draw-hint" className="text-xs opacity-70">
+          {tool == InkTool.LINE
+            ? "Drag on the image, or click the start and then the end. Drag the round end handles to adjust."
+            : tool == InkTool.PENCIL
+            ? "Drag on the image to draw."
+            : tool == InkTool.ERASER
+            ? "Drag over the traced line to rub it out; erased areas show white."
+            : "Choose a tool, then draw on the image. Panning is paused while a tool is chosen; the mouse wheel still zooms."}
         </p>
       </div>
     </SettingGroup>
   );
 };
+
+const NO_STROKES: InkStroke[] = [];
 
 export default TracedLineSettings;
