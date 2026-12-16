@@ -53,7 +53,15 @@ export const fitsOrganizer = (
     cells * options.gridSize - BIN_SHRINK - 2 * options.wallThickness;
   const grow = 2 * (options.clearance + options.chamfer);
   const fitsAs = (w: number, l: number) => w + grow <= usable(xSize) && l + grow <= usable(ySize);
-  if (fitsAs(size.width, size.length)) return { fits: true, rotated: false };
-  if (fitsAs(size.length, size.width)) return { fits: true, rotated: true };
+  const straight = fitsAs(size.width, size.length);
+  const turned = fitsAs(size.length, size.width);
+  // When both fit, lie along the organizer's longer side.
+  if (straight && turned) {
+    const toolAlongX = size.width >= size.length;
+    const organizerAlongX = xSize >= ySize;
+    return { fits: true, rotated: toolAlongX != organizerAlongX };
+  }
+  if (straight) return { fits: true, rotated: false };
+  if (turned) return { fits: true, rotated: true };
   return { fits: false, rotated: false };
 };

@@ -26,7 +26,6 @@ import { useSavedFile } from "@/lib/SavedFile";
 import CheckboxField from "../fields/CheckboxField";
 import PaperSettings from "@/lib/opencv/PaperSettings";
 import Point from "@/lib/data/Point";
-import ReferencePointPicker from "./ReferencePointPicker";
 import Link from "next/link";
 import useGridDetection from "@/lib/opencv/grid/useGridDetection";
 import { dpiOfBlob } from "@/lib/image/ImageDpi";
@@ -408,10 +407,6 @@ const DetailsForm = ({ dictionary }: Props) => {
 
   const onFormSave = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (usesPoints && formData.manualCorners.length != 4) {
-      showError(new Error("Pick all 4 reference corners on the photo first."));
-      return;
-    }
     if (isScanMode && !scanSize) {
       showError(new Error("Enter the scan resolution (DPI) first."));
       return;
@@ -444,6 +439,8 @@ const DetailsForm = ({ dictionary }: Props) => {
       tracedLine: formData.tracedLine,
       scanDpi: formData.dpi,
       pointsKind: formData.pointsKind,
+      // Tells the Calibration page to ask for the 4 corners.
+      pickCorners: usesPoints && formData.manualCorners.length != 4,
     };
     if (formData.tracedLine) {
       // The traced line is found by colour, so keep the page in colour.
@@ -452,9 +449,11 @@ const DetailsForm = ({ dictionary }: Props) => {
     settings[StepName.FIND_PAPER_OUTLINE] = {
       ...defaultSettings()[StepName.FIND_PAPER_OUTLINE],
       ...settings[StepName.FIND_PAPER_OUTLINE],
+      // Corners found by grid detection (or kept from an earlier visit) are
+      // used; otherwise they are picked on the Calibration page.
       manualCorners: isScanMode
         ? FULL_FRAME
-        : usesPoints
+        : usesPoints && formData.manualCorners.length == 4
         ? formData.manualCorners
         : [],
       // A scan's frame is exact; there is no corner to snap to.
@@ -504,19 +503,8 @@ const DetailsForm = ({ dictionary }: Props) => {
       className="m-4 flex flex-col gap-3 max-w-[min(95vw,80vh)] mx-auto"
       onSubmit={onFormSave}
     >
-      {usesPoints ? (
-        <ReferencePointPicker
-          blob={imageBlob}
-          dots={isGridPoints && "dots" in gridDetection ? gridDetection.dots : undefined}
-          points={formData.manualCorners}
-          onChange={(points) =>
-            setFormData((current) => ({ ...current, manualCorners: points }))
-          }
-          snapToPaper={isPaperPoints}
-        ></ReferencePointPicker>
-      ) : (
-        <ImageField dictionary={dictionary} blob={imageBlob}></ImageField>
-      )}
+      {/* Corners are picked on the Calibration page, not here. */}
+      <ImageField dictionary={dictionary} blob={imageBlob}></ImageField>
 
       <InputField
         value={formData.name}

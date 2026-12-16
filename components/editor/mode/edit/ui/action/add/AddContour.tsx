@@ -17,6 +17,7 @@ import { Context } from "@/context/DetailsContext";
 import { useUserPreference } from "@/lib/preferences/useUserPreference";
 import UserPreference from "@/lib/preferences/UserPreference";
 import { modifyContourList } from "@/lib/data/contour/ContourPoints";
+import { alignedContoursOf } from "@/lib/replicad/model/item/contour/AutoAlign";
 import { defaultCutoutParams } from "@/lib/replicad/model/item/contour/CutoutParams";
 
 type Props = {
@@ -56,8 +57,11 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
       forModelData(modelData);
 
     const parentId = parentIdForObjectCreation(selectedItem);
+    const fromContext = contourItemFromContext(detailsContext, contourIndex, height);
     let item = {
-      ...contourItemFromContext(detailsContext, contourIndex, height),
+      ...fromContext,
+      // Turned so the tool lies straight along X (not at the traced angle).
+      points: alignedContoursOf(fromContext.points),
       name: detailsContext.details.name || "Cutout",
       cutout: defaultCutoutParams(),
     };
@@ -67,8 +71,9 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
       item = {
         ...item,
         translation: { x: 0, y: 0, z: gridfinityHeightOf(modelData, parentId) },
-        // Turned 90° when that is the only way it fits the organizer.
-        rotation: rotate ? { x: 0, y: 0, z: Math.PI / 2 } : item.rotation,
+        // Along Y when it only fits that way, or the organizer is longer in Y.
+        // Rotations are stored in degrees.
+        rotation: rotate ? { x: 0, y: 0, z: 90 } : item.rotation,
       };
     }
     if (autoScale) {

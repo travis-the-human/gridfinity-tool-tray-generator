@@ -38,9 +38,9 @@ const TransformEdit = ({ dictionary, item, onItemChange }: Props) => {
   };
 
   const rotationNumberRange = {
-    min: -180,
-    max: 180,
-    step: 0.1,
+    min: -360,
+    max: 360,
+    step: 1,
   };
 
   return (
@@ -49,14 +49,14 @@ const TransformEdit = ({ dictionary, item, onItemChange }: Props) => {
         <EditField
           value={item.translation!.x}
           onChange={handleTranslationChange("x")}
-          label={"X"}
+          label={"X (mm)"}
           name={"x"}
           numberRange={translationNumberRange}
         ></EditField>
         <EditField
           value={item.translation!.y}
           onChange={handleTranslationChange("y")}
-          label={"Y"}
+          label={"Y (mm)"}
           name={"y"}
           numberRange={translationNumberRange}
         ></EditField>
@@ -64,7 +64,7 @@ const TransformEdit = ({ dictionary, item, onItemChange }: Props) => {
           <EditField
             value={item.translation!.z}
             onChange={handleTranslationChange("z")}
-            label={"Z"}
+            label={"Z (mm)"}
             name={"z"}
             numberRange={translationNumberRange}
           ></EditField>
@@ -76,7 +76,7 @@ const TransformEdit = ({ dictionary, item, onItemChange }: Props) => {
           className="w-full"
           value={item.rotation!.x}
           onChange={handleRotationChange("x")}
-          label={"Rotation X"}
+          label={"Rotation X (°)"}
           name={"rotationX"}
           numberRange={rotationNumberRange}
         ></EditField>
@@ -84,7 +84,7 @@ const TransformEdit = ({ dictionary, item, onItemChange }: Props) => {
           className="w-full"
           value={item.rotation!.y}
           onChange={handleRotationChange("y")}
-          label={"Rotation Y"}
+          label={"Rotation Y (°)"}
           name={"rotationY"}
           numberRange={rotationNumberRange}
         ></EditField>
@@ -92,7 +92,7 @@ const TransformEdit = ({ dictionary, item, onItemChange }: Props) => {
           className="w-full"
           value={item.rotation!.z}
           onChange={handleRotationChange("z")}
-          label={"Rotation Z"}
+          label={"Rotation Z (°)"}
           name={"rotationZ"}
           numberRange={rotationNumberRange}
         ></EditField>

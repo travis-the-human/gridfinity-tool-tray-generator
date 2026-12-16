@@ -129,8 +129,10 @@ export const drawCutout = (
 };
 
 // Finger holes of a cutout, in the cutout's own frame: round holes from just
-// above the organizer top down to `holeDepth` below the pocket floor. They
-// are cut from the organizer separately (they may sit outside the pocket).
+// above the organizer top down to `holeDepth` below the pocket floor, with
+// the same 45° lead-in chamfer around the top as the pocket. They are cut
+// from the organizer separately (they may sit outside the pocket); where a
+// hole overlaps the pocket the two chamfers simply run into each other.
 export const drawFingerHoles = (
   height: number,
   params: CutoutParams
@@ -138,11 +140,20 @@ export const drawFingerHoles = (
   const holes = fingerHoleSettingsOf(params);
   if (holes.positions.length == 0 || holes.diameter <= 0) return [];
   const depth = height + holes.depth;
-  return holes.positions.map(
-    (it) =>
-      drawCircle(holes.diameter / 2)
-        .translate(it.x, it.y)
-        .sketchOnPlane("XY", -depth)
-        .extrude(depth + OVERSHOOT) as Shape3D
-  );
+  const radius = holes.diameter / 2;
+  const chamfer = Math.max(0, Math.min(params.chamfer, depth));
+  return holes.positions.map((it) => {
+    const circle = (r: number) => drawCircle(r).translate(it.x, it.y);
+    if (chamfer <= 0) {
+      return circle(radius).sketchOnPlane("XY", -depth).extrude(depth + OVERSHOOT) as Shape3D;
+    }
+    const sections = [
+      circle(radius).sketchOnPlane("XY", -chamfer),
+      circle(radius + chamfer + OVERSHOOT).sketchOnPlane("XY", OVERSHOOT),
+    ];
+    return (circle(radius).sketchOnPlane("XY", -depth) as any).loftWith(
+      chamfer < depth ? sections : sections.slice(1),
+      { ruled: true }
+    ) as Shape3D;
+  });
 };

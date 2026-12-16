@@ -29,7 +29,13 @@ type ResultContextType = {
   // While set, a click on the calibration image is passed here (normalized
   // 0-1 coordinates) instead of panning: the marker-colour eyedropper.
   imagePicker?: (point: { x: number; y: number }) => void;
-  setImagePicker: (picker?: (point: { x: number; y: number }) => void) => void;
+  setImagePicker: (
+    picker?: (point: { x: number; y: number }) => void,
+    plainPhoto?: boolean
+  ) => void;
+  // The eyedropper wants the plain photo shown while picking; drawing on the
+  // outline keeps the current image.
+  imagePickerPlain: boolean;
 };
 
 const ResultContext = createContext<ResultContextType | undefined>(undefined);
@@ -45,8 +51,14 @@ export const ResultProvider = ({ children }: { children: ReactNode }) => {
     ((point: { x: number; y: number }) => void) | undefined
   >();
   // Functions in state must be wrapped, or React calls them as updaters.
-  const setImagePicker = (picker?: (point: { x: number; y: number }) => void) =>
+  const [imagePickerPlain, setImagePickerPlain] = useState(false);
+  const setImagePicker = (
+    picker?: (point: { x: number; y: number }) => void,
+    plainPhoto = false
+  ) => {
     setImagePickerState(() => picker);
+    setImagePickerPlain(!!picker && plainPhoto);
+  };
   const [paperOutlineImages, setPaperOutlineImages] = useState<ArrayBuffer[]>([]);
   const [objectOutlineImages, setObjectOutlineImages] = useState<ArrayBuffer[]>(
     []
@@ -89,6 +101,7 @@ export const ResultProvider = ({ children }: { children: ReactNode }) => {
         setHighlightedOutline,
         imagePicker,
         setImagePicker,
+        imagePickerPlain,
       }}
     >
       {children}

@@ -8,7 +8,19 @@ export enum MarkerType {
   DARK = "dark",
 }
 
+// A line drawn by hand on the calibration image: adds ink (closing a gap
+// or splitting an area) or erases it. Ends are fractions (0-1) of the page.
+export type InkStroke = {
+  a: { x: number; y: number };
+  b: { x: number; y: number };
+  // Line width, mm.
+  width: number;
+  erase?: boolean;
+};
+
 export type TraceInkSettings = {
+  // Lines drawn on the image (see InkStroke).
+  strokes?: InkStroke[];
   markerType: MarkerType;
   // Marker colour as #rrggbb, used in colour mode.
   markerColor: string;

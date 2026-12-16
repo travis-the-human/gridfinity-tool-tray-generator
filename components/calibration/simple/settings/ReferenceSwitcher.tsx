@@ -62,14 +62,28 @@ const ReferenceSwitcher = ({ dictionary, settings, onSettingsChange }: Props) =>
   const mode = modeOf(settings);
   const paper = settings[StepName.EXTRACT_PAPER]?.paperSettings;
   const [open, setOpen] = useState(false);
+  const isGrid = settings[StepName.INPUT]?.pointsKind == "grid";
+  const needsCorners =
+    settings[StepName.INPUT]?.pickCorners == true &&
+    !isQuadrilateral(settings[StepName.FIND_PAPER_OUTLINE]?.manualCorners);
+  // Coming from Details with "pick the corners": ask for them straight away.
+  const [askedOnce, setAskedOnce] = useState(false);
+  useEffect(() => {
+    if (needsCorners && !askedOnce && contextImagePng) {
+      setAskedOnce(true);
+      setOpen(true);
+    }
+  }, [needsCorners, askedOnce, contextImagePng]);
 
   const description = (() => {
     const size = paper ? `${paper.width} × ${paper.height} mm` : "";
     switch (mode) {
       case Mode.AUTO:
-        return `Paper sheet ${size}, edges found automatically.`;
+        return needsCorners
+          ? `${isGrid ? "Grid rectangle" : "Paper sheet"} ${size}: pick its 4 corners.`
+          : `Paper sheet ${size}, edges found automatically.`;
       case Mode.CORNERS:
-        return `Paper sheet ${size}, measured from 4 corners you picked.`;
+        return `${isGrid ? "Grid rectangle" : "Paper sheet"} ${size}, measured from 4 corners you picked.`;
       case Mode.SCAN:
         return `Flatbed scan ${size}, measured from its resolution.`;
       default:
@@ -83,6 +97,7 @@ const ReferenceSwitcher = ({ dictionary, settings, onSettingsChange }: Props) =>
       ...updated[StepName.FIND_PAPER_OUTLINE],
       manualCorners: [],
     };
+    updated[StepName.INPUT] = { ...updated[StepName.INPUT], pickCorners: false, pointsKind: "paper" };
     onSettingsChange(updated);
   };
 
@@ -97,7 +112,8 @@ const ReferenceSwitcher = ({ dictionary, settings, onSettingsChange }: Props) =>
     updated[StepName.INPUT] = {
       ...updated[StepName.INPUT],
       skipPaperDetection: false,
-      pointsKind: "paper",
+      pointsKind: isGrid ? "grid" : "paper",
+      pickCorners: false,
     };
     updated[StepName.FIND_PAPER_OUTLINE] = {
       ...updated[StepName.FIND_PAPER_OUTLINE],
@@ -120,7 +136,11 @@ const ReferenceSwitcher = ({ dictionary, settings, onSettingsChange }: Props) =>
           type="button"
           onClick={() => setOpen(true)}
         >
-          {mode == Mode.CORNERS ? "Re-pick paper corners…" : "Pick paper corners by hand…"}
+          {mode == Mode.CORNERS
+            ? "Re-pick the corners…"
+            : needsCorners
+            ? "Pick the 4 corners…"
+            : "Pick paper corners by hand…"}
         </Button>
         {mode == Mode.CORNERS && (
           <Button
@@ -145,6 +165,7 @@ const ReferenceSwitcher = ({ dictionary, settings, onSettingsChange }: Props) =>
           }
           initialWidth={paper?.width ?? 215.9}
           initialHeight={paper?.height ?? 279.4}
+          grid={isGrid}
           onApply={applyCorners}
           onClose={() => setOpen(false)}
         />
@@ -161,6 +182,8 @@ type DialogProps = {
   initialHeight: number;
   onApply: (corners: Point[], width: number, height: number) => void;
   onClose: () => void;
+  // Corners of a grid rectangle (no snapping to the paper, fixed size).
+  grid?: boolean;
 };
 
 const CornerPickerDialog = ({
@@ -171,6 +194,7 @@ const CornerPickerDialog = ({
   initialHeight,
   onApply,
   onClose,
+  grid,
 }: DialogProps) => {
   const blob = useMemo(() => new Blob([png], { type: "image/png" }), [png]);
   const [corners, setCorners] = useState<Point[]>(initialCorners);
@@ -210,10 +234,13 @@ const CornerPickerDialog = ({
   return (
     <Modal isOpen={true} onClose={onClose} wide>
       <div id="corner-picker-dialog" className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Pick the 4 paper corners</h2>
+        <h2 className="text-lg font-semibold">
+          {grid ? "Pick the 4 corners of the grid rectangle" : "Pick the 4 paper corners"}
+        </h2>
         <p className="text-sm">
-          Click each corner of the sheet. Clicks snap to the paper corner; drag
-          a point or use the nudge buttons to fine-tune it.
+          {grid
+            ? `Click the 4 grid crossings that frame the ${initialWidth} × ${initialHeight} mm rectangle set on Details. Drag a point or use the nudge buttons to fine-tune it; the loupe follows the corner.`
+            : "Click each corner of the sheet. Clicks snap to the paper corner; drag a point or use the nudge buttons to fine-tune it. The loupe follows the corner."}
         </p>
         {/* Keep the photo small enough that the whole dialog fits on screen. */}
         <div className="w-full max-w-[min(90vw,42vh)] mx-auto">
@@ -221,9 +248,10 @@ const CornerPickerDialog = ({
             blob={blob}
             points={corners}
             onChange={setCorners}
-            snapToPaper
+            snapToPaper={!grid}
           />
         </div>
+        {!grid && (
         <div className="flex flex-row gap-2">
           <SelectField
             className="w-full"
@@ -254,6 +282,7 @@ const CornerPickerDialog = ({
             </>
           )}
         </div>
+        )}
         <p className="text-sm" id="picker-orientation">
           {oriented
             ? `Measured ${oriented.landscape ? "landscape" : "portrait"}: ${oriented.width} × ${oriented.height} mm.`

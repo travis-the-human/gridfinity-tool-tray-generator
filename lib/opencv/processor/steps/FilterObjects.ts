@@ -14,9 +14,17 @@ import {
 } from "@/lib/data/contour/ContourPoints";
 import { drawContourOutlines } from "../../util/contours/Drawing";
 import PreviousData from "../PreviousData";
+import { mergedOutline, mergeTargetsOf } from "@/lib/data/contour/MergeOutlines";
+import { pixelsPerMmOfPaper } from "./TraceInk";
+
+// Outlines closer than this (about a marker line) count as touching.
+const MERGE_GAP_MM = 4;
 
 type FilterObjectSettings = {
   objectIndexes: number[];
+  // Inner areas ("outline:hole" indexes) to pocket instead of keeping as
+  // raised islands.
+  removedHoles?: string[];
 };
 
 const filterObjects: Process<FilterObjectSettings> = async (
@@ -35,10 +43,23 @@ const filterObjects: Process<FilterObjectSettings> = async (
   }
 
   const objectIndexes = settings.objectIndexes;
+  const removed = settings.removedHoles ?? [];
+  const withHoles = outlines.map((outline, i) => ({
+    ...outline,
+    holes: (outline.holes ?? []).filter((_, h) => !removed.includes(`${i}:${h}`)),
+  }));
+  // Traced lines: unticked outlines touching a ticked one (an area split off
+  // by a drawn line) are pocketed with it.
+  const traced = previous.settingsOf(StepName.INPUT)?.tracedLine === true;
+  const maxGap = MERGE_GAP_MM * pixelsPerMmOfPaper(image, previous);
+  const targets = traced
+    ? mergeTargetsOf(withHoles, objectIndexes, maxGap)
+    : withHoles.map(() => undefined);
   const filteredContours = [];
-  for (let i = 0; i < outlines.length; i++) {
+  for (let i = 0; i < withHoles.length; i++) {
     if (objectIndexes.length == 0 || objectIndexes.includes(i)) {
-      filteredContours.push(outlines[i]);
+      const extras = withHoles.filter((_, j) => targets[j] == i);
+      filteredContours.push(mergedOutline(withHoles[i], extras, maxGap));
     }
   }
 
@@ -84,6 +105,7 @@ const filterObjectsStep: ProcessingStep<FilterObjectSettings> = {
   name: StepName.FILTER_OBJECTS,
   settings: {
     objectIndexes: [],
+    removedHoles: [],
   },
   config: {
     objectIndexes: {

@@ -12,6 +12,7 @@ import TransformControls from "./three/TransformControls";
 import { useModelDataContext } from "../../ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ThreejsPrimitive from "./three/ThreejsPrimitive";
+import FingerHoleMarkers from "./three/FingerHoleMarkers";
 import { useErrorModal } from "@/components/error/ErrorContext";
 
 type Props = {
@@ -108,6 +109,8 @@ const CanvasItem = memo(function CanvasItem({
             color={colorOf()}
           ></ReplicadMesh>
         )}
+
+        <FingerHoleMarkers item={item} />
 
         {!model && item.type == ItemType.Primitive && (
           <ThreejsPrimitive

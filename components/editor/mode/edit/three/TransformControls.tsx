@@ -22,6 +22,9 @@ import React, {
 } from "react";
 import { Euler, Matrix4, Vector3 } from "three";
 
+// Degrees per step when rotating with the handle in the view.
+const ROTATION_SNAP = 15;
+
 type Props = {
   item: Item;
   children: ReactNode;
@@ -90,25 +93,36 @@ const TransformControls = memo(function TransformControls({
 
   const handleTransformChange = useCallback(
     (translation: Vector3, rotation: Euler) => {
+      // Rotating with the handle snaps to 15° steps; the properties accept
+      // any whole degree.
+      const degrees = fromEuler(rotation, true);
+      const snap = (value: number) => Math.round(value / ROTATION_SNAP) * ROTATION_SNAP || 0;
       onItemChange({
         ...item,
         translation: fromVector3(translation, true),
-        rotation: fromEuler(rotation, true),
+        rotation: { x: snap(degrees.x), y: snap(degrees.y), z: snap(degrees.z) },
       });
     },
     [item, onItemChange]
   );
 
   const handleDragging = (local: Matrix4) => {
-    setMatrix(local); // Since onItemChanged is debounced, update matrix immediately
-    invalidate();
-
     const pos = new Vector3();
     pos.setFromMatrixPosition(local);
-    pos.multiplyScalar(1 / POINT_SCALE_THREEJS);
-
     const rotation = new Euler();
     rotation.setFromRotationMatrix(local);
+    // Show the snapped rotation while dragging.
+    const step = (ROTATION_SNAP * Math.PI) / 180;
+    const snapped = new Euler(
+      Math.round(rotation.x / step) * step,
+      Math.round(rotation.y / step) * step,
+      Math.round(rotation.z / step) * step
+    );
+    const shown = new Matrix4().makeTranslation(pos).multiply(new Matrix4().makeRotationFromEuler(snapped));
+    setMatrix(shown); // Since onItemChanged is debounced, update matrix immediately
+    invalidate();
+
+    pos.multiplyScalar(1 / POINT_SCALE_THREEJS);
 
     handleTransformChange(pos, rotation);
   };

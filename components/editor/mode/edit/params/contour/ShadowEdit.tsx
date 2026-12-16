@@ -18,7 +18,10 @@ import Button from "@/components/Button";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ItemType from "@/lib/replicad/model/ItemType";
-import Gridfinity, { organizerTopOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import Gridfinity, {
+  depthLimitTextOf,
+  maxCutoutDepthOf,
+} from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 
 type Props = {
   dictionary: Dictionary;
@@ -47,10 +50,16 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
   const parentId = forModelData(modelData).findParentId(item.id);
   const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
   const organizer = parent?.type == ItemType.Gridfinity ? (parent as Item & Gridfinity) : undefined;
-  const minFloor = organizer?.params.wallThickness ?? 0;
-  const maxDepth = organizer ? Math.max(0, organizerTopOf(organizer) - minFloor) : undefined;
+  const maxDepth = organizer ? maxCutoutDepthOf(organizer) : undefined;
   const depthLimited = isPocket && maxDepth != undefined && item.height > maxDepth + 1e-6;
   const holes = cutout ? fingerHoleSettingsOf(cutout) : undefined;
+  // How far below the pocket floor the holes really go.
+  const holeRoom =
+    holes && maxDepth != undefined ? Math.max(0, maxDepth - Math.min(item.height, maxDepth)) : undefined;
+  const holeDepthText =
+    holes && holeRoom != undefined && holes.depth > holeRoom + 1e-6
+      ? `${holeRoom.toFixed(1)} mm below the floor (limited from ${holes.depth} mm by the organizer floor)`
+      : `${holes?.depth ?? 0} mm below the floor`;
 
   const updateCutout = (changes: Partial<CutoutParams>) => {
     onItemChange({ ...item, cutout: { ...(cutout ?? defaultCutoutParams()), ...changes } });
@@ -90,8 +99,8 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
       ></EditField>
       {depthLimited && (
         <p id="depth-limited" className="span-all text-sm text-red">
-          Cut to {maxDepth!.toFixed(1)} mm deep so {minFloor} mm of floor (the
-          organizer&apos;s wall thickness) stays under the pocket.
+          {depthLimitTextOf(organizer!, organizer!.name)} This cutout is
+          limited to {maxDepth!.toFixed(1)} mm.
         </p>
       )}
 
@@ -174,7 +183,7 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
               <div className="span-all text-sm" style={{ display: "flex", flexDirection: "row", gap: "0.75rem", alignItems: "center" }}>
                 <span id="finger-hole-summary">
                   {holes && holes.positions.length > 0
-                    ? `${holes.positions.length} hole${holes.positions.length == 1 ? "" : "s"}, ${holes.diameter} mm across, ${holes.depth} mm below the floor`
+                    ? `${holes.positions.length} hole${holes.positions.length == 1 ? "" : "s"}, ${holes.diameter} mm across, ${holeDepthText}`
                     : "None"}
                 </span>
                 <Button

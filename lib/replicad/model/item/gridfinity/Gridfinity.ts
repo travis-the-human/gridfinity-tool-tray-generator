@@ -49,6 +49,18 @@ export const organizerTopOf = (item: Gridfinity) => {
     : convertGridfinityHeightUnits(params.insideHeight);
 };
 
+// Deepest a pocket or finger hole may cut, measured down from the top
+// surface: the floor keeps at least the wall thickness (see ModelProcessor).
+export const maxCutoutDepthOf = (item: Gridfinity) =>
+  Math.max(0, organizerTopOf(item) - Math.max(0, item.params.wallThickness ?? 0));
+
+// The text shown when a depth had to be limited by the floor.
+export const depthLimitTextOf = (item: Gridfinity, name?: string) => {
+  const tall = Math.round(item.params.height * HEIGHT_UNIT * 10) / 10;
+  const max = Math.round(maxCutoutDepthOf(item) * 10) / 10;
+  return `${name ?? "The organizer"} is ${tall} mm tall; keeping a ${item.params.wallThickness} mm floor (its wall thickness), cutouts can be up to ${max} mm deep.`;
+};
+
 // Total printed height of the bin including feet and lip, in mm.
 export const organizerTotalHeightOf = (params: GridfinityParams) =>
   params.height * HEIGHT_UNIT + (params.includeLip ? LIP_HEIGHT : 0);

@@ -12,13 +12,17 @@ import ContourPointPreview from "./ContourPointPreview";
 import AutoScaleAlongNormal from "./AutoScaleAlongNormal";
 import { contourOutlineOf } from "@/context/DetailsContext";
 import Item from "@/lib/replicad/model/Item";
-import Gridfinity from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import Gridfinity, {
+  depthLimitTextOf,
+  maxCutoutDepthOf,
+} from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import {
   cellsNeededFor,
   fitsOrganizer,
   outlineSizeOf,
 } from "@/lib/replicad/model/item/contour/CutoutFit";
 import { defaultCutoutParams } from "@/lib/replicad/model/item/contour/CutoutParams";
+import { alignedPointsOf } from "@/lib/replicad/model/item/contour/AutoAlign";
 
 type Props = {
   dictionary: Dictionary;
@@ -56,7 +60,8 @@ const ContourImportDialog = ({
   const fitInfo = useMemo(() => {
     if (!detailsContext || detailsContext.contours.length == 0) return undefined;
     const outline = contourOutlineOf(detailsContext, contourIndex);
-    const size = outlineSizeOf(outline.outline.points);
+    // Sizes of the outline as it will be placed: turned onto the X axis.
+    const size = outlineSizeOf(alignedPointsOf(outline.outline.points));
     const cutout = defaultCutoutParams();
     const options = {
       gridSize: organizer?.params.gridSize ?? 42,
@@ -133,8 +138,8 @@ const ContourImportDialog = ({
               <p className={fitInfo.fit.fits ? "text-green-700 dark:text-green-400" : "text-red"}>
                 {fitInfo.fit.fits
                   ? fitInfo.fit.rotated
-                    ? `Fits ${organizer.name} (${organizer.params.xSize} × ${organizer.params.ySize}) when turned 90°; it will be added turned.`
-                    : `Fits ${organizer.name} (${organizer.params.xSize} × ${organizer.params.ySize}).`
+                    ? `Fits ${organizer.name} (${organizer.params.xSize} × ${organizer.params.ySize}); it will be placed along Y.`
+                    : `Fits ${organizer.name} (${organizer.params.xSize} × ${organizer.params.ySize}); it will be placed along X.`
                   : `Too big for ${organizer.name} (${organizer.params.xSize} × ${organizer.params.ySize}): make the organizer at least ${fitInfo.needed.x} × ${fitInfo.needed.y}.`}
               </p>
             )}
@@ -147,6 +152,13 @@ const ContourImportDialog = ({
           onChange={onHeightChange}
           numberRange={{ min: 0, max: 10000, step: 0.01 }}
         ></NumberField>
+        {organizer && shadowHeight > maxCutoutDepthOf(organizer) + 1e-6 && (
+          <p id="add-cutout-depth-limit" className="text-sm text-red mt-1">
+            {depthLimitTextOf(organizer, organizer.name)} This cutout will be
+            limited to {maxCutoutDepthOf(organizer).toFixed(1)} mm; make the
+            organizer taller to fit the full depth.
+          </p>
+        )}
         <AutoScaleAlongNormal></AutoScaleAlongNormal>
         <Button
           className="mt-4"

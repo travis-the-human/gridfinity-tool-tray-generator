@@ -28,6 +28,12 @@ type EditorContextType = {
     React.SetStateAction<ContourIndex | undefined>
   >;
   setInputFieldFocused: React.Dispatch<React.SetStateAction<boolean>>;
+  // Increases each time "zoom all" is asked for; the view refits on change.
+  zoomAllRequest: number;
+  requestZoomAll: () => void;
+  // Id of the tree item whose name is being edited (Rename action).
+  renamingId: string | undefined;
+  setRenamingId: React.Dispatch<React.SetStateAction<string | undefined>>;
   transformEditFocused: boolean;
   setTransformEditFocused: React.Dispatch<React.SetStateAction<boolean>>;
   withHotkey: (
@@ -52,6 +58,9 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
   const [inputFieldFocused, setInputFieldFocused] = useState(false);
 
   const [transformEditFocused, setTransformEditFocused] = useState(false);
+  const [zoomAllRequest, setZoomAllRequest] = useState(0);
+  const requestZoomAll = useCallback(() => setZoomAllRequest((it) => it + 1), []);
+  const [renamingId, setRenamingId] = useState<string>();
 
   const withHotkey = useCallback(
     (key: string, hotkeyCtrl?: boolean) => {
@@ -88,6 +97,10 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         selectedPoint,
         setSelectedPoint,
         setInputFieldFocused,
+        zoomAllRequest,
+        requestZoomAll,
+        renamingId,
+        setRenamingId,
         transformEditFocused,
         setTransformEditFocused,
         withHotkey,

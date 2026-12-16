@@ -2,7 +2,6 @@
 
 import { Dictionary } from "@/app/dictionaries";
 import { useEditorContext } from "@/components/editor/EditorContext";
-import InputField from "@/components/fields/InputField";
 import Item from "@/lib/replicad/model/Item";
 import React, { useEffect, useState } from "react";
 import { Tooltip } from "react-tooltip";
@@ -14,9 +13,20 @@ type Props = {
 };
 
 const ItemName = ({ dictionary, item, onChanged }: Props) => {
-  const { setInputFieldFocused, selectedId } = useEditorContext();
+  const { setInputFieldFocused, selectedId, renamingId, setRenamingId } =
+    useEditorContext();
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [originalName, setOriginalName] = useState<string>(item.name);
+
+  // The Actions menu's "Rename" asks this row to start editing.
+  useEffect(() => {
+    if (renamingId == item.id) {
+      setOriginalName(item.name);
+      setIsEditing(true);
+      setRenamingId(undefined);
+    }
+  }, [renamingId, item.id, item.name, setRenamingId]);
 
   const handleNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newName = event.target.value;
@@ -32,6 +42,7 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
 
   const handleEditClick = () => {
     if (item.id == selectedId) {
+      setOriginalName(item.name);
       setIsEditing(true);
     }
   };
@@ -49,16 +60,30 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
   return (
     <>
       {isEditing ? (
-        <InputField
-          className="ml-2 mr-auto"
+        <input
+          id="item-name-input"
+          className="ml-2 mr-auto px-1 border border-black dark:border-white rounded bg-white dark:bg-black text-black dark:text-white min-w-0"
           type="text"
           value={item.name}
           onChange={handleNameChange}
-          autofocus
+          autoFocus
           name={"model-name"}
-          padding=""
           onBlur={handleBlur}
-          onFocus={handleFocus}
+          onFocus={(event) => {
+            handleFocus();
+            event.target.select();
+          }}
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (event.key == "Enter") {
+              (event.target as HTMLInputElement).blur();
+            } else if (event.key == "Escape") {
+              onChanged(originalName);
+              setIsEditing(false);
+              setInputFieldFocused(false);
+            }
+          }}
         />
       ) : (
         <label
@@ -78,7 +103,7 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
         place="top"
         hidden={item.id != selectedId}
       >
-        Edit Name
+        Click to rename
       </Tooltip>
     </>
   );

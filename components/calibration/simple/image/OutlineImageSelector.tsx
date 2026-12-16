@@ -110,7 +110,7 @@ export const OutlineImageSelector = ({ settings, dictionary }: Props) => {
     objectOutlineImages,
     paperOutlineImages,
     highlightedOutline,
-    imagePicker,
+    imagePickerPlain,
   } = useResultContext();
   const { settingStep } = useSettingStepContext();
   const [displayImageInfo, setDisplayImageInfo] = useState<DisplayImageInfo>({
@@ -281,14 +281,14 @@ export const OutlineImageSelector = ({ settings, dictionary }: Props) => {
   // paper, or the resized photo when paper detection is skipped) without any
   // outlines or processing, so the marker line looks as it does on paper.
   const pickerImageInfo = useMemo((): DisplayImageInfo | undefined => {
-    if (!imagePicker) return undefined;
+    if (!imagePickerPlain) return undefined;
     const plainStep = inSettings(settings).isPaperDetectionSkipped()
       ? StepName.RESIZE_IMAGE
       : StepName.EXTRACT_PAPER;
     const step = stepResults.find((it) => it.stepName == plainStep);
     if (!step) return undefined;
     return { baseStepName: step.stepName, baseImage: step.pngBuffer, outlineImages: [] };
-  }, [imagePicker, settings, stepResults]);
+  }, [imagePickerPlain, settings, stepResults]);
 
   return (
     <>

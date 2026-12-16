@@ -22,6 +22,7 @@ import {
 import { findStep } from "@/lib/opencv/StepResult";
 import { decodePngToImageData } from "@/lib/utils/ImagePng";
 import { useResultContext } from "../../ResultContext";
+import { InkStroke } from "@/lib/opencv/trace/TracedLine";
 import HelpTip from "@/components/HelpTip";
 
 const FIELDS = [
@@ -69,6 +70,10 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
   const { stepResults, imagePicker, setImagePicker } = useResultContext();
   const stepSettings = settings[StepName.TRACE_INK];
   const [page, setPage] = useState<ImageData>();
+  const [drawMode, setDrawMode] = useState<"line" | "erase">();
+  const [drawStart, setDrawStart] = useState<{ x: number; y: number }>();
+  const [lineWidth, setLineWidth] = useState(2);
+  const [eraseWidth, setEraseWidth] = useState(4);
 
   // The squared-up page, for the detected colour and the eyedropper.
   const pageBuffer = useMemo(
@@ -128,9 +133,32 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
         Math.max(3, Math.round(page.width / 300))
       );
       update({ markerType: MarkerType.COLOR, markerColor: hex });
-    });
+    }, true);
 
   const markerType = stepSettings.markerType as MarkerType;
+  const strokes: InkStroke[] = stepSettings.strokes ?? [];
+
+  // Drawing on the outline: two clicks on the image make a line that adds
+  // ink (to close a gap or split an area) or erases it.
+  const startDrawing = (erase: boolean) => {
+    setDrawMode(erase ? "erase" : "line");
+    setDrawStart(undefined);
+    setImagePicker((start) => {
+      setDrawStart(start);
+      setImagePicker((end) => {
+        update({
+          strokes: [...strokes, { a: start, b: end, width: erase ? eraseWidth : lineWidth, erase }],
+        });
+        setDrawStart(undefined);
+        setDrawMode(undefined);
+      });
+    });
+  };
+  const stopDrawing = () => {
+    setImagePicker(undefined);
+    setDrawMode(undefined);
+    setDrawStart(undefined);
+  };
 
   return (
     <SettingGroup
@@ -197,6 +225,94 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
           </div>
         );
       })}
+      <div id="draw-on-outline" className="mx-4 mt-3 pt-2 border-t border-black/20 dark:border-white/30 text-sm flex flex-col gap-2">
+        <div className="flex flex-row items-center gap-1">
+          <b className="grow">Draw on the outline</b>
+          <HelpTip id="help-draw">
+            Click two points on the image to draw a straight line. A drawn line
+            counts as marker ink: draw across a gap (for example between the
+            tips of pliers jaws) to close it, so the area inside becomes its
+            own inner area that you can pocket or keep in &quot;Choose
+            outlines&quot;. An erase line removes ink, e.g. a stray mark.
+          </HelpTip>
+        </div>
+        <div className="flex flex-row flex-wrap items-center gap-2">
+          <button
+            id="draw-line"
+            type="button"
+            className={
+              "px-2 py-0.5 rounded-md border text-xs " +
+              (drawMode == "line" ? "bg-black text-white dark:bg-white dark:text-black" : "border-black dark:border-white")
+            }
+            onClick={() => (drawMode == "line" ? stopDrawing() : startDrawing(false))}
+          >
+            {drawMode == "line" ? (drawStart ? "Click the end…" : "Click the start…") : "Draw line"}
+          </button>
+          <button
+            id="erase-line"
+            type="button"
+            className={
+              "px-2 py-0.5 rounded-md border text-xs " +
+              (drawMode == "erase" ? "bg-black text-white dark:bg-white dark:text-black" : "border-black dark:border-white")
+            }
+            onClick={() => (drawMode == "erase" ? stopDrawing() : startDrawing(true))}
+          >
+            {drawMode == "erase" ? (drawStart ? "Click the end…" : "Click the start…") : "Erase line"}
+          </button>
+          <button
+            id="draw-undo"
+            type="button"
+            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            disabled={strokes.length == 0}
+            onClick={() => update({ strokes: strokes.slice(0, -1) })}
+          >
+            Undo
+          </button>
+          <button
+            id="draw-clear"
+            type="button"
+            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            disabled={strokes.length == 0}
+            onClick={() => update({ strokes: [] })}
+          >
+            Clear
+          </button>
+          <span id="draw-count" className="opacity-70">
+            {strokes.length == 0 ? "No lines drawn." : `${strokes.length} line${strokes.length == 1 ? "" : "s"} drawn.`}
+          </span>
+        </div>
+        <div className="flex flex-row flex-wrap items-center gap-3">
+          <label className="flex flex-row items-center gap-1">
+            Line width (mm)
+            <input
+              id="draw-line-width"
+              type="number"
+              min={0.5}
+              max={20}
+              step={0.5}
+              value={lineWidth}
+              onChange={(e) => Number(e.target.value) > 0 && setLineWidth(Number(e.target.value))}
+              className="w-16 border rounded px-1 bg-white dark:bg-black"
+            />
+          </label>
+          <label className="flex flex-row items-center gap-1">
+            Erase width (mm)
+            <input
+              id="draw-erase-width"
+              type="number"
+              min={0.5}
+              max={30}
+              step={0.5}
+              value={eraseWidth}
+              onChange={(e) => Number(e.target.value) > 0 && setEraseWidth(Number(e.target.value))}
+              className="w-16 border rounded px-1 bg-white dark:bg-black"
+            />
+          </label>
+        </div>
+        <p className="text-xs opacity-70">
+          Tip: show the &quot;Trace Ink&quot; background image to see the lines.
+        </p>
+      </div>
     </SettingGroup>
   );
 };

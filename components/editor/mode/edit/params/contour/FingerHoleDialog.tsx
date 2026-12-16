@@ -8,7 +8,8 @@ import Item from "@/lib/replicad/model/Item";
 import ItemType from "@/lib/replicad/model/ItemType";
 import Contour from "@/lib/replicad/model/item/contour/Contour";
 import Gridfinity, {
-  organizerTopOf,
+  depthLimitTextOf,
+  maxCutoutDepthOf,
 } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import CutoutParams, {
   defaultCutoutParams,
@@ -32,7 +33,8 @@ type Cutout = Item & Contour;
 // clearance used for the bin footprint.
 const BIN_CLEARANCE = 0.5;
 
-const rotationOf = (item: Item) => item.rotation?.z ?? 0;
+// Item rotations are stored in degrees.
+const rotationOf = (item: Item) => ((item.rotation?.z ?? 0) * Math.PI) / 180;
 
 // Contour-local point -> organizer frame (rotate about Z, then translate).
 const toOrganizer = (item: Item, p: Point): Point => {
@@ -130,12 +132,11 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
     update({ fingerHoles: holes.positions.filter((_, i) => i != index) });
   };
 
-  // Floor that stays under the deepest point (organizer floor = wall thickness).
-  const top = organizer ? organizerTopOf(organizer) : undefined;
-  const minFloor = organizer?.params.wallThickness ?? 0;
-  const maxDepth = top != undefined ? Math.max(0, top - minFloor) : undefined;
-  const wanted = item.height + holes.depth;
-  const limited = maxDepth != undefined && wanted > maxDepth + 1e-6;
+  // How far below the pocket floor the holes can really go.
+  const maxDepth = organizer ? maxCutoutDepthOf(organizer) : undefined;
+  const pocketDepth = maxDepth != undefined ? Math.min(item.height, maxDepth) : item.height;
+  const room = maxDepth != undefined ? Math.max(0, maxDepth - pocketDepth) : undefined;
+  const limited = room != undefined && holes.depth > room + 1e-6;
 
   const margin = 6;
   const r = holes.diameter / 2;
@@ -254,10 +255,13 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
             </Button>
           )}
         </div>
-        {limited && (
+        {limited && organizer && (
           <p id="finger-hole-floor" className="text-sm text-red">
-            The holes stop {maxDepth!.toFixed(1)} mm below the top so at least{" "}
-            {minFloor} mm of floor (the organizer&apos;s wall thickness) stays under them.
+            {depthLimitTextOf(organizer, organizer.name)} With the pocket{" "}
+            {pocketDepth.toFixed(1)} mm deep,{" "}
+            {room! > 0
+              ? `the holes go ${room!.toFixed(1)} mm below the pocket floor instead of ${holes.depth} mm.`
+              : "the holes stop at the pocket floor."}
           </p>
         )}
         <div className="flex flex-row justify-end">

@@ -223,11 +223,13 @@ export const OutlineImageViewer = ({
               onClick={(event) => {
                 if (!imagePicker) return;
                 const rect = event.currentTarget.getBoundingClientRect();
-                imagePicker({
+                // Cleared first, so a picker may ask for another click.
+                const pick = imagePicker;
+                setImagePicker(undefined);
+                pick({
                   x: (event.clientX - rect.left) / rect.width,
                   y: (event.clientY - rect.top) / rect.height,
                 });
-                setImagePicker(undefined);
               }}
             />
             {measureMode && (

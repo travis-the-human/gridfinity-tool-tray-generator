@@ -190,6 +190,16 @@ const ReferencePointPicker = ({ blob, dots, points, onChange, snapToPaper }: Pro
       ? points[drag.index]
       : hover ?? (selected != undefined ? points[selected] : undefined);
 
+  // Where the floating loupe sits (fractions of the photo) and how it is
+  // shifted: centred while dragging, otherwise beside the corner, towards
+  // the middle of the photo so it stays inside the picture.
+  const loupeAnchor = drag != undefined ? points[drag.index] : selected != undefined ? points[selected] : undefined;
+  const loupeShown = !!loupeAnchor;
+  const loupeOffset =
+    drag != undefined
+      ? "translate(-50%, -50%)"
+      : `translate(${(loupeAnchor?.x ?? 0) > 0.5 ? "calc(-100% - 24px)" : "24px"}, ${(loupeAnchor?.y ?? 0) > 0.5 ? "calc(-100% - 24px)" : "24px"})`;
+
   const drawLoupe = useCallback(
     (point?: Point) => {
       const canvas = loupeRef.current;
@@ -228,8 +238,8 @@ const ReferencePointPicker = ({ blob, dots, points, onChange, snapToPaper }: Pro
   );
 
   useEffect(() => {
-    drawLoupe(loupePoint);
-  }, [loupePoint, drawLoupe]);
+    drawLoupe(loupeAnchor ?? loupePoint);
+  }, [loupeAnchor, loupePoint, drawLoupe]);
 
   const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
     const raw = normalizedOf(event);
@@ -436,6 +446,26 @@ const ReferencePointPicker = ({ blob, dots, points, onChange, snapToPaper }: Pro
             })}
           </svg>
         )}
+        {/* The loupe floats over the photo: centred on the corner while it is
+            dragged, beside the selected corner otherwise, so the photo never
+            has to be scrolled to see it. */}
+        {size && (
+          <canvas
+            ref={loupeRef}
+            width={LOUPE_SIZE}
+            height={LOUPE_SIZE}
+            id="corner-loupe"
+            className="absolute pointer-events-none border-2 border-black dark:border-white rounded-full bg-gray shadow-lg"
+            style={{
+              width: LOUPE_SIZE / 1.2,
+              height: LOUPE_SIZE / 1.2,
+              display: loupeShown ? "block" : "none",
+              left: `${(loupeAnchor?.x ?? 0) * 100}%`,
+              top: `${(loupeAnchor?.y ?? 0) * 100}%`,
+              transform: loupeOffset,
+            }}
+          />
+        )}
       </div>
 
       <div className="flex flex-row items-center gap-2 flex-wrap">
@@ -486,17 +516,6 @@ const ReferencePointPicker = ({ blob, dots, points, onChange, snapToPaper }: Pro
       </div>
 
       <div className="flex flex-row gap-3 items-start">
-        <canvas
-          ref={loupeRef}
-          width={LOUPE_SIZE}
-          height={LOUPE_SIZE}
-          id="corner-loupe"
-          className={
-            "shrink-0 border-2 border-black dark:border-white rounded-lg bg-gray " +
-            (loupePoint ? "" : "opacity-30")
-          }
-          style={{ width: LOUPE_SIZE / 1.2, height: LOUPE_SIZE / 1.2 }}
-        />
         <div className="flex flex-col gap-2 grow">
           <div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <div className="flex flex-row items-center gap-1" id="drag-sensitivity">

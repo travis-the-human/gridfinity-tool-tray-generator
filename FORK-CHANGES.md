@@ -252,6 +252,14 @@ image.
    (`BrightPaper.ts`), plain photo while using the eyedropper, side-by-side layout at all widths.
    Full menu bar always; whole buttons show the pointer cursor.
 
+9. **Outline drawing, naming, alignment** (fork 2026.12.16): corner picking only on Calibration
+   (`input.pickCorners` opens the `ReferenceSwitcher` dialog), floating loupe in
+   `ReferencePointPicker`. Traced-line ink strokes (`TraceInk`, `TracedLineSettings`); unticked
+   outlines within 4 mm of a ticked one are merged (`lib/data/contour/MergeOutlines.ts`,
+   `FilterObjects`), and holes can be toggled. New cutouts are auto-aligned (`AutoAlign.ts`, min-area
+   rectangle) and placed along the organizer's long side; 15° rotation snap. Finger hole markers in the
+   edit view, chamfered finger holes. Rename action, zoom-all button, no camera refit on selection.
+
 ## Files changed
 
 New (editor): `lib/replicad/model/item/canvas/` (Canvas, CanvasLayout),

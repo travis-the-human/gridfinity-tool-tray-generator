@@ -39,7 +39,20 @@ const traceInk: Process<TraceInkSettings> = async (
         "The page image has no colour. Set the paper step to not reuse the blur image, or use the dark marker type.",
     };
   }
-  const mask = inkMaskOf(image, settings, pixelsPerMmOfPaper(image, previous));
+  const pixelsPerMm = pixelsPerMmOfPaper(image, previous);
+  const mask = inkMaskOf(image, settings, pixelsPerMm);
+  // Lines drawn by hand go on top of the traced ink.
+  (settings.strokes ?? []).forEach((stroke) => {
+    const thickness = Math.max(1, Math.round(stroke.width * pixelsPerMm));
+    cv.line(
+      mask,
+      new cv.Point(Math.round(stroke.a.x * mask.cols), Math.round(stroke.a.y * mask.rows)),
+      new cv.Point(Math.round(stroke.b.x * mask.cols), Math.round(stroke.b.y * mask.rows)),
+      new cv.Scalar(stroke.erase ? 0 : 255),
+      thickness,
+      cv.LINE_8
+    );
+  });
   return { image: mask };
 };
 

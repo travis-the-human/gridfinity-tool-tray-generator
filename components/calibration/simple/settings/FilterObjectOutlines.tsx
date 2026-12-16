@@ -41,6 +41,16 @@ const FilterObjectOutlines = ({
           settings={settings}
           value={settings[StepName.FILTER_OBJECTS]?.objectIndexes ?? []}
           onChange={(value) => onChange(OBJECT_INDEXES)(value as any)}
+          removedHoles={settings[StepName.FILTER_OBJECTS]?.removedHoles ?? []}
+          onRemovedHolesChange={(value) =>
+            onSettingsChange({
+              ...settings,
+              [StepName.FILTER_OBJECTS]: {
+                ...settings[StepName.FILTER_OBJECTS],
+                removedHoles: value,
+              },
+            })
+          }
         ></OutlineChooser>
       </SettingGroup>
     </>

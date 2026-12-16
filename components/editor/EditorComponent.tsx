@@ -14,6 +14,7 @@ import RedoButton from "./ui/canvas/RedoButton";
 import ModelName from "./ui/ModelName";
 import SaveModel from "./ui/SaveModel";
 import WireframeButton from "./ui/canvas/WireframeButton";
+import ZoomAllButton from "./ui/canvas/ZoomAllButton";
 import RenderButton from "./ui/RenderButton";
 import LoadingIndicator from "./ui/canvas/LoadingIndicator";
 import { useModelContext } from "./ModelContext";
@@ -89,6 +90,7 @@ const EditorComponent = ({ dictionary }: Props) => {
                 <RedoButton></RedoButton>
               </div>
               <WireframeButton></WireframeButton>
+              <ZoomAllButton></ZoomAllButton>
               <LoadingIndicator></LoadingIndicator>
             </div>
             <ThreeJsEnvironment dictionary={dictionary} ref={canvasRef}>
