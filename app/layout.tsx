@@ -16,8 +16,8 @@ const DetailsProvider = dynamic(() => import("@/context/DetailsContext"), {
 });
 
 export const metadata: Metadata = {
-  title: "Outline App",
-  description: "Create SVG paths from images",
+  title: "Gridfinity Tool Tray Generator",
+  description: "Photograph or trace your tools and make 3D-printable Gridfinity organizers with a pocket for each tool",
   manifest: withBasePath("/manifest.json"),
 };
 

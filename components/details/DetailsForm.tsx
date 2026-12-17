@@ -178,7 +178,10 @@ const initialFormDataOf = (context: Context): Form => {
 const DetailsForm = ({ dictionary }: Props) => {
   const router = useRouter();
   const { addHistory } = useNavigationHistory();
-  const { detailsContext, setDetailsContext } = useDetails();
+  const { detailsContext, setDetailsContext, detailsLoaded } = useDetails();
+  useEffect(() => {
+    if (detailsLoaded && !detailsContext) router.replace("/");
+  }, [detailsLoaded, detailsContext, router]);
   const { showError } = useErrorModal();
   const { setLoading } = useLoading();
   const { add } = useIndexedDB("details");
@@ -508,18 +511,10 @@ const DetailsForm = ({ dictionary }: Props) => {
     step: 0.001,
   };
 
-  // Opened directly (bookmark, shared link, reload after the photo was lost):
-  // there is no photo to describe yet.
+  // Opened directly (bookmark, shared link, reload) with no photo and no
+  // saved contour: there is nothing to describe, so start at the home page.
   if (!detailsContext) {
-    return (
-      <div id="details-no-photo" className="m-8 flex flex-col items-center gap-4 text-center">
-        <p>There is no photo to describe yet.</p>
-        <p>Start by choosing a photo or scan of your tool on the home page.</p>
-        <Link href="/" className="px-4 py-2 rounded-md bg-black text-white dark:bg-white dark:text-black">
-          Go to the home page
-        </Link>
-      </div>
-    );
+    return <p className="m-8 text-center opacity-70">Loading…</p>;
   }
 
   return (

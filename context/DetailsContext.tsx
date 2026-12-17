@@ -61,6 +61,9 @@ export const centerPoints = (
 const DetailsProvider = ({ children }: Props) => {
   const [detailsContext, setDetailsContext] = useState<Context>();
   const [contextImagePng, setContextImagePng] = useState<ArrayBuffer>();
+  // True once the saved contour (or the newest one) has been looked up, so a
+  // page can tell "still loading" from "nothing to show".
+  const [detailsLoaded, setDetailsLoaded] = useState(false);
   const { getAll, getByID } = useIndexedDB("details");
   const { getByID: getFileById } = useIndexedDB("files");
   const searchParams = useSearchParams();
@@ -71,22 +74,29 @@ const DetailsProvider = ({ children }: Props) => {
       const id = Number.parseInt(urlId);
       if (detailsContext?.id != id) {
         getByID(id).then((dbModel: Context) => {
+          if (!dbModel) setDetailsLoaded(true);
           if (dbModel) {
             getFileById(dbModel.imageFile).then((savedFile?: SavedFile) => {
               if (!savedFile?.blob) {
                 console.warn(`Contour ${id} has no saved image (file ${dbModel.imageFile}); not loading it.`);
+                setDetailsLoaded(true);
                 return;
               }
               savedFile.blob.arrayBuffer().then((buffer) => {
                 setDetailsContext(dbModel);
                 setContextImagePng(buffer);
+                setDetailsLoaded(true);
               });
             });
           }
-        });
+        }).catch(() => setDetailsLoaded(true));
+      } else {
+        setDetailsLoaded(true);
       }
     } else {
-      if (!detailsContext) {
+      if (detailsContext) {
+        setDetailsLoaded(true);
+      } else {
         getAll().then((allContexts: Context[]) => {
           if (allContexts && allContexts.length > 0) {
             // Load the newest contour whose image still exists. A contour
@@ -106,9 +116,13 @@ const DetailsProvider = ({ children }: Props) => {
                 return;
               }
             };
-            loadNewest().catch((e) => console.warn("Could not load the last contour", e));
+            loadNewest()
+              .catch((e) => console.warn("Could not load the last contour", e))
+              .finally(() => setDetailsLoaded(true));
+          } else {
+            setDetailsLoaded(true);
           }
-        });
+        }).catch(() => setDetailsLoaded(true));
       }
     }
   }, [getAll, getByID, detailsContext, searchParams, getFileById]);
@@ -120,6 +134,7 @@ const DetailsProvider = ({ children }: Props) => {
         setDetailsContext,
         contextImagePng,
         setContextImagePng,
+        detailsLoaded,
       }}
     >
       {children}
@@ -132,6 +147,7 @@ export const useDetails = (): {
   setDetailsContext: Dispatch<SetStateAction<Context>>;
   contextImagePng: ArrayBuffer;
   setContextImagePng: Dispatch<SetStateAction<ArrayBuffer>>;
+  detailsLoaded: boolean;
 } => useContext(DetailsContext);
 
 export default DetailsProvider;

@@ -1,6 +1,6 @@
 {
-  "name": "Outline App",
-  "short_name": "Outline",
+  "name": "Gridfinity Tool Tray Generator",
+  "short_name": "Tool Trays",
   "icons": [
     {
       "src": "icons/android/android-launchericon-512-512.png",
@@ -136,5 +136,6 @@
   "start_url": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "scope": "."
+  "scope": ".",
+  "description": "Photograph or trace your tools and make 3D-printable Gridfinity organizers"
 }
