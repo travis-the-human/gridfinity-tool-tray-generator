@@ -23,9 +23,11 @@ import { useErrorModal } from "@/components/error/ErrorContext";
 type Props = {
   dictionary: Dictionary;
   drawer?: Item & Drawer;
+  // A hollow bin without cutouts (a traditional Gridfinity bin).
+  empty?: boolean;
 };
 
-const AddOrganizer = ({ dictionary, drawer }: Props) => {
+const AddOrganizer = ({ dictionary, drawer, empty }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
   const { setSelectedId } = useEditorContext();
   const { showError } = useErrorModal();
@@ -48,12 +50,13 @@ const AddOrganizer = ({ dictionary, drawer }: Props) => {
         ySize,
         height: Math.min(defaults.height, maxHeight),
         gridSize: drawer.params.gridSize,
+        ...(empty ? { keepFull: false, insideHeight: 0 } : {}),
       };
       const cell = findFreeCell(drawer, params);
       if (cell) {
         const organizer = {
           ...gridfinityItemOf(params, [], cell),
-          name: `Organizer ${organizersOf(drawer).length + 1}`,
+          name: `${empty ? "Bin" : "Organizer"} ${organizersOf(drawer).length + 1}`,
         };
         setModelData(
           forModelData(modelData).addItem(organizer, drawer.id),
@@ -72,11 +75,15 @@ const AddOrganizer = ({ dictionary, drawer }: Props) => {
   return (
     <ActionButton
       dictionary={dictionary}
-      id={"add-organizer-button"}
+      id={empty ? "add-empty-bin-button" : "add-organizer-button"}
       onClick={addOrganizer}
       icon={getItemTypeIconFor(ItemType.Gridfinity)}
-      label="Add organizer"
-      tooltip="Add an organizer bin to the drawer"
+      label={empty ? "Add empty bin" : "Add organizer"}
+      tooltip={
+        empty
+          ? "Add a hollow Gridfinity bin (no tool cutouts); you can split it into compartments"
+          : "Add a solid organizer for tool cutouts"
+      }
       disabled={!drawer}
     ></ActionButton>
   );

@@ -37,7 +37,7 @@ export default async function Home() {
       </div>
 
       <p className="mt-6 text-center">
-        <a href={withBasePath("/instructions#quick-start")}>{dictionary.learnMore}</a>
+        <a href={withBasePath("/instructions")}>{dictionary.learnMore}</a>
       </p>
     </>
   );

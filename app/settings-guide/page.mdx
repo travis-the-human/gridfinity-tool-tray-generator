@@ -1,0 +1,302 @@
+import ExportedImage from "next-image-export-optimizer";
+import Link from "next/link";
+import { BASE_PATH } from "../../lib/utils/BasePath";
+import paperOnTable from "../instructions/images/paper_on_tble.jpg";
+import caliperOnPaper from "../instructions/images/caliper.jpg";
+import detailsForm from "../instructions/images/details_form.png";
+import calibrationPage from "../instructions/images/calibration_page.png";
+import backlitExample from "../instructions/images/backlit_tools.jpg";
+import "../instructions/page.css";
+
+<div className="hidden mt-8 list-inside list-disc my-1">
+  Loads Tailwind CSS classes
+</div>
+
+<div className="max-w-3xl mx-auto px-4 guide">
+
+# Settings guide
+
+This page explains the calibration settings in detail, and how to get good results when you photograph a tool **directly** instead of tracing it. For the everyday workflow (trace the tool with a marker, photograph the paper, build an organizer), see the <Link href="/instructions">Instructions</Link>.
+
+Most of the time the defaults work: only open these settings when an outline is missing, broken or has stray bits.
+
+## Table of Contents
+
+- [Photographing a tool directly](#quick-start)
+- [Photo setup](#environment-setup)
+  - [Basic Setup](#basic-setup)
+  - [Recommended Setup](#recommended-setup)
+- [Detailed Settings](#detailed-settings)
+  - [Bilateral Filter](#bilateral-filter)
+  - [Gray Scale](#gray-scale)
+  - [Blur](#blur-setting)
+  - [Adaptive Threshold](#adaptive-threshold)
+  - [Canny Paper](#canny-paper)
+  - [Find Paper Outlines](#find-paper-outlines)
+  - [Extract Paper](#extract-paper)
+  - [Object Threshold](#object-threshold)
+  - [Close Corners](#close-corners)
+  - [Find Object Outlines](#find-object-outlines)
+  - [Filter Objects](#filter-objects)
+
+## <span id="quick-start">Photographing a tool directly</span>
+
+Instead of tracing, you can photograph the tool lying on the paper and choose **"The part itself"** under *What the image shows* on the Details page. This needs good contrast and even light; tracing with a marker is usually more reliable.
+
+### 1. Set up environment
+
+Place a paper on a flat surface that has good contrast with the paper. Ensure the lighting is consistent and avoid reflections as much as possible.
+
+<ExportedImage
+  basePath={BASE_PATH}
+  className="object-contain !relative max-h-[30vh]"
+  src={paperOnTable}
+  alt={"A4 Paper on a brown table"}
+  priority
+  fill
+></ExportedImage>
+
+### 2. Place objects on top of a paper sheet
+
+Place a object or multiple objects on top of the A4 paper. Make sure the object is centered and not touching the edges of the paper.
+
+<ExportedImage
+  basePath={BASE_PATH}
+  className="object-contain !relative max-h-[30vh]"
+  src={caliperOnPaper}
+  alt={
+    "Digital caliper placed on top of the A4 paper which is on a brown table"
+  }
+  priority
+  fill
+></ExportedImage>
+
+### 3. Take picture
+
+Take a picture of the setup, ensuring the entire paper and object are visible and centered in the frame. Use the camera's highest resolution to capture as much detail as possible.
+
+<ExportedImage
+  basePath={BASE_PATH}
+  className="object-contain !relative max-h-[50vh]"
+  src={detailsForm}
+  alt={
+    "Details form for digital caliper with name field, orientation, and paper size"
+  }
+  priority
+  fill
+></ExportedImage>
+
+### 4. Adjust settings
+
+Adjust the settings for detecting the paper and object. Fine-tuning these parameters will help in accurately outlining the object.
+
+<ExportedImage
+  basePath={BASE_PATH}
+  className="object-contain !relative max-h-[30vh]"
+  src={calibrationPage}
+  alt={"Calibration page screenshot"}
+  priority
+  fill
+></ExportedImage>
+
+#### Paper Detection
+
+By changing the settings under **Find Paper** find the blue paper outline.
+
+- **Bilateral Filter Pixel Diameter:** Adjust the pixel size to reduce noise in the image. For very noisy pictures a high value will help finding outlines at the cost of performance.
+- **Blur Size:** Adjust the blur size to reduce noise in the image.
+- **Block Size:** Set the block size for adaptive threshold.
+- **Select Paper Outline:** If there are multiple squares found in the picture, this setting changes which of them is the paper.
+
+#### Object Detection
+
+By changing the settings under **Find Object** along with **Close Corners** find the red object outlines.
+
+- **Blur Size:** Similar to paper detection, adjust the blur size to help identify the object.
+- **Threshold Type:** Sets threshold type. For pictures with high contrast "Binary" threshold will give more accurate results.
+- _Adaptive:_ Filters the image by finding outlines
+  - **Block size:** Set the block size for adaptive threshold.
+- _Binary:_ Filters the image by set values
+  - **Threshold:** Set the lower threshold value.
+  - **Inverse Threshold:** Set the upper threshold value.
+
+**Note**: Blur size is only available, if **`Extract Paper`** has **`Reuse Step`** set to **`None`**. **`None`** is the default value.
+
+#### Close Corners
+
+Helps with outlines where there are gaps. Larger values close more gaps, but introduces inaccuracy in resulting outline.
+
+- **Kernel Size (px):** Define the kernel size for morphological operations.
+- **Iterations:** Set the number of iterations for closing corners. Set `0` for skipping this step.
+
+#### Hole Settings and Smoothing
+
+- **Max Background Difference:** Adjust to distinguish between the object and background.
+- **Area Size Threshold:** Set the minimum area size to identify holes.
+- **Smoothing Strength:** Set the contour smoothing to reduce unnecessary points in the outline. A value of `0` is not recommended.
+
+#### Filter Objects
+
+Select which contours will be exported and available in editor.
+
+**Note**: After selecting contours "Rerun" should be pressed to apply selected contours.
+
+## <span id="environment-setup">Photo setup</span>
+
+Setting up the environment perfectly will save a lot of time adjusting settings later.
+
+### <span id="basic-setup">Basic Setup</span>
+
+- Ensure your lighting is consistent.
+- Avoid reflections as much as possible to get a clear image.
+- Zoom in when taking the photo to minimize distortion.
+
+### <span id="recommended-setup">Recommended Setup</span>
+
+For easiest and most accurate results, it's recommended to use a transparent backlight source, e.g. giant tablet, monitor or glass/plastic sheet with lights under.
+Calibration then is straightforward by using "Binary" threshold in **Find Object** and using low **Blur Size** and **Close Corners** values for the best accuracy.
+
+<ExportedImage
+  basePath={BASE_PATH}
+  className="object-contain !relative max-h-[30vh]"
+  src={backlitExample}
+  alt={"Backlit paper from a computer monitor with multiple tools"}
+  priority
+  fill
+></ExportedImage>
+
+## <span id="detailed-settings">Detailed Settings</span>
+
+### <span id="bilateral-filter">Bilateral Filter</span>
+
+Applies a bilateral filter to the image to reduce noise while keeping edges sharp. Can be disabled to improve performance.
+
+- **Disabled** - Checkbox to enable or disable the filter.
+- **Pixel Diameter** - Diameter of each pixel neighborhood used during filtering. Higher values yield better results, but increase processing time.
+- **Sigma Color** - Filter sigma in the color space. A larger value means that farther colors within the pixel neighborhood will be mixed together.
+- **Sigma Space** - Filter sigma in the coordinate space. A larger value means that farther pixels will influence each other as long as their colors are close enough.
+
+For more details, see the [OpenCV Bilateral Filter documentation](https://docs.opencv.org/4.10.0/d4/d86/group__imgproc__filter.html#ga9d7064d478c95d60003cf839430737ed).
+
+### <span id="gray-scale">Gray Scale</span>
+
+Converts the input image to grayscale, reducing it to a single color channel.
+
+### <span id="blur-setting">Blur</span>
+
+Blurs the image to reduce noise and details.
+
+- **Blur Size** - The size of the kernel used for blurring the image. Larger values result in a more blurred image.
+
+For more details, see the [OpenCV Gaussian Blur documentation](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html#gae8bdcd9154ed5ca3cbc1766d960f45c1).
+
+### <span id="adaptive-threshold">Adaptive Threshold</span>
+
+Applies adaptive threshold to binarize the image based on local neighborhood.
+
+- **Max Value** - Maximum value to use.
+- **Block Size** - Size of a pixel neighborhood that is used to calculate a threshold value for the pixel.
+- **Constant** - Constant subtracted from the mean or weighted mean.
+
+For more details, see the [OpenCV Adaptive Threshold documentation](https://docs.opencv.org/4.10.0/d7/d1b/group__imgproc__misc.html#ga72b913f352e4a1b1b397736707afcde3).
+
+### <span id="canny-paper">Canny Paper</span>
+
+Uses the Canny edge detector to find edges in the image.
+
+- **First Threshold** - First threshold for the hysteresis procedure.
+- **Second Threshold** - Second threshold for the hysteresis procedure.
+
+For more details, see the [OpenCV Canny Edge Detection documentation](https://docs.opencv.org/4.10.0/dd/d1a/group__imgproc__feature.html#ga04723e007ed888ddf11d9ba04e2232de).
+
+### <span id="find-paper-outlines">Find Paper Outlines</span>
+
+Finds all rectangles with 4 points inside the image.
+
+- **Filter Similar Outlines** - Filters out similar paper outlines leaving behind the one with smallest area.
+- **Similarity Threshold** - Similarity percentage based on the image resolution.
+
+### <span id="extract-paper">Extract Paper</span>
+
+Extracts one of the paper outlines found in the previous step.
+
+- **Reuse Step** - Defines if previous blur data should be reused.
+
+#### Paper Settings
+
+- **Width** - The width of the paper in millimeters.
+- **Height** - The height of the paper in millimeters.
+- **Orientation** - The orientation of the paper: _Portrait_ or _Landscape_.
+
+- **Shrink Paper** - Shrinks the found paper outline by a set amount of pixels in all directions
+- **Select Paper Outlines** - Specifies the used paper outline found in the previous step.
+
+### Gray Scale Object
+
+Converts the object to grayscale.
+
+See [Gray Scale](#gray-scale) section.
+
+### Blur Object
+
+Disabled if **Reuse Step** is set to _Blur_
+
+See [Blur](#blur-setting) section.
+
+### <span id="object-threshold">Object Threshold</span>
+
+Applies threshold to binarize the object.
+
+- **Threshold Type** - The type of threshold to apply: _Binary_ or _Adaptive Threshold_.
+
+See [Adaptive Threshold](#adaptive-threshold) section.
+
+#### Binary Threshold
+
+Applies a simple binary threshold.
+
+- **Threshold** - Threshold value.
+- **Inverse Threshold** - Inverse threshold value.
+- **Max Value** - Maximum value to use in result.
+
+For more details, see the [OpenCV Threshold documentation](https://docs.opencv.org/4.10.0/d7/d1b/group__imgproc__misc.html#gae8a4a146d1ca78c626a53577199e9c57).
+
+### Canny Object
+
+Uses the Canny edge detector to find edges of the object. See [Canny Paper](#canny-paper) section.
+
+### <span id="close-corners">Close Corners</span>
+
+Uses morphological operations to close gaps in corners.
+
+- **Kernel Size** - Size of the kernel used for morphological operations.
+- **Iterations** - Number of times the operation is applied.
+
+For more details, see the [OpenCV Morphological Transformations documentation](https://docs.opencv.org/4.x/d9/d61/tutorial_py_morphological_ops.html).
+
+### <span id="find-object-outlines">Find Object Outlines</span>
+
+Finds objects contours and identifies possible holes in the object.
+
+#### Smooth Settings
+
+- **Smooth Outline** - Flag to enable or disable smoothing of the object outline.
+- **Smoothing Strength** - Maximum deviation from the original line.
+
+#### Hole Settings
+
+- **Max Background Difference** - Max difference between the background mean value and contour mean value in blur image.
+- **Area Size Threshold (%)** - Minimum area size to consider a contour as a hole. Low values impact processing time.
+
+#### Object Area Threshold Settings
+
+Filters very large and very small contours based on it's area relative to the image.
+
+- **Upper Area Threshold** - Upper threshold for area filtering
+- **Lower Area Threshold** - Lower threshold for area filtering
+
+### <span id="filter-objects">Filter Objects</span>
+
+Filters out unselected outlines.
+
+</div>

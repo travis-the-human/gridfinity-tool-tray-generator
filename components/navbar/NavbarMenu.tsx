@@ -2,8 +2,9 @@
 
 import { Dictionary } from "@/app/dictionaries";
 import React from "react";
-import navbarPaths, { NavbarPath } from "./NavbarPaths";
-import { usePathname, useRouter } from "next/navigation";
+import navbarPaths from "./NavbarPaths";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
 import Version from "../Version";
 
 type Props = {
@@ -12,14 +13,7 @@ type Props = {
 
 const NavbarMenu = ({ dictionary }: Props) => {
   const pathname = usePathname();
-  const router = useRouter();
   const paths = navbarPaths(dictionary);
-
-  const onNavigation = (nav: NavbarPath) => {
-    return () => {
-      router.push(nav.path);
-    };
-  };
 
   return (
     <div className="border-b border-black dark:border-white bg-white dark:bg-black">
@@ -28,19 +22,16 @@ const NavbarMenu = ({ dictionary }: Props) => {
           return (
             <li
               key={it.path}
-              className={`cursor-pointer mx-1 px-3 py-2 ${
-                pathname == it.path ? "underline" : ""
-              }`}
-              onClick={onNavigation(it)}
+              className={`mx-1 ${pathname == it.path ? "underline" : ""}`}
             >
-              <a
-                className="cursor-pointer"
+              {/* Link adds the site's base path (GitHub Pages subfolder). */}
+              <Link
+                className="block cursor-pointer px-3 py-2"
                 href={it.path}
                 aria-current={pathname == it.path ? "page" : "false"}
               >
-                {/* {it.name} */}
-                <label className="cursor-pointer">{it.name}</label>
-              </a>
+                {it.name}
+              </Link>
             </li>
           );
         })}

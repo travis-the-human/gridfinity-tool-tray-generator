@@ -22,6 +22,8 @@ type Gridfinity = {
   cell?: Point;
 };
 
+export const isHollowOrganizer = (item: Gridfinity) => !item.params.keepFull;
+
 export const gridfinityItemOf = (
   params: GridfinityParams,
   items: Item[] = [],
@@ -44,9 +46,12 @@ export const gridfinityItemOf = (
 // organizer's own origin.
 export const organizerTopOf = (item: Gridfinity) => {
   const { params } = item;
-  return params.keepFull
-    ? convertGridfinityHeightUnits(params.height)
-    : convertGridfinityHeightUnits(params.insideHeight);
+  if (params.keepFull) return convertGridfinityHeightUnits(params.height);
+  // A hollow bin's floor (or its solid fill, if any).
+  const floor = Math.max(0, params.wallThickness ?? 0);
+  return params.insideHeight > 0
+    ? Math.max(floor, convertGridfinityHeightUnits(params.insideHeight))
+    : floor;
 };
 
 // Deepest a pocket or finger hole may cut, measured down from the top

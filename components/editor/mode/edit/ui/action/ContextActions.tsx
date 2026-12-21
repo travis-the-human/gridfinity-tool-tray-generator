@@ -139,6 +139,7 @@ const DrawerActions = ({ dictionary, drawer }: Props & { drawer: Item & Drawer }
     <>
       <ActionGroup dictionary={dictionary} name="Drawer">
         <AddOrganizer dictionary={dictionary} drawer={drawer}></AddOrganizer>
+        <AddOrganizer dictionary={dictionary} drawer={drawer} empty></AddOrganizer>
         <ActionButton
           dictionary={dictionary}
           id="add-baseplate-button"

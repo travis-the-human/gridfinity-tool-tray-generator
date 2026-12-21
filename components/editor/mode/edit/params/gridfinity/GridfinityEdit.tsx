@@ -2,6 +2,7 @@
 
 import { Dictionary } from "@/app/dictionaries";
 import CheckboxField from "@/components/fields/CheckboxField";
+import SelectField from "@/components/fields/SelectField";
 import GridfinityParams from "@/lib/replicad/model/item/gridfinity/GridfinityParams";
 import React, { ChangeEvent, useCallback } from "react";
 import EditField from "../../../EditField";
@@ -164,6 +165,15 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
     return `${rounded} unit${rounded == 1 ? "" : "s"}${whole ? "" : " – not a whole unit, will not stack evenly with standard bins"}`;
   };
 
+  const handleCompartments = (name: "compartmentsX" | "compartmentsY") => {
+    return (event: ChangeEvent<HTMLInputElement>) => {
+      const value = Math.round(Number.parseFloat(event.target.value));
+      if (!Number.isFinite(value) || value < 1 || value > 20) return;
+      onParamsChange({ ...params, [name]: value });
+    };
+  };
+  const hasCutouts = (item.items ?? []).some((it) => it.type == ItemType.Contour);
+
   const handleCheckboxChange = (name: string) => {
     return (event: ChangeEvent<HTMLInputElement>) => {
       const updatedParams = { ...params, [name]: event.target.checked };
@@ -213,21 +223,61 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
       <p id="height-units" className="text-xs opacity-70 self-center">
         = {unitsText(params.height)}
       </p>
-      <CheckboxField
-        value={params.keepFull}
-        onChange={handleCheckboxChange("keepFull")}
-        label={"Keep Full"}
-        name={"keepFull"}
-      ></CheckboxField>
+      <SelectField
+        value={params.keepFull ? "solid" : "hollow"}
+        label="Type"
+        name="organizerType"
+        options={[
+          { value: "solid", label: "Solid – pockets cut for tools" },
+          { value: "hollow", label: "Hollow – empty bin (traditional)" },
+        ]}
+        onChange={(event) =>
+          onParamsChange(
+            event.target.value == "hollow"
+              ? { ...params, keepFull: false, insideHeight: 0 }
+              : { ...params, keepFull: true }
+          )
+        }
+      ></SelectField>
       {!params.keepFull && (
-        <EditField
-          value={mmOf(params.insideHeight)}
-          onChange={handleMmAsUnits("insideHeight")}
-          label={"Inside Height (mm)"}
-          name={"insideHeight"}
-          numberRange={{ min: HEIGHT_UNIT_MM, max: 99999, step: 1 }}
-          tooltip="Height of the solid part inside a hollow bin, in mm (7 mm per Gridfinity unit)."
-        ></EditField>
+        <>
+          <div className="flex flex-row gap-2">
+            <EditField
+              className="w-full"
+              value={params.compartmentsX ?? 1}
+              onChange={handleCompartments("compartmentsX")}
+              label={"Compartments X"}
+              name={"compartmentsX"}
+              numberRange={{ min: 1, max: 20, step: 1 }}
+              tooltip="Number of compartments along X; dividers are as thick as the walls."
+            ></EditField>
+            <EditField
+              className="w-full"
+              value={params.compartmentsY ?? 1}
+              onChange={handleCompartments("compartmentsY")}
+              label={"Compartments Y"}
+              name={"compartmentsY"}
+              numberRange={{ min: 1, max: 20, step: 1 }}
+              tooltip="Number of compartments along Y; dividers are as thick as the walls."
+            ></EditField>
+          </div>
+          {params.insideHeight > 0 && (
+            <EditField
+              value={mmOf(params.insideHeight)}
+              onChange={handleMmAsUnits("insideHeight")}
+              label={"Solid fill height (mm)"}
+              name={"insideHeight"}
+              numberRange={{ min: HEIGHT_UNIT_MM, max: 99999, step: 1 }}
+              tooltip="Height of a solid part filling the bottom of the bin, in mm (7 mm per Gridfinity unit). Choose Solid and then Hollow again to remove it."
+            ></EditField>
+          )}
+          {hasCutouts && (
+            <p id="hollow-cutouts-note" className="text-xs text-orange-700 dark:text-orange-400">
+              This bin is hollow, so its cutouts have no material to cut into.
+              Choose Solid to pocket tools.
+            </p>
+          )}
+        </>
       )}
       <CheckboxField
         value={params.includeLip != undefined ? params.includeLip : true}

@@ -12,6 +12,7 @@ import CalibrationSettingStep from "./settings/CalibrationSettingStep";
 import { isQuadrilateral } from "@/lib/opencv/processor/ManualCorners";
 import TracedLineSettings from "./settings/TracedLineSettings";
 import ReferenceSwitcher from "./settings/ReferenceSwitcher";
+import Link from "next/link";
 
 type Props = {
   dictionary: Dictionary;
@@ -38,7 +39,17 @@ const SimpleSettingsEditor = ({
             {dictionary.calibration.simpleSettings.title}
           </h2>
         </div>
-        <div className="mr-2 flex flex-row gap-1">
+        <div className="mr-2 flex flex-row gap-1 items-center">
+          {/* New tab, so the calibration in progress stays open. */}
+          <Link
+            id="settings-guide-link"
+            href="/settings-guide"
+            target="_blank"
+            title="Settings guide: what each setting does (opens in a new tab)"
+            className="w-8 h-8 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center font-bold"
+          >
+            ?
+          </Link>
           <OpenDetailedSettings
             dictionary={dictionary}
             openDetailedSettings={openDetailedSettings}

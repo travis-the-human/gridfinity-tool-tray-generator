@@ -1,290 +1,134 @@
-import ExportedImage from "next-image-export-optimizer";
-import GitHubLink from "../../components/github/GitHubLink";
-import paperOnTable from "./images/paper_on_tble.jpg";
-import caliperOnPaper from "./images/caliper.jpg";
-import detailsForm from "./images/details_form.png";
-import calibrationPage from "./images/calibration_page.png";
-import backlitExample from "./images/backlit_tools.jpg";
+import Link from "next/link";
+import Figure from "../../components/docs/Figure";
 import "./page.css";
 
 <div className="hidden mt-8 list-inside list-disc my-1">
   Loads Tailwind CSS classes
 </div>
 
-<div className="max-w-3xl mx-auto">
+<div className="max-w-3xl mx-auto px-4 guide">
 
 # Instructions
 
-## Table of Contents
-
-- [Quick Start](#quick-start)
-- [Environment Setup](#environment-setup)
-  - [Basic Setup](#basic-setup)
-  - [Recommended Setup](#recommended-setup)
-- [Detailed Settings](#detailed-settings)
-  - [Bilateral Filter](#bilateral-filter)
-  - [Gray Scale](#gray-scale)
-  - [Blur](#blur-setting)
-  - [Adaptive Threshold](#adaptive-threshold)
-  - [Canny Paper](#canny-paper)
-  - [Find Paper Outlines](#find-paper-outlines)
-  - [Extract Paper](#extract-paper)
-  - [Object Threshold](#object-threshold)
-  - [Close Corners](#close-corners)
-  - [Find Object Outlines](#find-object-outlines)
-  - [Filter Objects](#filter-objects)
+Two steps take you from a tool on your bench to a printed organizer:
 
-## <span id="quick-start">Quick Start</span>
+1. [**Trace your tools**](#process-1): trace each tool on paper, take a photo, and turn it into a cutout outline.
+2. [**Lay out your drawer**](#process-2): build a baseplate and organizers for your drawer, add the cutouts, and print.
 
-### 1. Set up environment
+Most settings in the app have a short explanation when you hover over them. The <Link href="/settings-guide">Settings guide</Link> explains every calibration setting in detail, and how to photograph a tool directly instead of tracing it.
 
-Place a paper on a flat surface that has good contrast with the paper. Ensure the lighting is consistent and avoid reflections as much as possible.
+## <span id="process-1">1. Trace your tools</span>
 
-<ExportedImage
-  className="object-contain !relative max-h-[30vh]"
-  src={paperOnTable}
-  alt={"A4 Paper on a brown table"}
-  priority
-  fill
-></ExportedImage>
+### 1.1 Get blank paper and a marker
 
-### 2. Place objects on top of a paper sheet
+Use a sheet of plain printer paper (US Letter, A4 or any size you know) and a marker. A **coloured** marker (blue, red, green) works best: the app tells it apart from shadows and grid lines. A black marker works too.
 
-Place a object or multiple objects on top of the A4 paper. Make sure the object is centered and not touching the edges of the paper.
+<Figure small src="/guide-images/p1-paper-marker.svg" alt="A blank sheet of paper and a marker on a table" />
 
-<ExportedImage
-  className="object-contain !relative max-h-[30vh]"
-  src={caliperOnPaper}
-  alt={
-    "Digital caliper placed on top of the A4 paper which is on a brown table"
-  }
-  priority
-  fill
-></ExportedImage>
+### 1.2 Place a tool on the paper
 
-### 3. Take picture
+Lay the tool flat in the middle of the sheet, at least a couple of centimetres from the edges. Open tools such as pliers or scissors the way you want them to sit in the organizer.
 
-Take a picture of the setup, ensuring the entire paper and object are visible and centered in the frame. Use the camera's highest resolution to capture as much detail as possible.
+<Figure small src="/guide-images/p1-place-tool.svg" alt="Pliers lying on the sheet of paper" />
 
-<ExportedImage
-  className="object-contain !relative max-h-[50vh]"
-  src={detailsForm}
-  alt={
-    "Details form for digital caliper with name field, orientation, and paper size"
-  }
-  priority
-  fill
-></ExportedImage>
+### 1.3 Trace the tool
 
-### 4. Adjust settings
+Trace around the tool with the marker, **keeping the pen upright** so the line hugs the tool all the way round. Close the line where you started. Trace any holes in the tool that you want left standing.
 
-Adjust the settings for detecting the paper and object. Fine-tuning these parameters will help in accurately outlining the object.
+<Figure small src="/guide-images/p1-trace-tool.svg" alt="Tracing around the pliers with a blue marker" />
 
-<ExportedImage
-  className="object-contain !relative max-h-[30vh]"
-  src={calibrationPage}
-  alt={"Calibration page screenshot"}
-  priority
-  fill
-></ExportedImage>
+### 1.4 Remove the tool
 
-#### Paper Detection
+Lift the tool off. You now have its outline on the paper.
 
-By changing the settings under **Find Paper** find the blue paper outline.
+<Figure small src="/guide-images/p1-remove-tool.svg" alt="The traced outline of the pliers on the paper" />
 
-- **Bilateral Filter Pixel Diameter:** Adjust the pixel size to reduce noise in the image. For very noisy pictures a high value will help finding outlines at the cost of performance.
-- **Blur Size:** Adjust the blur size to reduce noise in the image.
-- **Block Size:** Set the block size for adaptive threshold.
-- **Select Paper Outline:** If there are multiple squares found in the picture, this setting changes which of them is the paper.
+### 1.5 Take a photo of the paper
 
-#### Object Detection
+Put the paper on a darker, plain surface (a wooden table works well), so all four edges of the sheet stand out. Take the photo from straight above, with the **whole sheet** in the picture and no shadow of your phone across it.
 
-By changing the settings under **Find Object** along with **Close Corners** find the red object outlines.
+<Figure small src="/guide-images/p1-take-photo.svg" alt="Taking a photo of the traced paper from above with a phone" />
 
-- **Blur Size:** Similar to paper detection, adjust the blur size to help identify the object.
-- **Threshold Type:** Sets threshold type. For pictures with high contrast "Binary" threshold will give more accurate results.
-- _Adaptive:_ Filters the image by finding outlines
-  - **Block size:** Set the block size for adaptive threshold.
-- _Binary:_ Filters the image by set values
-  - **Threshold:** Set the lower threshold value.
-  - **Inverse Threshold:** Set the upper threshold value.
+### 1.6 Create a cutout from the photo
 
-**Note**: Blur size is only available, if **`Extract Paper`** has **`Reuse Step`** set to **`None`**. **`None`** is the default value.
+**Choose the photo.** On the <Link href="/">home page</Link>, click **From images** and pick the photo.
 
-#### Close Corners
+<Figure src="/guide-images/p1-home.jpg" alt="The home page with the From images button" />
 
-Helps with outlines where there are gaps. Larger values close more gaps, but introduces inaccuracy in resulting outline.
+**Describe it.** On the Details page enter a name and the tool's **thickness** (it becomes the pocket depth). Under *What the image shows* choose **A hand-traced marker line around the part**, under *Reference* choose **Paper sheet**, and set the paper size and orientation. Then click **Find Outline**.
 
-- **Kernel Size (px):** Define the kernel size for morphological operations.
-- **Iterations:** Set the number of iterations for closing corners. Set `0` for skipping this step.
+<Figure src="/guide-images/p1-details.jpg" alt="The Details page filled in for the traced pliers" />
 
-#### Hole Settings and Smoothing
+**Check the outline.** The Calibration page finds the paper and follows your marker line. The *Reference* box shows the paper size it used; if it picked the wrong edges, click **Pick paper corners by hand…**. If the line has a gap or a stray mark, open **Traced Line** and use the *Draw on the outline* tools (line, pencil and eraser) to fix it.
 
-- **Max Background Difference:** Adjust to distinguish between the object and background.
-- **Area Size Threshold:** Set the minimum area size to identify holes.
-- **Smoothing Strength:** Set the contour smoothing to reduce unnecessary points in the outline. A value of `0` is not recommended.
+<Figure src="/guide-images/p1-calibration.jpg" alt="The Calibration page with the paper found and the traced line followed" />
 
-#### Filter Objects
+**Choose the outlines.** Open **Choose outlines**. Each closed area is listed with its size: check that the main outline has the size you expect. Untick an area that you want pocketed together with the tool, such as the space between the jaws of pliers (it shows *pocketed with Outline 1*). Untick stray marks you don't want.
 
-Select which contours will be exported and available in editor.
+<Figure src="/guide-images/p1-choose.jpg" alt="Choose outlines: Outline 2 between the jaws is unticked and pocketed with Outline 1" />
 
-**Note**: After selecting contours "Rerun" should be pressed to apply selected contours.
+**Save.** Click **Save and Close**. Your cutout is listed on the <Link href="/contours">Contours</Link> page, ready for any organizer. Repeat for each tool.
 
-## <span id="environment-setup">Environment Setup</span>
+<Figure src="/guide-images/p1-contours.jpg" alt="The Contours page listing the saved pliers outline" />
 
-Setting up the environment perfectly will save a lot of time adjusting settings later.
+## <span id="process-2">2. Lay out your drawer</span>
 
-### <span id="basic-setup">Basic Setup</span>
+### 2.1 Measure your drawer, toolbox or tray
 
-- Ensure your lighting is consistent.
-- Avoid reflections as much as possible to get a clear image.
-- Zoom in when taking the photo to minimize distortion.
+Measure the **inside** width and length, and the usable height (from the floor of the drawer to the lowest thing above it when the drawer is closed).
 
-### <span id="recommended-setup">Recommended Setup</span>
+<Figure small src="/guide-images/p2-measure-drawer.svg" alt="A drawer seen from above with its inside width and length marked" />
 
-For easiest and most accurate results, it's recommended to use a transparent backlight source, e.g. giant tablet, monitor or glass/plastic sheet with lights under.
-Calibration then is straightforward by using "Binary" threshold in **Find Object** and using low **Blur Size** and **Close Corners** values for the best accuracy.
+### 2.2 Define your grid
 
-<ExportedImage
-  className="object-contain !relative max-h-[30vh]"
-  src={backlitExample}
-  alt={"Backlit paper from a computer monitor with multiple tools"}
-  priority
-  fill
-></ExportedImage>
+On the <Link href="/">home page</Link> click **Create project** (or **Add drawer** in a project). Enter the drawer's inside size and click **Fill with cells**: the app fits as many 42 mm Gridfinity cells as possible and shows what is left at the sides. Set the **Height**. You can also type the number of cells, or a different grid size.
 
-## <span id="detailed-settings">Detailed Settings</span>
+<Figure src="/guide-images/p2-new-drawer.jpg" alt="The new drawer dialog with 400 × 300 mm filled with 9 × 7 cells" />
 
-### <span id="bilateral-filter">Bilateral Filter</span>
+<Figure src="/guide-images/p2-drawer.jpg" alt="The empty drawer with its 9 × 7 grid" />
 
-Applies a bilateral filter to the image to reduce noise while keeping edges sharp. Can be disabled to improve performance.
+### 2.3 Create your baseplate
 
-- **Disabled** - Checkbox to enable or disable the filter.
-- **Pixel Diameter** - Diameter of each pixel neighborhood used during filtering. Higher values yield better results, but increase processing time.
-- **Sigma Color** - Filter sigma in the color space. A larger value means that farther colors within the pixel neighborhood will be mixed together.
-- **Sigma Space** - Filter sigma in the coordinate space. A larger value means that farther pixels will influence each other as long as their colors are close enough.
+With the drawer selected, open **Actions** and choose **Add baseplate**. The baseplate covers the whole grid and, if you like, fills the gap to the drawer walls. It is split automatically into pieces that fit your printer bed: set your bed size in the baseplate settings.
 
-For more details, see the [OpenCV Bilateral Filter documentation](https://docs.opencv.org/4.10.0/d4/d86/group__imgproc__filter.html#ga9d7064d478c95d60003cf839430737ed).
+<Figure src="/guide-images/p2-baseplate.jpg" alt="The drawer with a baseplate split into six pieces for the printer bed" />
 
-### <span id="gray-scale">Gray Scale</span>
+### 2.4 Create your organizer
 
-Converts the input image to grayscale, reducing it to a single color channel.
+With the drawer selected, choose **Actions → Add organizer**. Set its size in cells and its height. Name it with **Actions → Rename** (or F2). Drag it in the view to move it on the grid.
 
-### <span id="blur-setting">Blur</span>
+<Figure src="/guide-images/p2-organizer.jpg" alt="A 2 × 5 organizer on the drawer grid" />
 
-Blurs the image to reduce noise and details.
+Need a plain bin for loose parts instead? Choose **Actions → Add empty bin**. It's a traditional hollow Gridfinity bin with no cutouts. Set **Compartments X** and **Y** to split it with dividers. You can switch any organizer between *Solid* and *Hollow* with its **Type** setting.
 
-- **Blur Size** - The size of the kernel used for blurring the image. Larger values result in a more blurred image.
+<Figure src="/guide-images/p2-empty-bin.jpg" alt="An empty bin split into 3 × 2 compartments next to the pliers organizer" />
 
-For more details, see the [OpenCV Gaussian Blur documentation](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html#gae8bdcd9154ed5ca3cbc1766d960f45c1).
+### 2.5 Add your cutout(s)
 
-### <span id="adaptive-threshold">Adaptive Threshold</span>
+Select the organizer and choose **Actions → Add cutout**. Pick a contour you saved in step 1. The dialog shows the outline's size, how many cells it needs, and whether it fits this organizer. If it's too big, make the organizer larger first. The cutout is straightened automatically along X or Y.
 
-Applies adaptive threshold to binarize the image based on local neighborhood.
+<Figure src="/guide-images/p2-add-cutout.jpg" alt="The Add cutout dialog: the pliers need 5 × 2 cells and fit the organizer" />
 
-- **Max Value** - Maximum value to use.
-- **Block Size** - Size of a pixel neighborhood that is used to calculate a threshold value for the pixel.
-- **Constant** - Constant subtracted from the mean or weighted mean.
+Move and turn the cutout with the handles in the view or the fields below it. Its **Depth** starts at the tool's thickness. Clearance and the lead-in chamfer are under *Cutout options*.
 
-For more details, see the [OpenCV Adaptive Threshold documentation](https://docs.opencv.org/4.10.0/d7/d1b/group__imgproc__misc.html#ga72b913f352e4a1b1b397736707afcde3).
+<Figure src="/guide-images/p2-cutout.jpg" alt="The pliers cutout placed in its organizer" />
 
-### <span id="canny-paper">Canny Paper</span>
+### 2.6 Add finger grab holes
 
-Uses the Canny edge detector to find edges in the image.
+Select the cutout and click **Place finger holes…**. Click beside the tool, where your fingers should go, to add a round hole there; click a hole to remove it. Set the hole diameter and how far it goes below the pocket floor.
 
-- **First Threshold** - First threshold for the hysteresis procedure.
-- **Second Threshold** - Second threshold for the hysteresis procedure.
+<Figure src="/guide-images/p2-finger-holes.jpg" alt="The finger holes dialog with a hole on each side of the pliers" />
 
-For more details, see the [OpenCV Canny Edge Detection documentation](https://docs.opencv.org/4.10.0/dd/d1a/group__imgproc__feature.html#ga04723e007ed888ddf11d9ba04e2232de).
+### 2.7 Arrange, and repeat
 
-### <span id="find-paper-outlines">Find Paper Outlines</span>
+Drag organizers to arrange them in the drawer, and repeat steps 2.4 to 2.6 until the drawer is full. **Save** the project to come back to it later from the <Link href="/projects">Projects</Link> page.
 
-Finds all rectangles with 4 points inside the image.
+<Figure src="/guide-images/p2-arrange.jpg" alt="The drawer with the pliers organizer and an empty bin" />
 
-- **Filter Similar Outlines** - Filters out similar paper outlines leaving behind the one with smallest area.
-- **Similarity Threshold** - Similarity percentage based on the image resolution.
+### 2.8 Export and print
 
-### <span id="extract-paper">Extract Paper</span>
+Click **Render** to build the 3D models, then **Download STL** (or **STEP**). You get one file per organizer, per split piece and per baseplate piece. Print the baseplate pieces and bins upright, as they are; they need no supports.
 
-Extracts one of the paper outlines found in the previous step.
-
-- **Reuse Step** - Defines if previous blur data should be reused.
-
-#### Paper Settings
-
-- **Width** - The width of the paper in millimeters.
-- **Height** - The height of the paper in millimeters.
-- **Orientation** - The orientation of the paper: _Portrait_ or _Landscape_.
-
-- **Shrink Paper** - Shrinks the found paper outline by a set amount of pixels in all directions
-- **Select Paper Outlines** - Specifies the used paper outline found in the previous step.
-
-### Gray Scale Object
-
-Converts the object to grayscale.
-
-See [Gray Scale](#gray-scale) section.
-
-### Blur Object
-
-Disabled if **Reuse Step** is set to _Blur_
-
-See [Blur](#blur-setting) section.
-
-### <span id="object-threshold">Object Threshold</span>
-
-Applies threshold to binarize the object.
-
-- **Threshold Type** - The type of threshold to apply: _Binary_ or _Adaptive Threshold_.
-
-See [Adaptive Threshold](#adaptive-threshold) section.
-
-#### Binary Threshold
-
-Applies a simple binary threshold.
-
-- **Threshold** - Threshold value.
-- **Inverse Threshold** - Inverse threshold value.
-- **Max Value** - Maximum value to use in result.
-
-For more details, see the [OpenCV Threshold documentation](https://docs.opencv.org/4.10.0/d7/d1b/group__imgproc__misc.html#gae8a4a146d1ca78c626a53577199e9c57).
-
-### Canny Object
-
-Uses the Canny edge detector to find edges of the object. See [Canny Paper](#canny-paper) section.
-
-### <span id="close-corners">Close Corners</span>
-
-Uses morphological operations to close gaps in corners.
-
-- **Kernel Size** - Size of the kernel used for morphological operations.
-- **Iterations** - Number of times the operation is applied.
-
-For more details, see the [OpenCV Morphological Transformations documentation](https://docs.opencv.org/4.x/d9/d61/tutorial_py_morphological_ops.html).
-
-### <span id="find-object-outlines">Find Object Outlines</span>
-
-Finds objects contours and identifies possible holes in the object.
-
-#### Smooth Settings
-
-- **Smooth Outline** - Flag to enable or disable smoothing of the object outline.
-- **Smoothing Strength** - Maximum deviation from the original line.
-
-#### Hole Settings
-
-- **Max Background Difference** - Max difference between the background mean value and contour mean value in blur image.
-- **Area Size Threshold (%)** - Minimum area size to consider a contour as a hole. Low values impact processing time.
-
-#### Object Area Threshold Settings
-
-Filters very large and very small contours based on it's area relative to the image.
-
-- **Upper Area Threshold** - Upper threshold for area filtering
-- **Lower Area Threshold** - Lower threshold for area filtering
-
-### <span id="filter-objects">Filter Objects</span>
-
-Filters out unselected outlines.
+<Figure src="/guide-images/p2-export.jpg" alt="The rendered drawer with the Download STL and Download STEP buttons" />
 
 </div>

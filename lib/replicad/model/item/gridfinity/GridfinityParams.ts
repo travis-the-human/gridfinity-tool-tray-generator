@@ -12,6 +12,9 @@ type GridfinityParams = {
   screwRadius: number;
   gridSize: number;
   includeLip: boolean;
+  // Hollow bins only: compartments along X and Y (1 = no dividers).
+  compartmentsX?: number;
+  compartmentsY?: number;
 };
 
 export const defaultGridfinityParams = (): GridfinityParams => {
@@ -29,6 +32,8 @@ export const defaultGridfinityParams = (): GridfinityParams => {
     screwRadius: 1.5,
     gridSize: 42.0,
     includeLip: true,
+    compartmentsX: 1,
+    compartmentsY: 1,
   };
 };
 

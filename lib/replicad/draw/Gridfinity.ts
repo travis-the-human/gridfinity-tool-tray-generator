@@ -8,6 +8,7 @@ import {
   assembleWire,
   makeFace,
   EdgeFinder,
+  makeBox,
 } from "replicad";
 import ReplicadModelData from "./ReplicadModelData";
 import { convertGridfinityHeightUnits } from "../model/item/gridfinity/Gridfinity";
@@ -200,6 +201,8 @@ function gridfinityBox({
   screwRadius = 1.5,
   gridSize = 42.0,
   includeLip = true,
+  compartmentsX = 1,
+  compartmentsY = 1,
 } = {}): ReplicadModelData {
   const stdHeight = convertGridfinityHeightUnits(height);
   const insideStdHeight = convertGridfinityHeightUnits(insideHeight);
@@ -214,6 +217,29 @@ function gridfinityBox({
 
   if (!keepFull) {
     box = box.shell(wallThickness, (f) => f.inPlane("XY", stdHeight));
+    // Divider walls splitting the inside into equal compartments.
+    const innerX = xSize * gridSize - CLEARANCE - 2 * wallThickness;
+    const innerY = ySize * gridSize - CLEARANCE - 2 * wallThickness;
+    const columns = Math.max(1, Math.round(compartmentsX || 1));
+    const rows = Math.max(1, Math.round(compartmentsY || 1));
+    for (let i = 1; i < columns; i++) {
+      const x = -innerX / 2 + (i * innerX) / columns;
+      box = box.fuse(
+        makeBox(
+          [x - wallThickness / 2, -innerY / 2 - 0.01, 0],
+          [x + wallThickness / 2, innerY / 2 + 0.01, stdHeight]
+        )
+      );
+    }
+    for (let j = 1; j < rows; j++) {
+      const y = -innerY / 2 + (j * innerY) / rows;
+      box = box.fuse(
+        makeBox(
+          [-innerX / 2 - 0.01, y - wallThickness / 2, 0],
+          [innerX / 2 + 0.01, y + wallThickness / 2, stdHeight]
+        )
+      );
+    }
     if (insideHeight > 0) {
       box = box.fuse(
         drawRoundedRectangle(
