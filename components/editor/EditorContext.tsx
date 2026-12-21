@@ -33,6 +33,9 @@ type EditorContextType = {
   requestZoomAll: () => void;
   // Id of the tree item whose name is being edited (Rename action).
   renamingId: string | undefined;
+  // Opens the export dialog: for the whole project, or one item and its contents.
+  exportRequest: ExportRequest | undefined;
+  setExportRequest: React.Dispatch<React.SetStateAction<ExportRequest | undefined>>;
   setRenamingId: React.Dispatch<React.SetStateAction<string | undefined>>;
   transformEditFocused: boolean;
   setTransformEditFocused: React.Dispatch<React.SetStateAction<boolean>>;
@@ -44,6 +47,8 @@ type EditorContextType = {
     hotkeyCtrl: boolean | undefined;
   };
 };
+
+export type ExportRequest = { itemId?: string };
 
 const EditorContext = createContext<EditorContextType | undefined>(undefined);
 
@@ -61,6 +66,7 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
   const [zoomAllRequest, setZoomAllRequest] = useState(0);
   const requestZoomAll = useCallback(() => setZoomAllRequest((it) => it + 1), []);
   const [renamingId, setRenamingId] = useState<string>();
+  const [exportRequest, setExportRequest] = useState<ExportRequest>();
 
   const withHotkey = useCallback(
     (key: string, hotkeyCtrl?: boolean) => {
@@ -101,6 +107,8 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         requestZoomAll,
         renamingId,
         setRenamingId,
+        exportRequest,
+        setExportRequest,
         transformEditFocused,
         setTransformEditFocused,
         withHotkey,

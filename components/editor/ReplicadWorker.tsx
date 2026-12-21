@@ -4,12 +4,19 @@ import Item from "@/lib/replicad/model/Item";
 import ModelData from "@/lib/replicad/model/ModelData";
 import ReplicadResult from "@/lib/replicad/WorkerResult";
 import * as Comlink from "comlink";
+import { ExportFormat, ExportJob } from "@/lib/export/ProjectExport";
+import type { ExportedFile } from "@/lib/replicad/Worker";
 
 export interface WorkerApi {
   processModelData: (modelData: ModelData) => Promise<ReplicadResult>;
   processItem: (item: Item) => Promise<ReplicadResult>;
   downloadStl: (modelData: ModelData) => Promise<Blob[]>;
   downloadStep: (modelData: ModelData) => Promise<Blob[]>;
+  exportParts: (
+    jobs: ExportJob[],
+    format: ExportFormat,
+    singleFile: boolean
+  ) => Promise<ExportedFile[]>;
   [Comlink.releaseProxy]: () => void;
 }
 

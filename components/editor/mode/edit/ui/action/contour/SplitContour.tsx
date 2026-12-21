@@ -58,7 +58,7 @@ const SplitContour = ({ dictionary }: Props) => {
         onClick={onSplitContour}
         icon={icon}
         label="Split"
-        tooltip="Split contour"
+        tooltip="Split the outline"
         // {...withHotkey("Delete")}
       ></ActionButton>
     </>

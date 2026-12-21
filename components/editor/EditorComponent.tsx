@@ -12,6 +12,7 @@ import { useEditorContext } from "./EditorContext";
 import UndoButton from "./ui/canvas/UndoButton";
 import RedoButton from "./ui/canvas/RedoButton";
 import ModelName from "./ui/ModelName";
+import ExportDialog from "./export/ExportDialog";
 import SaveModel from "./ui/SaveModel";
 import WireframeButton from "./ui/canvas/WireframeButton";
 import ZoomAllButton from "./ui/canvas/ZoomAllButton";
@@ -34,7 +35,7 @@ const EditorComponent = ({ dictionary }: Props) => {
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const { editorMode } = useEditorContext();
+  const { editorMode, setExportRequest } = useEditorContext();
   const { model } = useModelContext();
   useActiveDrawerSync();
 
@@ -56,8 +57,18 @@ const EditorComponent = ({ dictionary }: Props) => {
   const content = (
     <div className="flex flex-col gap-2 h-[calc(100vh-4rem)] min-h-[36rem]">
       <NewDrawerDialog></NewDrawerDialog>
+      <ExportDialog></ExportDialog>
       <div className="flex flex-row items-center gap-2 shrink-0">
         <ModelName dictionary={dictionary}></ModelName>
+        <button
+          id="export-project-button"
+          type="button"
+          className="px-3 py-1 rounded-md border-2 border-black dark:border-white text-sm font-semibold whitespace-nowrap"
+          onClick={() => setExportRequest({})}
+          title="Export every organizer, bin and baseplate in the project (STL or STEP)"
+        >
+          Export project
+        </button>
         <div className="ml-auto flex flex-row items-center gap-2">
           {model.id && (
             <DuplicateModel dictionary={dictionary} canvasRef={canvasRef} />

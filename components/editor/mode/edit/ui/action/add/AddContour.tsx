@@ -62,7 +62,7 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
       ...fromContext,
       // Turned so the tool lies straight along X (not at the traced angle).
       points: alignedContoursOf(fromContext.points),
-      name: detailsContext.details.name || "Cutout",
+      name: detailsContext.details.name || "Tool cutout",
       cutout: defaultCutoutParams(),
     };
     const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
@@ -95,8 +95,8 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
         id={"add-contour-button"}
         onClick={openContourDialog}
         icon={getItemTypeIconFor(ItemType.Contour)}
-        label="Cutout"
-        tooltip="Add a traced outline as a cutout in the selected organizer"
+        label="Tool cutout"
+        tooltip="Add one of your saved Tools as a tool cutout in the selected organizer"
       ></ActionButton>
 
       <ContourImportDialog

@@ -6,13 +6,18 @@ import React, { ChangeEvent, useCallback, useEffect, useState } from "react";
 import { useIndexedDB } from "react-indexed-db-hook";
 import Entry from "./Entry";
 import InputField from "../fields/InputField";
+import Link from "next/link";
+import { addSampleTool } from "@/lib/SampleTool";
 
 type Props = {
   dictionary: Dictionary;
 };
 
 const ContoursList = ({ dictionary }: Props) => {
-  const { getAll } = useIndexedDB("details");
+  const { getAll, add: addDetails } = useIndexedDB("details");
+  const { add: addFile } = useIndexedDB("files");
+  const [loaded, setLoaded] = useState(false);
+  const [addingSample, setAddingSample] = useState(false);
   const [items, setItems] = useState<Context[]>([]);
   const [search, setSearch] = React.useState("");
 
@@ -29,9 +34,8 @@ const ContoursList = ({ dictionary }: Props) => {
 
   const refreshData = useCallback(() => {
     getAll().then((allContexts: Context[]) => {
-      if (allContexts && allContexts.length > 0) {
-        setItems(allContexts.reverse());
-      }
+      setItems(allContexts ? allContexts.reverse() : []);
+      setLoaded(true);
     });
   }, [getAll]);
 
@@ -39,18 +43,53 @@ const ContoursList = ({ dictionary }: Props) => {
     refreshData();
   }, [refreshData]);
 
+  const addSample = async () => {
+    setAddingSample(true);
+    try {
+      await addSampleTool(addFile, addDetails);
+      refreshData();
+    } catch (e) {
+      console.warn("Could not add the sample tool", e);
+    } finally {
+      setAddingSample(false);
+    }
+  };
+
   return (
-    <>
-      <InputField
-        label={dictionary.contours.searchByName}
-        name={"searchBy"}
-        value={search}
-        onChange={handleSearch}
-      ></InputField>
-      <div className="mt-4 grid grid-cols-1 gap-1 xl:gap-4 xl:grid-cols-3">
+    <div className="max-w-4xl mx-auto px-2">
+      <div className="flex flex-row items-end gap-3">
+        <div className="grow">
+          <InputField
+            label={dictionary.contours.searchByName}
+            name={"searchBy"}
+            value={search}
+            onChange={handleSearch}
+          ></InputField>
+        </div>
+        <button
+          id="add-sample-tool"
+          type="button"
+          className="h-9 px-3 rounded-md border-2 border-black dark:border-white text-sm font-semibold whitespace-nowrap disabled:opacity-50"
+          onClick={addSample}
+          disabled={addingSample}
+          title="Add a ready-made outline of a pair of pliers, to try the organizer editor"
+        >
+          {addingSample ? "Adding…" : "Add sample tool"}
+        </button>
+      </div>
+      {loaded && items.length == 0 && (
+        <p id="no-tools" className="mt-6 text-center opacity-80">
+          No tools yet. Trace one and{" "}
+          <Link className="underline" href="/">
+            choose its photo on the home page
+          </Link>
+          , or add the sample tool to try the organizer editor.
+        </p>
+      )}
+      <div className="mt-4 flex flex-col gap-2">
         {filter(items).map((it) => {
           return (
-            <div key={it.id} className="mb-2">
+            <div key={it.id}>
               <Entry
                 context={it}
                 dictionary={dictionary}
@@ -60,7 +99,7 @@ const ContoursList = ({ dictionary }: Props) => {
           );
         })}
       </div>
-    </>
+    </div>
   );
 };
 

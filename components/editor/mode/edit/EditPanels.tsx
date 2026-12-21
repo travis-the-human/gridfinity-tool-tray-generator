@@ -37,7 +37,7 @@ const typeLabelOf = (item: Item) => {
     case ItemType.Gridfinity:
       return "Organizer";
     case ItemType.Contour:
-      return "Cutout";
+      return "Tool Cutout";
     case ItemType.GridfinitySplit:
       return "Split";
     case ItemType.Baseplate:

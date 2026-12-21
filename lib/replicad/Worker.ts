@@ -8,6 +8,9 @@ import { drawItem } from "./draw/Draw";
 import { v4 as randomUUID } from "uuid";
 import { waitForInitialization } from "./WorkerInitialization";
 import ReplicadResult from "./WorkerResult";
+import { exportSTEP, Shape3D } from "replicad";
+import Drawer from "./model/item/drawer/Drawer";
+import { ExportFormat, ExportJob } from "../export/ProjectExport";
 
 const asResult = (
   data: ReplicadModelData[],
@@ -91,4 +94,44 @@ const downloadStep = async (modelData: ModelData) => {
   return result.map((it) => it.blobSTEP());
 };
 
-Comlink.expose({ processModelData, processItem, downloadStl, downloadStep });
+export type ExportedFile = { name: string; blob: Blob };
+
+// Gap between drawers when several are put in one STEP file.
+const DRAWER_GAP = 50;
+
+const drawerSpanOf = (job: ExportJob) => {
+  const drawer = job.data.items[0] as Item & Drawer;
+  const { xCount, gridSize, drawerWidth = 0 } = drawer.params;
+  return Math.max(drawerWidth, xCount * gridSize);
+};
+
+// Builds every part of the given drawers: one file per part, or (STEP only)
+// one file holding them all as named bodies, drawers side by side along X.
+const exportParts = async (
+  jobs: ExportJob[],
+  format: ExportFormat,
+  singleFile: boolean
+): Promise<ExportedFile[]> => {
+  await waitForInitialization();
+  const files: ExportedFile[] = [];
+  const bodies: { shape: Shape3D; name: string }[] = [];
+  let offsetX = 0;
+  for (const job of jobs) {
+    const parts = processData(job.data);
+    parts.forEach((part, index) => {
+      const name = `${job.drawerName} - ${job.partNames[index] ?? `part ${index + 1}`}`;
+      if (singleFile) {
+        bodies.push({ shape: (part as Shape3D).translate([offsetX, 0, 0]) as Shape3D, name });
+      } else {
+        const blob =
+          format == "stl" ? part.blobSTL({ binary: true }) : part.blobSTEP();
+        files.push({ name, blob });
+      }
+    });
+    offsetX += drawerSpanOf(job) + DRAWER_GAP;
+  }
+  if (singleFile) return [{ name: "all", blob: exportSTEP(bodies) }];
+  return files;
+};
+
+Comlink.expose({ processModelData, processItem, downloadStl, downloadStep, exportParts });

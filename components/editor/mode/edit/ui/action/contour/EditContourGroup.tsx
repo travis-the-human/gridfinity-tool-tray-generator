@@ -30,7 +30,7 @@ const EditContourGroup = ({ dictionary, selectedItem }: Props) => {
   return (
     <>
       {selectedItem && isContour() && (
-        <ActionGroup dictionary={dictionary} name={"Contour"}>
+        <ActionGroup dictionary={dictionary} name={"Tool outline"}>
           <EditContour dictionary={dictionary}></EditContour>
           <SplitContour dictionary={dictionary}></SplitContour>
           {canAddModification() && (

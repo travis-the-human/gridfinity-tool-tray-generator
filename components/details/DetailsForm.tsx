@@ -152,7 +152,7 @@ const initialFormDataOf = (context: Context): Form => {
   const manualCorners = isScan || !context?.id ? [] : savedCorners;
   const wasPoints = !isScan && savedCorners.length == 4;
   return {
-    name: "",
+    name: !context?.id && context?.details?.sample ? context.details.name : "",
     orientation: paperSettings.orientation,
     width: paperSettings.width,
     height: paperSettings.height,
@@ -582,6 +582,13 @@ const DetailsForm = ({ dictionary }: Props) => {
         }
         onChange={handleReferenceModeChange}
       ></SelectField>
+      <p id="calibration-sheet-hint" className="text-xs -mt-2 opacity-80">
+        Tool bigger than a sheet of paper?{" "}
+        <Link className="underline" href="/calibration-sheet" target="_blank">
+          Print a larger calibration sheet
+        </Link>{" "}
+        (opens in a new tab).
+      </p>
 
       {isPaperPoints && (
         <>

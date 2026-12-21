@@ -1,7 +1,7 @@
 {
   "name": "outline-app",
   "version": "1.5.4",
-  "forkVersion": "2026.12.18",
+  "forkVersion": "2026.12.19",
   "private": true,
   "scripts": {
     "dev": "next dev",

@@ -99,7 +99,7 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
       ></EditField>
       {depthLimited && (
         <p id="depth-limited" className="span-all text-sm text-red">
-          {depthLimitTextOf(organizer!, organizer!.name)} This cutout is
+          {depthLimitTextOf(organizer!, organizer!.name)} This tool cutout is
           limited to {maxDepth!.toFixed(1)} mm.
         </p>
       )}
@@ -109,7 +109,7 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
           <CheckboxField
             value={!!cutout}
             onChange={onCutoutToggle}
-            label={"Cutout options"}
+            label={"Tool cutout options"}
             name={"cutoutEnabled"}
           ></CheckboxField>
           {cutout && (

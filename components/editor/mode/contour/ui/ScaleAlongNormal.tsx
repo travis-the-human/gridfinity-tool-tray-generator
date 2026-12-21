@@ -61,7 +61,7 @@ const ScaleAlongNormal = ({ dictionary, contour, onContourChanged }: Props) => {
           dictionary={dictionary}
           icon={icon}
           label="Scale"
-          tooltip="Scale Contour"
+          tooltip="Scale the outline"
         ></ActionButton>
       </ActionGroup>
     </>

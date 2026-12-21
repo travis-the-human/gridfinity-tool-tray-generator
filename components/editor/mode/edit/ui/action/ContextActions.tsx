@@ -55,6 +55,12 @@ const COPY_ICON = arrow(
 );
 
 // Duplicate and delete for the selected item.
+const EXPORT_ICON = (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+  </svg>
+);
+
 const RENAME_ICON = (
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
     <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Z" />
@@ -63,9 +69,10 @@ const RENAME_ICON = (
 
 const ItemActions = ({ dictionary, item, label }: Props & { label: string }) => {
   const { modelData, setModelData } = useModelDataContext();
-  const { setSelectedId, withHotkey, setRenamingId } = useEditorContext();
+  const { setSelectedId, withHotkey, setRenamingId, setExportRequest } = useEditorContext();
   if (!item) return null;
   const canRename = ![ItemType.GridfinitySplit].includes(item.type);
+  const canExport = [ItemType.Drawer, ItemType.Gridfinity, ItemType.Baseplate, ItemType.Contour].includes(item.type);
   const canDuplicate = ![ItemType.GridfinitySplit, ItemType.ContourShell, ItemType.Baseplate].includes(item.type);
   const duplicate = () => {
     let id: string | undefined;
@@ -104,6 +111,20 @@ const ItemActions = ({ dictionary, item, label }: Props & { label: string }) => 
           icon={COPY_ICON}
           label="Duplicate"
           tooltip={`Copy this ${label.toLowerCase()}`}
+        />
+      )}
+      {canExport && (
+        <ActionButton
+          dictionary={dictionary}
+          id="export-selected-action"
+          onClick={() => setExportRequest({ itemId: item.id })}
+          icon={EXPORT_ICON}
+          label="Export…"
+          tooltip={
+            item.type == ItemType.Contour
+              ? "Export the organizer holding this tool cutout (STL or STEP)"
+              : `Export this ${label.toLowerCase()} and everything in it (STL or STEP)`
+          }
         />
       )}
       <ActionButton
@@ -230,13 +251,13 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
 const ContourActions = ({ dictionary, contour }: Props & { contour: Item & Contour }) => {
   const canAddShell = !contour.modifications || contour.modifications.length == 0;
   return (
-    <ActionGroup dictionary={dictionary} name="Cutout">
+    <ActionGroup dictionary={dictionary} name="Tool Cutout">
       <EditContour dictionary={dictionary}></EditContour>
       {canAddShell && <FingerHolesAction dictionary={dictionary} item={contour} />}
       <StraightenContour dictionary={dictionary} item={contour} />
       <SplitContour dictionary={dictionary}></SplitContour>
       {canAddShell && <CreateContourShell dictionary={dictionary} item={contour}></CreateContourShell>}
-      <ItemActions dictionary={dictionary} item={contour} label="Cutout" />
+      <ItemActions dictionary={dictionary} item={contour} label="Tool cutout" />
     </ActionGroup>
   );
 };

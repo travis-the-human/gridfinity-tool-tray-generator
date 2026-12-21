@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withBasePath } from "../../lib/utils/BasePath";
 import Figure from "../../components/docs/Figure";
 import "./page.css";
 
@@ -15,13 +16,15 @@ Two steps take you from a tool on your bench to a printed organizer:
 1. [**Trace your tools**](#process-1): trace each tool on paper, take a photo, and turn it into a cutout outline.
 2. [**Lay out your drawer**](#process-2): build a baseplate and organizers for your drawer, add the cutouts, and print.
 
+**Just want to try it?** On the <Link href="/">home page</Link>, click *Try a sample photo of traced pliers*, or add a ready-made sample tool on the <Link href="/contours">Tools</Link> page and go straight to step 2. <a href={withBasePath("/samples/sample-traced-pliers.jpg")} download>Download the sample photo</a> to see what a good photo looks like.
+
 Most settings in the app have a short explanation when you hover over them. The <Link href="/settings-guide">Settings guide</Link> explains every calibration setting in detail, and how to photograph a tool directly instead of tracing it.
 
 ## <span id="process-1">1. Trace your tools</span>
 
 ### 1.1 Get blank paper and a marker
 
-Use a sheet of plain printer paper (US Letter, A4 or any size you know) and a marker. A **coloured** marker (blue, red, green) works best: the app tells it apart from shadows and grid lines. A black marker works too.
+Use a sheet of plain printer paper (US Letter, A4 or any size you know) and a marker. For a tool bigger than one sheet, <Link href="/calibration-sheet">print a calibration sheet</Link>: a larger frame tiled over several pages. A **coloured** marker (blue, red, green) works best: the app tells it apart from shadows and grid lines. A black marker works too.
 
 <Figure small src="/guide-images/p1-paper-marker.svg" alt="A blank sheet of paper and a marker on a table" />
 
@@ -67,9 +70,9 @@ Put the paper on a darker, plain surface (a wooden table works well), so all fou
 
 <Figure src="/guide-images/p1-choose.jpg" alt="Choose outlines: Outline 2 between the jaws is unticked and pocketed with Outline 1" />
 
-**Save.** Click **Save and Close**. Your cutout is listed on the <Link href="/contours">Contours</Link> page, ready for any organizer. Repeat for each tool.
+**Save.** Click **Save and Close**. The tool is listed on the <Link href="/contours">Tools</Link> page, ready to use in any organizer. Repeat for each tool.
 
-<Figure src="/guide-images/p1-contours.jpg" alt="The Contours page listing the saved pliers outline" />
+<Figure src="/guide-images/p1-tools.jpg" alt="The Tools page listing the saved pliers outline" />
 
 ## <span id="process-2">2. Lay out your drawer</span>
 
@@ -103,19 +106,19 @@ Need a plain bin for loose parts instead? Choose **Actions → Add empty bin**. 
 
 <Figure src="/guide-images/p2-empty-bin.jpg" alt="An empty bin split into 3 × 2 compartments next to the pliers organizer" />
 
-### 2.5 Add your cutout(s)
+### 2.5 Add your tool cutout(s)
 
-Select the organizer and choose **Actions → Add cutout**. Pick a contour you saved in step 1. The dialog shows the outline's size, how many cells it needs, and whether it fits this organizer. If it's too big, make the organizer larger first. The cutout is straightened automatically along X or Y.
+Select the organizer and choose **Actions → Tool cutout**. Pick a tool you saved in step 1 (or add the sample tool right there). The dialog shows the outline's size, how many cells it needs, and whether it fits this organizer. If it's too big, make the organizer larger first. The tool cutout is straightened automatically along X or Y.
 
-<Figure src="/guide-images/p2-add-cutout.jpg" alt="The Add cutout dialog: the pliers need 5 × 2 cells and fit the organizer" />
+<Figure src="/guide-images/p2-add-cutout.jpg" alt="The Add tool cutout dialog: the pliers need 5 × 2 cells and fit the organizer" />
 
-Move and turn the cutout with the handles in the view or the fields below it. Its **Depth** starts at the tool's thickness. Clearance and the lead-in chamfer are under *Cutout options*.
+Move and turn the tool cutout with the handles in the view or the fields below it. Its **Depth** starts at the tool's thickness. Clearance and the lead-in chamfer are under *Tool cutout options*.
 
-<Figure src="/guide-images/p2-cutout.jpg" alt="The pliers cutout placed in its organizer" />
+<Figure src="/guide-images/p2-cutout.jpg" alt="The pliers tool cutout placed in its organizer" />
 
 ### 2.6 Add finger grab holes
 
-Select the cutout and click **Place finger holes…**. Click beside the tool, where your fingers should go, to add a round hole there; click a hole to remove it. Set the hole diameter and how far it goes below the pocket floor.
+Select the tool cutout and click **Place finger holes…**. Click beside the tool, where your fingers should go, to add a round hole there; click a hole to remove it. Set the hole diameter and how far it goes below the pocket floor.
 
 <Figure src="/guide-images/p2-finger-holes.jpg" alt="The finger holes dialog with a hole on each side of the pliers" />
 
@@ -127,8 +130,15 @@ Drag organizers to arrange them in the drawer, and repeat steps 2.4 to 2.6 until
 
 ### 2.8 Export and print
 
-Click **Render** to build the 3D models, then **Download STL** (or **STEP**). You get one file per organizer, per split piece and per baseplate piece. Print the baseplate pieces and bins upright, as they are; they need no supports.
+Click **Export project** at the top of the editor to export everything in the project, or select a drawer, organizer or baseplate and choose **Actions → Export…** to export just that (and everything in it). Choose:
 
-<Figure src="/guide-images/p2-export.jpg" alt="The rendered drawer with the Download STL and Download STEP buttons" />
+- **STL** for your slicer: you get a zip file with one file per printable part, named by drawer and part (organizers, split pieces and baseplate pieces).
+- **STEP** for CAD programs: one file per part, or tick *Everything in one STEP file* to get the whole project or drawer as one file, each part a separate body.
+
+<Figure src="/guide-images/p2-export.jpg" alt="The Export dialog for the whole project: 8 printable parts, STL or STEP" />
+
+<Figure src="/guide-images/p2-actions-export.jpg" alt="Actions menu of a bin with the Export… item" />
+
+Print the baseplate pieces and bins upright, as they are; they need no supports. **Render** shows the finished models in 3D before you export.
 
 </div>

@@ -3,6 +3,8 @@
 import { Dictionary } from "@/app/dictionaries";
 import React, { ChangeEvent, useCallback, useEffect, useState } from "react";
 import { Context } from "@/context/DetailsContext";
+import { useIndexedDB } from "react-indexed-db-hook";
+import { addSampleTool } from "@/lib/SampleTool";
 import SelectField, { Option } from "@/components/fields/SelectField";
 import { useContourCacheContext } from "../../../../cache/ContourCacheContext";
 import NumberField from "@/components/fields/NumberField";
@@ -20,7 +22,19 @@ const asOption = (context: Context): Option => {
 };
 
 const DetailsContextContourSelect = ({ dictionary, onSelect }: Props) => {
-  const { items } = useContourCacheContext();
+  const { items, refresh } = useContourCacheContext();
+  const { add: addDetails } = useIndexedDB("details");
+  const { add: addFile } = useIndexedDB("files");
+  const [addingSample, setAddingSample] = useState(false);
+  const addSample = async () => {
+    setAddingSample(true);
+    try {
+      await addSampleTool(addFile, addDetails);
+      refresh();
+    } finally {
+      setAddingSample(false);
+    }
+  };
   const [options, setOptions] = useState<Option[]>();
   const [selectedContextId, setSelectedContextId] = useState<number>();
   const [selectedContourIndex, setSelectedContourIndex] = useState<number>(0);
@@ -67,10 +81,30 @@ const DetailsContextContourSelect = ({ dictionary, onSelect }: Props) => {
 
   useEffect(() => refreshData(), [refreshData]);
 
+  if (!items || items.length == 0) {
+    return (
+      <div id="no-tools-for-cutout" className="my-3 text-sm">
+        <p>
+          You have no saved tools yet. Trace a tool and choose its photo on the
+          home page, or try the editor with the sample pliers:
+        </p>
+        <button
+          id="add-sample-tool-dialog"
+          type="button"
+          className="mt-2 h-9 px-3 rounded-md border-2 border-black dark:border-white font-semibold disabled:opacity-50"
+          onClick={addSample}
+          disabled={addingSample}
+        >
+          {addingSample ? "Adding…" : "Add sample tool"}
+        </button>
+      </div>
+    );
+  }
+
   return (
     <>
       <SelectField
-        label={"Select Contour"}
+        label={"Tool"}
         name={"Select Contour"}
         options={options ? options : []}
         value={selectedContextId}
@@ -79,7 +113,7 @@ const DetailsContextContourSelect = ({ dictionary, onSelect }: Props) => {
       {numberOfContours() > 0 && (
         <div className="flex flex-row">
           <NumberField
-            label="Contour Index"
+            label="Outline number"
             name="Contour Index"
             className="flex-grow"
             value={selectedContourIndex}

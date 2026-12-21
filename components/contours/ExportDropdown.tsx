@@ -58,20 +58,20 @@ const ExportDropdown = ({ context, dictionary }: Props) => {
     };
   }, []);
 
-  const buttonClass = "h-8 px-2 py-0 text-sm font-semibold";
+  const buttonClass = "h-8 px-3 py-0 text-sm font-semibold w-auto";
   return (
-    <>
+    <div className="relative" ref={dropdownRef}>
       <Button
         onClick={toggleDropdown}
         className={buttonClass}
+        size="medium"
         style={hasExportableContours ? "secondary" : "disabled"}
       >
         <label className="cursor-pointer">{dictionary.contours.export}</label>
       </Button>
       {isOpen && (
         <div
-          ref={dropdownRef}
-          className="absolute z-10 w-72 ml-[0.5rem] mt-[-5.5rem]
+          className="absolute z-10 w-72 right-0 top-9
                      origin-top-right bg-white border border-gray-300
                      rounded-md shadow-lg"
         >
@@ -100,7 +100,7 @@ const ExportDropdown = ({ context, dictionary }: Props) => {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 

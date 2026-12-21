@@ -53,7 +53,7 @@ const EditContour = ({ dictionary }: Props) => {
         onClick={openContourEditMode}
         icon={icon}
         label="Edit"
-        tooltip="Edit Contour"
+        tooltip="Edit the tool outline"
       ></ActionButton>
     </>
   );

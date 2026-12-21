@@ -146,7 +146,7 @@ const ContourImportDialog = ({
           </div>
         )}
         <NumberField
-          label={"Cutout depth (mm)"}
+          label={"Tool cutout depth (mm)"}
           name={"shadow-height"}
           value={shadowHeight}
           onChange={onHeightChange}
@@ -154,7 +154,7 @@ const ContourImportDialog = ({
         ></NumberField>
         {organizer && shadowHeight > maxCutoutDepthOf(organizer) + 1e-6 && (
           <p id="add-cutout-depth-limit" className="text-sm text-red mt-1">
-            {depthLimitTextOf(organizer, organizer.name)} This cutout will be
+            {depthLimitTextOf(organizer, organizer.name)} This tool cutout will be
             limited to {maxCutoutDepthOf(organizer).toFixed(1)} mm; make the
             organizer taller to fit the full depth.
           </p>
@@ -165,7 +165,7 @@ const ContourImportDialog = ({
           onClick={onImport}
           style={detailsContext ? "primary" : "disabled"}
         >
-          <span>Add cutout</span>
+          <span>Add tool cutout</span>
         </Button>
       </Modal>
     </>

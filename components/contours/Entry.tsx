@@ -3,14 +3,13 @@
 import { Dictionary } from "@/app/dictionaries";
 import { Context, useDetails } from "@/context/DetailsContext";
 import React from "react";
-import EntryField from "./EntryField";
+import OutlinePreview, { outlineBoundsOf } from "./OutlinePreview";
 import Button from "../Button";
 import { useRouter } from "next/navigation";
 import { useIndexedDB } from "react-indexed-db-hook";
 import useNavigationHistory from "@/context/NavigationHistory";
 import { idQuery } from "@/lib/utils/UrlParams";
 import ExportDropdown from "./ExportDropdown";
-import LazyLoadImage from "../image/lazy/LazyLoadedImage";
 import SavedFile from "@/lib/SavedFile";
 import getImageData from "@/lib/utils/ImageData";
 import { useLoading } from "@/context/LoadingContext";
@@ -60,31 +59,28 @@ const Entry = ({ context, dictionary, onDelete }: Props) => {
   };
 
   const dateString = context.addDate?.toLocaleDateString();
-  const buttonClass = "h-8 px-2 py-0 text-sm font-semibold";
+  const bounds = outlineBoundsOf(context.contours ?? []);
+  const sizeText = bounds ? `${bounds.width.toFixed(0)} × ${bounds.height.toFixed(0)} mm` : "";
+  const thickness = context.details?.thickness;
+  const buttonClass = "h-8 px-3 py-0 text-sm font-semibold w-auto";
   return (
-    <div className="flex flex-col border border-black dark:border-white rounded-[16px] p-3 w-full h-full">
-      <div className="flex flex-row grow">
-        <div className="w-[16rem]">
-          <LazyLoadImage imageId={context.thumbnail}></LazyLoadImage>
-        </div>
-        <div className="ml-4 w-full">
-          <h2>{context.details?.name}</h2>
-          <EntryField label={dictionary.contours.date} value={dateString} />
+    <div className="tool-entry flex flex-row items-center gap-3 border border-black/40 dark:border-white/40 rounded-xl px-3 py-2 w-full">
+      <OutlinePreview
+        contours={context.contours ?? []}
+        className="w-16 h-16 shrink-0"
+      ></OutlinePreview>
+      <div className="grow min-w-0">
+        <h2 className="font-semibold truncate">{context.details?.name || "(unnamed)"}</h2>
+        <div className="text-sm opacity-70">
+          {[sizeText, thickness ? `${thickness} mm thick` : "", dateString].filter(Boolean).join(" · ")}
         </div>
       </div>
-      <div className="flex flex-row gap-2 mt-2">
-        <Button
-          onClick={openSettings}
-          className={buttonClass}
-          style="secondary"
-        >
+      <div className="flex flex-row gap-2 shrink-0 ml-auto">
+        <Button onClick={openSettings} className={buttonClass} size="medium" style="secondary">
           <label className="cursor-pointer">{dictionary.contours.open}</label>
         </Button>
-        <ExportDropdown
-          context={context}
-          dictionary={dictionary}
-        ></ExportDropdown>
-        <Button onClick={deleteEntry} className={buttonClass} style="red">
+        <ExportDropdown context={context} dictionary={dictionary}></ExportDropdown>
+        <Button onClick={deleteEntry} className={buttonClass} size="medium" style="red">
           <label className="cursor-pointer">{dictionary.contours.delete}</label>
         </Button>
       </div>
