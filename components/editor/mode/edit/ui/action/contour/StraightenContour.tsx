@@ -8,7 +8,7 @@ import Contour from "@/lib/replicad/model/item/contour/Contour";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
-import { alignAngleOf, alignedContoursOf } from "@/lib/replicad/model/item/contour/AutoAlign";
+import { alignAngleOf, alignedCutoutOf } from "@/lib/replicad/model/item/contour/AutoAlign";
 import { queryContourList } from "@/lib/data/contour/ContourPoints";
 
 type Props = {
@@ -31,7 +31,7 @@ const StraightenContour = ({ dictionary, item }: Props) => {
     item.points.length > 0 ? queryContourList(item.points).findLargestContourOf().contour.points : [];
   const crooked = alignAngleOf(outer) != 0;
   const straighten = () => {
-    const updated = { ...item, points: alignedContoursOf(item.points) };
+    const updated = alignedCutoutOf(item);
     setModelData(forModelData(modelData).updateItem(updated), EditorHistoryType.OBJ_UPDATED, item.id);
   };
   return (

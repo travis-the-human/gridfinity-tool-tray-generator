@@ -1,6 +1,7 @@
 "use client";
 
 import Item from "@/lib/replicad/model/Item";
+import Contour from "@/lib/replicad/model/item/contour/Contour";
 import ModelData from "@/lib/replicad/model/ModelData";
 import ReplicadResult from "@/lib/replicad/WorkerResult";
 import * as Comlink from "comlink";
@@ -10,6 +11,7 @@ import type { ExportedFile } from "@/lib/replicad/Worker";
 export interface WorkerApi {
   processModelData: (modelData: ModelData) => Promise<ReplicadResult>;
   processItem: (item: Item) => Promise<ReplicadResult>;
+  processPocketPreview: (item: Item & Contour) => Promise<ReplicadResult>;
   downloadStl: (modelData: ModelData) => Promise<Blob[]>;
   downloadStep: (modelData: ModelData) => Promise<Blob[]>;
   exportParts: (

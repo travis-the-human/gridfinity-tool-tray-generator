@@ -14,6 +14,7 @@ import {
   simplifyClosed,
   widenedOutline,
 } from "./ChamferOutline";
+import { CutoutZones, cutoutZoneFrame, zoneIndexAt } from "@/lib/data/contour/ToolZones";
 
 // Tools reach this far above the top face, so the cut never leaves a
 // paper-thin skin where faces would otherwise coincide.
@@ -84,10 +85,39 @@ const chamferedPocketOf = (
 // With a chamfer the pocket is a single ruled loft through three outlines
 // (bottom, start of the chamfer, widened outline just above the top), so no
 // slow boolean is needed to join the chamfer to the pocket.
+// Pocket depth at a point of the cutout: the depth of the zone it lies in.
+export const zoneDepthAt = (zones: CutoutZones | undefined, point: Point, fallback: number) => {
+  if (!zones || zones.lines.length == 0) return zones?.depths[0] ?? fallback;
+  return zones.depths[zoneIndexAt(zones, point)] ?? fallback;
+};
+
+// Raises the floor of each zone shallower than the deepest one: removes the
+// part of the pocket tool below that zone's depth, inside a band running
+// across the whole outline between the zone's split lines.
+const raiseShallowZones = (tool: Shape3D, zones: CutoutZones, height: number): Shape3D => {
+  const frame = cutoutZoneFrame(zones);
+  if (!frame) return tool;
+  const { u, positions } = frame;
+  const v = { x: -u.y, y: u.x };
+  const FAR = 2000;
+  zones.depths.forEach((depth, index) => {
+    if (depth >= height - 1e-3) return;
+    const from = index == 0 ? -FAR : positions[index - 1];
+    const to = index == positions.length ? FAR : positions[index];
+    if (to - from < 1e-3) return;
+    const corner = (s: number, t: number) => ({ x: u.x * s + v.x * t, y: u.y * s + v.y * t });
+    const band = drawContour([corner(from, -FAR), corner(to, -FAR), corner(to, FAR), corner(from, FAR)]);
+    const bottom = -height - 5;
+    tool = tool.cut(band.sketchOnPlane("XY", bottom).extrude(-depth - bottom) as Shape3D);
+  });
+  return tool;
+};
+
 export const drawCutout = (
   contourPoints: ContourPoints[],
   height: number,
-  params: CutoutParams
+  params: CutoutParams,
+  zones?: CutoutZones
 ): Shape3D => {
   const { outerPoints, holePoints } = outlinesOf(contourPoints);
   const pocket = offsetPolygon(outerPoints, params.clearance);
@@ -125,6 +155,9 @@ export const drawCutout = (
       .extrude(depth + OVERSHOOT) as Shape3D;
     tool = tool.fuse(notch);
   }
+  if (zones && zones.lines.length > 0) {
+    tool = raiseShallowZones(tool, zones, height);
+  }
   return tool;
 };
 
@@ -135,14 +168,16 @@ export const drawCutout = (
 // hole overlaps the pocket the two chamfers simply run into each other.
 export const drawFingerHoles = (
   height: number,
-  params: CutoutParams
+  params: CutoutParams,
+  zones?: CutoutZones
 ): Shape3D[] => {
   const holes = fingerHoleSettingsOf(params);
   if (holes.positions.length == 0 || holes.diameter <= 0) return [];
-  const depth = height + holes.depth;
   const radius = holes.diameter / 2;
-  const chamfer = Math.max(0, Math.min(params.chamfer, depth));
   return holes.positions.map((it) => {
+    // Below the floor of the zone the hole sits in.
+    const depth = zoneDepthAt(zones, it, height) + holes.depth;
+    const chamfer = Math.max(0, Math.min(params.chamfer, depth));
     const circle = (r: number) => drawCircle(r).translate(it.x, it.y);
     if (chamfer <= 0) {
       return circle(radius).sketchOnPlane("XY", -depth).extrude(depth + OVERSHOOT) as Shape3D;

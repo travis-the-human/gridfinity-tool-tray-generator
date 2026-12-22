@@ -18,6 +18,7 @@ import ContourPoints, {
 } from "@/lib/data/contour/ContourPoints";
 import { useSearchParams } from "next/navigation";
 import SavedFile from "@/lib/SavedFile";
+import { ToolZones } from "@/lib/data/contour/ToolZones";
 import { paperDimensionsOfDetailsContext } from "@/lib/opencv/PaperSettings";
 
 const DetailsContext = createContext<any>(null);
@@ -35,6 +36,8 @@ export type Context = {
   addDate: Date;
   paperImage?: number;
   thumbnail?: number;
+  // Pocket depths, set at the last step of making the tool.
+  zones?: ToolZones;
 };
 
 export const contourOutlineOf = (context: Context, contourIndex: number) => {

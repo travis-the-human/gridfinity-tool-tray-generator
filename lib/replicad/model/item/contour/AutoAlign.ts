@@ -1,5 +1,6 @@
 import Point from "@/lib/data/Point";
 import ContourPoints, { queryContourList } from "@/lib/data/contour/ContourPoints";
+import { CutoutZones } from "@/lib/data/contour/ToolZones";
 
 // Turns a traced outline so the tool lies along the X axis: the angle at
 // which the outline's bounding rectangle is smallest (the rectangle's sides
@@ -67,23 +68,56 @@ export const alignAngleOf = (points: Point[]): number => {
   return Math.abs(best) < (0.5 * Math.PI) / 180 ? 0 : best;
 };
 
-// All contours turned by the angle that aligns the largest one, and centred
-// on the middle of the turned outline.
-export const alignedContoursOf = (contours: ContourPoints[]): ContourPoints[] => {
-  if (contours.length == 0) return contours;
+// The turn that aligns the largest contour, and the shift that centres the
+// turned outline, as one point mapping (undefined when already straight).
+// `angle` (radians) replaces the automatic one, e.g. the axis saved with the tool.
+export const alignTransformOf = (
+  contours: ContourPoints[],
+  angleOverride?: number
+): ((p: Point) => Point) | undefined => {
+  if (contours.length == 0) return undefined;
   const outer = queryContourList(contours).findLargestContourOf().contour.points;
-  const angle = alignAngleOf(outer);
-  if (angle == 0) return contours;
+  let angle = angleOverride ?? alignAngleOf(outer);
+  while (angle > Math.PI / 2) angle -= Math.PI;
+  while (angle <= -Math.PI / 2) angle += Math.PI;
+  if (angle == 0) return undefined;
   const box = boxOf(outer.map((it) => rotated(it, angle)));
   const cx = (box.minX + box.maxX) / 2;
   const cy = (box.minY + box.maxY) / 2;
-  return contours.map((contour) => ({
-    ...contour,
-    points: contour.points.map((it) => {
-      const r = rotated(it, angle);
-      return { x: r.x - cx, y: r.y - cy };
-    }),
-  }));
+  return (it: Point) => {
+    const r = rotated(it, angle);
+    return { x: r.x - cx, y: r.y - cy };
+  };
+};
+
+// All contours turned by the angle that aligns the largest one, and centred
+// on the middle of the turned outline.
+export const alignedContoursOf = (contours: ContourPoints[]): ContourPoints[] => {
+  const transform = alignTransformOf(contours);
+  if (!transform) return contours;
+  return contours.map((contour) => ({ ...contour, points: contour.points.map(transform) }));
+};
+
+// The same for a tool cutout, moving its depth zone split lines with it.
+export const alignedCutoutOf = <T extends { points: ContourPoints[]; zones?: CutoutZones }>(
+  item: T,
+  angleOverride?: number
+): T => {
+  const transform = alignTransformOf(item.points, angleOverride);
+  if (!transform) return item;
+  return {
+    ...item,
+    points: item.points.map((contour) => ({ ...contour, points: contour.points.map(transform) })),
+    zones: item.zones
+      ? {
+          ...item.zones,
+          lines: item.zones.lines.map((it) => ({ a: transform(it.a), b: transform(it.b) })),
+          axis: item.zones.axis
+            ? { from: transform(item.zones.axis.from), to: transform(item.zones.axis.to) }
+            : undefined,
+        }
+      : undefined,
+  };
 };
 
 export const alignedPointsOf = (points: Point[]): Point[] => {

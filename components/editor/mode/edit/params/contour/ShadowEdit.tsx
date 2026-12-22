@@ -90,13 +90,20 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
         item={item}
         onItemChange={onItemChange}
       ></BooleanOperationEdit>
-      <EditField
-        value={item.height}
-        onChange={handleNumberChange("height")}
-        label={isPocket ? "Depth (mm)" : "Height (mm)"}
-        name={"height"}
-        numberRange={{ min: 0.1, max: 1000, step: 0.1 }}
-      ></EditField>
+      {item.zones && item.zones.lines.length > 0 && isPocket ? (
+        <p id="zone-depths" className="span-all text-sm">
+          Depths saved with the tool: {item.zones.depths.join(" / ")} mm. Change
+          them on the Tools page (Depths) and add the tool again.
+        </p>
+      ) : (
+        <EditField
+          value={item.height}
+          onChange={handleNumberChange("height")}
+          label={isPocket ? "Depth (mm)" : "Height (mm)"}
+          name={"height"}
+          numberRange={{ min: 0.1, max: 1000, step: 0.1 }}
+        ></EditField>
+      )}
       {depthLimited && (
         <p id="depth-limited" className="span-all text-sm text-red">
           {depthLimitTextOf(organizer!, organizer!.name)} This tool cutout is

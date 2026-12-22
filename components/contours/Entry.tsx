@@ -45,6 +45,11 @@ const Entry = ({ context, dictionary, onDelete }: Props) => {
     router.push("/calibration" + "?" + idQuery(context.id!.toString()));
   };
 
+  const openDepths = () => {
+    addHistory("/contours");
+    router.push("/tool-depths" + "?" + idQuery(context.id!.toString()));
+  };
+
   const deleteEntry = () => {
     if (context.paperImage) {
       deleteFile(context.paperImage).then(() => {});
@@ -62,6 +67,15 @@ const Entry = ({ context, dictionary, onDelete }: Props) => {
   const bounds = outlineBoundsOf(context.contours ?? []);
   const sizeText = bounds ? `${bounds.width.toFixed(0)} × ${bounds.height.toFixed(0)} mm` : "";
   const thickness = context.details?.thickness;
+  const depths = context.zones?.depths ?? [];
+  const depthText =
+    depths.length > 1
+      ? `${depths.length} depths ${depths.join(" / ")} mm`
+      : depths.length == 1
+        ? `${depths[0]} mm deep`
+        : thickness
+          ? `${thickness} mm thick`
+          : "";
   const buttonClass = "h-8 px-3 py-0 text-sm font-semibold w-auto";
   return (
     <div className="tool-entry flex flex-row items-center gap-3 border border-black/40 dark:border-white/40 rounded-xl px-3 py-2 w-full">
@@ -72,12 +86,15 @@ const Entry = ({ context, dictionary, onDelete }: Props) => {
       <div className="grow min-w-0">
         <h2 className="font-semibold truncate">{context.details?.name || "(unnamed)"}</h2>
         <div className="text-sm opacity-70">
-          {[sizeText, thickness ? `${thickness} mm thick` : "", dateString].filter(Boolean).join(" · ")}
+          {[sizeText, depthText, dateString].filter(Boolean).join(" · ")}
         </div>
       </div>
       <div className="flex flex-row gap-2 shrink-0 ml-auto">
         <Button onClick={openSettings} className={buttonClass} size="medium" style="secondary">
           <label className="cursor-pointer">{dictionary.contours.open}</label>
+        </Button>
+        <Button onClick={openDepths} className={buttonClass + " tool-depths-button"} size="medium" style="secondary">
+          <label className="cursor-pointer">Depths</label>
         </Button>
         <ExportDropdown context={context} dictionary={dictionary}></ExportDropdown>
         <Button onClick={deleteEntry} className={buttonClass} size="medium" style="red">

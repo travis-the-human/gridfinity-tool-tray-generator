@@ -97,7 +97,7 @@ const organizerModelOf = (organizer: Organizer): ReplicadModelData => {
       ) as Shape3D;
     }
     if (child.type == ItemType.Contour && child.cutout && cuts) {
-      drawFingerHoles(child.height, child.cutout).forEach((hole) => {
+      drawFingerHoles(child.height, child.cutout, child.zones).forEach((hole) => {
         const placed = translateModel(rotateModel(hole, child), child) as Shape3D;
         result = result.cut(keepFloor(placed)) as Shape3D;
       });

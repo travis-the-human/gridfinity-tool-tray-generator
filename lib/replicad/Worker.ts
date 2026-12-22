@@ -8,7 +8,10 @@ import { drawItem } from "./draw/Draw";
 import { v4 as randomUUID } from "uuid";
 import { waitForInitialization } from "./WorkerInitialization";
 import ReplicadResult from "./WorkerResult";
-import { exportSTEP, Shape3D } from "replicad";
+import { exportSTEP, makeBox, Shape3D } from "replicad";
+import Contour from "./model/item/contour/Contour";
+import { drawCutout } from "./draw/Cutout";
+import { defaultCutoutParams } from "./model/item/contour/CutoutParams";
 import Drawer from "./model/item/drawer/Drawer";
 import { ExportFormat, ExportJob } from "../export/ProjectExport";
 
@@ -46,6 +49,19 @@ const processItem = async (item: Item) => {
   console.debug("Processing item", item.id, item.type);
 
   return asResult([drawItem(item)]);
+};
+
+// A block with the tool's pocket cut into it, for the pocket depths step.
+const processPocketPreview = async (item: Item & Contour) => {
+  await waitForInitialization();
+  const tool = drawCutout(item.points, item.height, item.cutout ?? defaultCutoutParams(), item.zones);
+  const [[minX, minY], [maxX, maxY]] = tool.boundingBox.bounds;
+  const margin = 8;
+  const block = makeBox(
+    [minX - margin, minY - margin, -item.height - 4],
+    [maxX + margin, maxY + margin, 0]
+  );
+  return asResult([block.cut(tool)]);
 };
 
 type ResultCache = {
@@ -134,4 +150,4 @@ const exportParts = async (
   return files;
 };
 
-Comlink.expose({ processModelData, processItem, downloadStl, downloadStep, exportParts });
+Comlink.expose({ processModelData, processItem, processPocketPreview, downloadStl, downloadStep, exportParts });

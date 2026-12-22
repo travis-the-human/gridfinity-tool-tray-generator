@@ -81,9 +81,12 @@ const ContourImportDialog = ({
 
   // The tool thickness recorded with the outline is the default depth.
   useEffect(() => {
+    const saved = detailsContext?.zones?.depths;
     const thickness = detailsContext?.details.thickness;
-    if (thickness && thickness > 0) setShadowHeight(thickness);
+    if (saved && saved.length > 0) setShadowHeight(Math.max(...saved));
+    else if (thickness && thickness > 0) setShadowHeight(thickness);
   }, [detailsContext]);
+  const savedDepths = detailsContext?.zones?.depths;
 
   const onImport = useCallback(() => {
     if (detailsContext) {
@@ -145,13 +148,22 @@ const ContourImportDialog = ({
             )}
           </div>
         )}
-        <NumberField
-          label={"Tool cutout depth (mm)"}
-          name={"shadow-height"}
-          value={shadowHeight}
-          onChange={onHeightChange}
-          numberRange={{ min: 0, max: 10000, step: 0.01 }}
-        ></NumberField>
+        {savedDepths && savedDepths.length > 0 ? (
+          <p id="saved-tool-depths" className="text-sm my-2">
+            {savedDepths.length > 1
+              ? `Pocket depths saved with the tool: ${savedDepths.join(" / ")} mm (deepest ${shadowHeight} mm).`
+              : `Pocket depth saved with the tool: ${savedDepths[0]} mm.`}{" "}
+            Change them on the Tools page (Depths).
+          </p>
+        ) : (
+          <NumberField
+            label={"Tool cutout depth (mm)"}
+            name={"shadow-height"}
+            value={shadowHeight}
+            onChange={onHeightChange}
+            numberRange={{ min: 0, max: 10000, step: 0.01 }}
+          ></NumberField>
+        )}
         {organizer && shadowHeight > maxCutoutDepthOf(organizer) + 1e-6 && (
           <p id="add-cutout-depth-limit" className="text-sm text-red mt-1">
             {depthLimitTextOf(organizer, organizer.name)} This tool cutout will be

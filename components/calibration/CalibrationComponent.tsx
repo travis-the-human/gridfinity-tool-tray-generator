@@ -68,6 +68,11 @@ const CalibrationComponent = ({ dictionary }: Props) => {
       };
       update(context).then(() => {
         setLoading(false);
+        // Pocket depths are the last step; it returns to where we came from.
+        if (context.id != undefined) {
+          router.push("/tool-depths?id=" + context.id);
+          return;
+        }
         const lastRoute = getHistory().pop();
         if (!lastRoute || lastRoute == "/details") {
           router.push("/");

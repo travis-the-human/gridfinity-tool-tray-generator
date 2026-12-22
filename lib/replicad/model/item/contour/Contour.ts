@@ -19,6 +19,7 @@ import Point from "@/lib/data/Point";
 import { paperDimensionsOfDetailsContext } from "@/lib/opencv/PaperSettings";
 import { ItemModification } from "../Modification";
 import CutoutParams from "./CutoutParams";
+import { axisPoints, CutoutZones, deepestOf, splitLinePoints } from "@/lib/data/contour/ToolZones";
 
 type Contour = {
   type: ItemType.Contour;
@@ -29,6 +30,8 @@ type Contour = {
   modifications?: ItemModification[];
   // Pocket options; absent on contours from older models.
   cutout?: CutoutParams;
+  // Pocket depth zones saved with the tool; `height` is then the deepest.
+  zones?: CutoutZones;
 };
 
 const offsetOf = (contourOutline: ContourOutline, context: Context): Point => {
@@ -54,7 +57,24 @@ export const contourItemFromContext = (
   const centeredPoints = centerPoints(context, contourPointsOf(contourOutline));
   const offsetPoints = modifyContourList(centeredPoints).offsetPoints(offset);
 
-  return contourItemOf(offsetPoints, name, height, offset, context.id);
+  // Depths saved with the tool replace the height asked for.
+  const saved = context.zones;
+  const item = contourItemOf(offsetPoints, name, deepestOf(saved, height), offset, context.id);
+  if (saved && saved.depths.length > 0) {
+    // The split lines go through the same steps as the outline.
+    const axis = axisPoints(saved);
+    const lines = [
+      { points: [axis.from, axis.to] },
+      ...splitLinePoints(saved).map((it) => ({ points: [it.a, it.b] })),
+    ];
+    const [movedAxis, ...moved] = modifyContourList(centerPoints(context, lines)).offsetPoints(offset);
+    item.zones = {
+      lines: moved.map((it) => ({ a: it.points[0], b: it.points[1] })),
+      depths: moved.length > 0 ? [...saved.depths] : [saved.depths[0]],
+      axis: { from: movedAxis.points[0], to: movedAxis.points[1] },
+    };
+  }
+  return item;
 };
 
 export const contourItemOf = (

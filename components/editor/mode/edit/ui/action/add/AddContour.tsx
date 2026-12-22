@@ -17,7 +17,7 @@ import { Context } from "@/context/DetailsContext";
 import { useUserPreference } from "@/lib/preferences/useUserPreference";
 import UserPreference from "@/lib/preferences/UserPreference";
 import { modifyContourList } from "@/lib/data/contour/ContourPoints";
-import { alignedContoursOf } from "@/lib/replicad/model/item/contour/AutoAlign";
+import { alignedCutoutOf } from "@/lib/replicad/model/item/contour/AutoAlign";
 import { defaultCutoutParams } from "@/lib/replicad/model/item/contour/CutoutParams";
 
 type Props = {
@@ -58,10 +58,12 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
 
     const parentId = parentIdForObjectCreation(selectedItem);
     const fromContext = contourItemFromContext(detailsContext, contourIndex, height);
+    // Turned so the tool lies straight along X (not at the traced angle): along
+    // the axis saved with its pocket depths, else the tightest rectangle's.
+    // The saved axis is in photo coordinates, which the cutout flips in Y.
+    const savedAxis = detailsContext.zones ? (detailsContext.zones.angle * Math.PI) / 180 : undefined;
     let item = {
-      ...fromContext,
-      // Turned so the tool lies straight along X (not at the traced angle).
-      points: alignedContoursOf(fromContext.points),
+      ...alignedCutoutOf(fromContext, savedAxis),
       name: detailsContext.details.name || "Tool cutout",
       cutout: defaultCutoutParams(),
     };

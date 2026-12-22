@@ -23,10 +23,10 @@ export const drawItem = (item: DrawableItem): ReplicadModelData => {
     case ItemType.Gridfinity:
       return gridfinityBox(item.params);
     case ItemType.Contour:
-      const { points, height, modifications, cutout } = item;
+      const { points, height, modifications, cutout, zones } = item;
       const hasShell = modifications && modifications.length > 0;
       if (cutout && !hasShell && isPocket(item)) {
-        return drawCutout(points, height, cutout);
+        return drawCutout(points, height, cutout, zones);
       }
       return drawShadow(points, height, modifications);
     case ItemType.Primitive:
