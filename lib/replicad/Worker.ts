@@ -8,7 +8,7 @@ import { drawItem } from "./draw/Draw";
 import { v4 as randomUUID } from "uuid";
 import { waitForInitialization } from "./WorkerInitialization";
 import ReplicadResult from "./WorkerResult";
-import { exportSTEP, makeBox, Shape3D } from "replicad";
+import { exportSTEP, makeBox, Shape3D, WrappingObj } from "replicad";
 import Contour from "./model/item/contour/Contour";
 import { drawCutout } from "./draw/Cutout";
 import { defaultCutoutParams } from "./model/item/contour/CutoutParams";
@@ -146,7 +146,14 @@ const exportParts = async (
     });
     offsetX += drawerSpanOf(job) + DRAWER_GAP;
   }
-  if (singleFile) return [{ name: "all", blob: exportSTEP(bodies) }];
+  if (singleFile) {
+    // exportSTEP's AssemblyExporter extends WrappingObj. replicad is shared with
+    // the main bundle, and webpack's per-runtime export pruning drops
+    // WrappingObj from this worker unless the worker uses it itself, which
+    // leaves `class extends null` in production builds.
+    if (typeof WrappingObj != "function") throw new Error("STEP export is not available");
+    return [{ name: "all", blob: exportSTEP(bodies) }];
+  }
   return files;
 };
 
