@@ -28,6 +28,7 @@ import AddPrimitive from "./add/AddPrimitive";
 import AddGroup from "./add/AddGroup";
 import AddText from "./add/AddText";
 import SplitGridfinityBox from "./gridfinity/SplitGridfinityBox";
+import { isHollowOrganizer } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import EditContour from "./contour/EditContour";
 import SplitContour from "./contour/SplitContour";
 import CreateContourShell from "./contour/CreateContourShell";
@@ -241,7 +242,7 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
         <AddGroup dictionary={dictionary} selectedItem={organizer}></AddGroup>
       </ActionGroup>
       <ActionGroup dictionary={dictionary} name="Organizer">
-        {!hasSplit && <SplitGridfinityBox dictionary={dictionary} item={organizer}></SplitGridfinityBox>}
+        {!hasSplit && !isHollowOrganizer(organizer) && <SplitGridfinityBox dictionary={dictionary} item={organizer}></SplitGridfinityBox>}
         <ItemActions dictionary={dictionary} item={organizer} label="Organizer" />
       </ActionGroup>
     </>

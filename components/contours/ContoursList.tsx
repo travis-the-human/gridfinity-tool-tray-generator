@@ -8,6 +8,8 @@ import Entry from "./Entry";
 import InputField from "../fields/InputField";
 import Link from "next/link";
 import { addSampleTool } from "@/lib/SampleTool";
+import { useRouter } from "next/navigation";
+import useNavigationHistory from "@/context/NavigationHistory";
 
 type Props = {
   dictionary: Dictionary;
@@ -20,6 +22,8 @@ const ContoursList = ({ dictionary }: Props) => {
   const [addingSample, setAddingSample] = useState(false);
   const [items, setItems] = useState<Context[]>([]);
   const [search, setSearch] = React.useState("");
+  const router = useRouter();
+  const { addHistory } = useNavigationHistory();
 
   const handleSearch = (event: ChangeEvent<HTMLInputElement>) => {
     setSearch(event.target.value);
@@ -67,6 +71,18 @@ const ContoursList = ({ dictionary }: Props) => {
           ></InputField>
         </div>
         <button
+          id="add-measured-tool"
+          type="button"
+          className="h-9 px-3 rounded-md border-2 border-black dark:border-white text-sm font-semibold whitespace-nowrap"
+          onClick={() => {
+            addHistory("/contours");
+            router.push("/measured-tool");
+          }}
+          title="Make a tool from its measured size: a rectangle with rounded corners"
+        >
+          Add measured tool
+        </button>
+        <button
           id="add-sample-tool"
           type="button"
           className="h-9 px-3 rounded-md border-2 border-black dark:border-white text-sm font-semibold whitespace-nowrap disabled:opacity-50"
@@ -83,7 +99,8 @@ const ContoursList = ({ dictionary }: Props) => {
           <Link className="underline" href="/">
             choose its photo on the home page
           </Link>
-          , or add the sample tool to try the organizer editor.
+          , add a measured tool (a rectangle you give the size of), or add the
+          sample tool to try the organizer editor.
         </p>
       )}
       <div className="mt-4 flex flex-col gap-2">

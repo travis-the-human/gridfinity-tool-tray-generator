@@ -25,6 +25,10 @@ export type BaseplateParams = {
   bed: PrinterBed;
   // Extend the outer pieces to the drawer's inside size, if it is set.
   fillDrawer: boolean;
+  // Dovetail clips across the seams of a split baseplate (default on).
+  clips?: boolean;
+  // Clip fit, mm on each side; negative is a press fit (default -0.02).
+  clipFit?: number;
 };
 
 // The Gridfinity baseplate for the whole drawer. There is at most one per

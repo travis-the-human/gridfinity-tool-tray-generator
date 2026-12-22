@@ -12,8 +12,8 @@ export interface WorkerApi {
   processModelData: (modelData: ModelData) => Promise<ReplicadResult>;
   processItem: (item: Item) => Promise<ReplicadResult>;
   processPocketPreview: (item: Item & Contour) => Promise<ReplicadResult>;
-  downloadStl: (modelData: ModelData) => Promise<Blob[]>;
-  downloadStep: (modelData: ModelData) => Promise<Blob[]>;
+  downloadStl: (modelData: ModelData) => Promise<ExportedFile[]>;
+  downloadStep: (modelData: ModelData) => Promise<ExportedFile[]>;
   exportParts: (
     jobs: ExportJob[],
     format: ExportFormat,

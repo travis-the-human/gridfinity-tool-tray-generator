@@ -34,6 +34,7 @@ const updateDetails = (database: IDBDatabase): Promise<void> => {
 };
 
 const updateDetail = async (database: IDBDatabase, context: Context) => {
+  if (context.imageFile === undefined) return;
   const imageFile = await getFile(database, context.imageFile);
   const thumbnailBlob = await scaleImage(imageFile);
   const thumbnailId = await saveFile(database, thumbnailBlob);

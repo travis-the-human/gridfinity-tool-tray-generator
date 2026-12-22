@@ -31,6 +31,11 @@ const Entry = ({ context, dictionary, onDelete }: Props) => {
   const { setLoading } = useLoading();
 
   const openSettings = async () => {
+    if (context.measured || context.imageFile === undefined) {
+      addHistory("/contours");
+      router.push("/measured-tool" + "?" + idQuery(context.id!.toString()));
+      return;
+    }
     setLoading(true);
     const savedFile = await getFileById(context.imageFile);
     if (!savedFile?.blob) {

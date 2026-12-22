@@ -6,6 +6,8 @@ import { ItemModification } from "../Modification";
 export type SplitModification = {
   type: ItemType.GridfinitySplit;
   cuts: SplitCut[];
+  // Biscuits with a crush rib across each split line (default on).
+  biscuits?: boolean;
 };
 
 export const emptySplitModification = (): ItemModification => {

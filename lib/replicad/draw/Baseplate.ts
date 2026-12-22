@@ -11,6 +11,8 @@ import {
 import { BaseplatePiece } from "../model/item/baseplate/BaseplateLayout";
 import { ORGANIZER_FLOOR } from "../model/item/drawer/DrawerLayout";
 import { DrawerParams } from "../model/item/drawer/Drawer";
+import { ClipPosition } from "../model/item/baseplate/BaseplateJoints";
+import { drawClipSocket } from "./Joints";
 
 // Gridfinity baseplate pocket, bottom to top (standard profile: 0.7 mm 45°,
 // 1.8 mm vertical, 2.15 mm 45°). The very top is stopped 0.2 mm short so the
@@ -62,7 +64,8 @@ const arcMid = (cx: number, cy: number, r: number, angle: number): [number, numb
 // the drawer floor.
 export const drawBaseplatePiece = (
   piece: BaseplatePiece,
-  drawer: DrawerParams
+  drawer: DrawerParams,
+  clips: ClipPosition[] = []
 ): Shape3D => {
   const { gridSize } = drawer;
   const sections = pocketSections();
@@ -115,5 +118,17 @@ export const drawBaseplatePiece = (
     outerWall as any,
     ...(pocketWalls as any[]),
   ]);
-  return makeSolid([shell]) as Shape3D;
+  let solid = makeSolid([shell]) as Shape3D;
+  // Each piece gets its half of the dovetail sockets on its edges.
+  const near = 0.01;
+  clips
+    .filter(
+      (it) =>
+        it.x >= piece.minX - near && it.x <= piece.maxX + near &&
+        it.y >= piece.minY - near && it.y <= piece.maxY + near
+    )
+    .forEach((it) => {
+      solid = solid.cut(drawClipSocket({ x: it.x, y: it.y }, it.alongX, z0)) as Shape3D;
+    });
+  return solid;
 };

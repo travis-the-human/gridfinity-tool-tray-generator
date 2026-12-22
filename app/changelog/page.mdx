@@ -4,6 +4,18 @@
 
 # Changelog
 
+## Fork 2026.12.22 - joints for split pieces, measured tools
+
+### Editor
+
+- **Dovetail clips on split baseplates**: bowtie-shaped clips pressed into sockets on the underside where a seam crosses a cell wall (up to two per seam), sized from a test print. **Clip fit** setting (default −0.02 mm a side); can be turned off. Exported as one extra part, *baseplate-clips*
+- **Biscuits on split organizers**: two separate biscuits with a crush rib per split line, in slots kept clear of tool pockets. Exported as one extra part, *ORGANIZER-biscuits*; can be turned off in the split's settings
+- Empty (hollow) bins can no longer be split (there is nothing at the seam to join)
+
+### Tools
+
+- **Measured tools**: *Add measured tool* on the Tools page makes a tool from its length, width, corner radius and depth (a rectangle with rounded corners), for tools that are hard to trace, such as ones standing on edge. It then goes through the pocket depths step and is used like any other tool
+
 ## Fork 2026.12.21 - fix
 
 - Fixed: **Everything in one STEP file** failed on the live site with "Super constructor null of sX is not a constructor"

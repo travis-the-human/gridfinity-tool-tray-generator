@@ -1,4 +1,4 @@
-import { makeBox, Shape3D } from "replicad";
+import { makeBox, makeCompound, Shape3D } from "replicad";
 import ItemType from "./model/ItemType";
 import ModelData from "./model/ModelData";
 import Item from "./model/Item";
@@ -21,7 +21,12 @@ import { baseplateLayoutOf } from "./model/item/baseplate/BaseplateLayout";
 import { drawBaseplatePiece } from "./draw/Baseplate";
 import { drawFingerHoles } from "./draw/Cutout";
 import BooleanOperation from "./model/BooleanOperation";
-import { organizerTopOf } from "./model/item/gridfinity/Gridfinity";
+import { isHollowOrganizer, organizerTopOf } from "./model/item/gridfinity/Gridfinity";
+import { clipPositionsOf, clipsEnabled } from "./model/item/baseplate/BaseplateJoints";
+import { BISCUIT, CLIP, drawBiscuit, drawBiscuitSlot, drawClip } from "./draw/Joints";
+import SplitCut, { forSplitCut } from "./model/item/gridfinity/SplitCut";
+import { drawerMarginOf } from "./model/item/drawer/Drawer";
+import { baseplatePartName, organizerPartName } from "./PartNames";
 
 type Organizer = Item & Gridfinity;
 
@@ -106,27 +111,89 @@ const organizerModelOf = (organizer: Organizer): ReplicadModelData => {
   return result;
 };
 
-const splitOf = (organizer: Organizer) =>
-  organizer.modifications?.find(
-    (it) => it.type == ItemType.GridfinitySplit
-  ) as (Item & SplitModification) | undefined;
+export const splitOf = (organizer: Organizer) =>
+  isHollowOrganizer(organizer)
+    ? undefined
+    : (organizer.modifications?.find(
+        (it) => it.type == ItemType.GridfinitySplit
+      ) as (Item & SplitModification) | undefined);
+
+export type NamedPart = { name: string; model: ReplicadModelData };
+
+type BiscuitSlot = { x: number; y: number; alongX: boolean; height: number };
+
+// Where biscuits fit across one split line, in the organizer's frame: up to
+// two, kept clear of every pocket by the solid margin around the slot.
+const biscuitSlotsOf = (model: Shape3D, organizer: Organizer, cut: SplitCut): BiscuitSlot[] => {
+  const { gridSize, xSize, ySize } = organizer.params;
+  const { length, thickness, bottom, margin, maxHeight, minHeight } = BISCUIT;
+  const height = Math.min(maxHeight, organizerTopOf(organizer) - bottom - margin);
+  if (height < minHeight) return [];
+  const vertical = forSplitCut(cut).isVertical();
+  const x0 = (-xSize * gridSize) / 2;
+  const y0 = (-ySize * gridSize) / 2;
+  // Position of the seam across it, and its extent along it.
+  const seam = vertical ? x0 + cut.start.x * gridSize : y0 + cut.start.y * gridSize;
+  const from = vertical ? y0 + cut.start.y * gridSize : x0 + cut.start.x * gridSize;
+  const to = vertical ? y0 + cut.end.y * gridSize : x0 + cut.end.x * gridSize;
+  const reach = length / 2 + margin;
+  const zTop = bottom + height + margin;
+  const band = vertical
+    ? makeBox([seam - reach, from, 0.3], [seam + reach, to, zTop])
+    : makeBox([from, seam - reach, 0.3], [to, seam + reach, zTop]);
+  // Empty space in that band (pockets, rounded ends) blocks a stretch of the seam.
+  const empty = (band as Shape3D).cut(model) as Shape3D;
+  const blocked = empty.solids.map((solid) => {
+    const [[minX, minY], [maxX, maxY]] = solid.boundingBox.bounds;
+    return vertical ? [minY, maxY] : [minX, maxX];
+  });
+  const half = thickness / 2 + margin;
+  const free = (at: number) =>
+    at - half >= from && at + half <= to && blocked.every(([a, b]) => at + half <= a || at - half >= b);
+  const nearestFree = (target: number) => {
+    for (let step = 0; step <= (to - from) / 0.5; step++) {
+      for (const at of [target + step * 0.5, target - step * 0.5]) if (free(at)) return at;
+    }
+    return undefined;
+  };
+  const picks: number[] = [];
+  [from + (to - from) / 4, from + (3 * (to - from)) / 4].forEach((target) => {
+    const at = nearestFree(target);
+    if (at != undefined && picks.every((it) => Math.abs(it - at) >= 2 * half + 2)) picks.push(at);
+  });
+  return picks.map((at) =>
+    vertical
+      ? { x: seam, y: at, alongX: true, height }
+      : { x: at, y: seam, alongX: false, height }
+  );
+};
 
 // One printable part per organizer, or per split piece, placed where the
-// organizer sits on the drawer.
+// organizer sits on the drawer, plus the biscuits that join split pieces.
 const organizerPartsOf = (
   drawer: Drawer,
   organizer: Organizer
-): ReplicadModelData[] => {
-  const model = organizerModelOf(organizer);
+): { parts: NamedPart[]; biscuitHeights: number[] } => {
+  let model = organizerModelOf(organizer) as Shape3D;
   const split = splitOf(organizer);
-  const parts =
-    split && split.cuts.length > 0
-      ? cutModel(model, split.cuts, organizer.params)
-      : [model];
+  const cuts = split?.cuts ?? [];
+  const biscuitHeights: number[] = [];
+  if (cuts.length > 0 && split?.biscuits !== false) {
+    const slots = cuts.flatMap((cut) => biscuitSlotsOf(model, organizer, cut));
+    slots.forEach((slot) => {
+      model = model.cut(drawBiscuitSlot({ x: slot.x, y: slot.y }, slot.alongX, slot.height)) as Shape3D;
+      biscuitHeights.push(slot.height);
+    });
+  }
+  const pieces = cuts.length > 0 ? cutModel(model, cuts, organizer.params) : [model];
   const offset = organizerOffsetOf(drawer.params, organizer);
-  return parts.map(
-    (it) => (it as Shape3D).translate([offset.x, offset.y, offset.z]) as Shape3D
-  );
+  return {
+    parts: pieces.map((it, index) => ({
+      name: organizerPartName(organizer, index, pieces.length),
+      model: (it as Shape3D).translate([offset.x, offset.y, offset.z]) as Shape3D,
+    })),
+    biscuitHeights,
+  };
 };
 
 export const baseplateOf = (drawer: Drawer) =>
@@ -134,17 +201,33 @@ export const baseplateOf = (drawer: Drawer) =>
     | (Item & Baseplate)
     | undefined;
 
-// One printable part per baseplate piece, in the drawer frame.
-const baseplatePartsOf = (drawer: Drawer): ReplicadModelData[] => {
+// One printable part per baseplate piece, in the drawer frame, plus the
+// number of dovetail clips its seams need.
+const baseplatePartsOf = (drawer: Drawer): { parts: NamedPart[]; clips: number } => {
   const baseplate = baseplateOf(drawer);
-  if (!baseplate) return [];
+  if (!baseplate) return { parts: [], clips: 0 };
   const layout = baseplateLayoutOf(drawer.params, baseplate.params);
-  return layout.pieces.map((piece) => drawBaseplatePiece(piece, drawer.params));
+  const clips = clipsEnabled(baseplate.params) ? clipPositionsOf(layout, drawer.params) : [];
+  return {
+    parts: layout.pieces.map((piece) => ({
+      name: baseplatePartName(piece.index, layout.pieces.length),
+      model: drawBaseplatePiece(piece, drawer.params, clips),
+    })),
+    clips: clips.length,
+  };
 };
 
-// Renders the first drawer of the data: the editor passes only the drawer
-// being viewed.
-export const processModelData = (data: ModelData): ReplicadModelData[] => {
+// Loose joint pieces, laid out flat in a row in front of the drawer.
+const rowOf = (shapes: Shape3D[], y: number, pitch: number): Shape3D => {
+  const start = (-(shapes.length - 1) * pitch) / 2;
+  return makeCompound(
+    shapes.map((it, index) => it.translate([start + index * pitch, y, 0]) as Shape3D)
+  ) as Shape3D;
+};
+
+// Every printable part of the first drawer of the data, named: the editor
+// passes only the drawer being viewed.
+export const namedPartsOf = (data: ModelData): NamedPart[] => {
   if (!data.items || data.items.length <= 0) {
     throw new Error("Add a drawer to the project first.");
   }
@@ -154,8 +237,29 @@ export const processModelData = (data: ModelData): ReplicadModelData[] => {
   if (organizers.length == 0 && !baseplateOf(drawer)) {
     throw new Error("Add an organizer or a baseplate to the drawer first.");
   }
-  return [
-    ...baseplatePartsOf(drawer),
-    ...organizers.flatMap((it) => organizerPartsOf(drawer, it)),
-  ];
+  const { gridSize, yCount, drawerLength = 0 } = drawer.params;
+  const front = -Math.max(drawerLength, yCount * gridSize + 2 * drawerMarginOf(drawer.params).y) / 2;
+  let rowY = front - 15;
+  const baseplate = baseplatePartsOf(drawer);
+  const parts: NamedPart[] = [...baseplate.parts];
+  const joints: NamedPart[] = [];
+  if (baseplate.clips > 0) {
+    const fit = baseplateOf(drawer)?.params.clipFit ?? CLIP.defaultFit;
+    const clips = Array.from({ length: baseplate.clips }, () => drawClip(fit));
+    joints.push({ name: "baseplate-clips", model: rowOf(clips, rowY, 14) });
+    rowY -= 12;
+  }
+  organizers.forEach((organizer) => {
+    const result = organizerPartsOf(drawer, organizer);
+    parts.push(...result.parts);
+    if (result.biscuitHeights.length > 0) {
+      const biscuits = result.biscuitHeights.map((height) => drawBiscuit(height));
+      joints.push({ name: `${organizer.name}-biscuits`, model: rowOf(biscuits, rowY, BISCUIT.length + 6) });
+      rowY -= BISCUIT.maxHeight + 6;
+    }
+  });
+  return [...parts, ...joints];
 };
+
+export const processModelData = (data: ModelData): ReplicadModelData[] =>
+  namedPartsOf(data).map((it) => it.model);

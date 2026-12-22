@@ -19,6 +19,7 @@ import ContourPoints, {
 import { useSearchParams } from "next/navigation";
 import SavedFile from "@/lib/SavedFile";
 import { ToolZones } from "@/lib/data/contour/ToolZones";
+import { MeasuredTool } from "@/lib/data/contour/MeasuredTool";
 import { paperDimensionsOfDetailsContext } from "@/lib/opencv/PaperSettings";
 
 const DetailsContext = createContext<any>(null);
@@ -29,7 +30,10 @@ type Props = {
 
 export type Context = {
   id?: number;
-  imageFile: number;
+  // Absent for a measured tool (no photo).
+  imageFile?: number;
+  // Set for a tool made from typed-in sizes instead of a photo.
+  measured?: MeasuredTool;
   details: Details;
   contours: ContourOutline[];
   settings: Settings;
@@ -77,9 +81,9 @@ const DetailsProvider = ({ children }: Props) => {
       const id = Number.parseInt(urlId);
       if (detailsContext?.id != id) {
         getByID(id).then((dbModel: Context) => {
-          if (!dbModel) setDetailsLoaded(true);
-          if (dbModel) {
-            getFileById(dbModel.imageFile).then((savedFile?: SavedFile) => {
+          if (!dbModel || dbModel.imageFile === undefined) setDetailsLoaded(true);
+          if (dbModel && dbModel.imageFile !== undefined) {
+            getFileById(dbModel.imageFile!).then((savedFile?: SavedFile) => {
               if (!savedFile?.blob) {
                 console.warn(`Contour ${id} has no saved image (file ${dbModel.imageFile}); not loading it.`);
                 setDetailsLoaded(true);

@@ -19,6 +19,9 @@ import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 import { drawerOfItem } from "@/components/editor/ActiveDrawer";
 import { useEditorContext } from "@/components/editor/EditorContext";
 
+import { clipPositionsOf, clipsEnabled } from "@/lib/replicad/model/item/baseplate/BaseplateJoints";
+import { CLIP } from "@/lib/replicad/draw/Joints";
+
 type Props = {
   dictionary: Dictionary;
   item: Item & Baseplate;
@@ -60,6 +63,7 @@ const BaseplateEdit = ({ item }: Props) => {
   };
 
   const tooBig = layout.pieces.filter((it) => !it.fits);
+  const clips = clipPositionsOf(layout, drawer.params);
   const columns = layout.xBounds.length - 1;
   const rows = layout.yBounds.length - 1;
 
@@ -109,6 +113,37 @@ const BaseplateEdit = ({ item }: Props) => {
           )}
         </p>
       </div>
+      {layout.pieces.length > 1 && (
+        <div className="span-all flex flex-col gap-1" id="baseplate-clips">
+          <CheckboxField
+            value={clipsEnabled(params)}
+            onChange={(event) => update({ clips: event.target.checked })}
+            label="Dovetail clips across the seams"
+            name="baseplateClips"
+          ></CheckboxField>
+          {clipsEnabled(params) && (
+            <>
+              <EditField
+                className="w-full"
+                value={params.clipFit ?? CLIP.defaultFit}
+                onChange={(event) => {
+                  const value = Number.parseFloat(event.target.value);
+                  if (Number.isFinite(value) && value >= -0.2 && value <= 0.4) update({ clipFit: value });
+                }}
+                label="Clip fit (mm a side)"
+                name="baseplateClipFit"
+                numberRange={{ min: -0.2, max: 0.4, step: 0.01 }}
+                tooltip="Gap on each side of the clip; below 0 is a press fit"
+              ></EditField>
+              <p id="baseplate-clips-summary" className="text-xs opacity-70">
+                {clips.length > 0
+                  ? `${clips.length} clip${clips.length > 1 ? "s" : ""}, pressed in from below where a seam crosses a cell wall. They export as one extra part, "baseplate-clips". The default fit (−0.02 mm, slightly oversized) came from a test print; if they are too tight or loose on your printer, change it in 0.02 mm steps.`
+                  : "No seam crosses a cell wall (every piece is one cell wide along its seams), so there is no room for clips."}
+              </p>
+            </>
+          )}
+        </div>
+      )}
       <div id="baseplate-summary" className="span-all text-xs">
         <p className={tooBig.length > 0 ? "text-red" : "opacity-80"}>
           {layout.pieces.length == 1

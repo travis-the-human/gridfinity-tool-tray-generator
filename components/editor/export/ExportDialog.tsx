@@ -106,7 +106,7 @@ const ExportDialog = () => {
           <>
             <p id="export-summary" className="text-sm">
               {partCount} printable part{partCount == 1 ? "" : "s"}: every
-              organizer, split piece and baseplate piece.
+              organizer, split piece and baseplate piece, plus the clips and biscuits that join split pieces.
             </p>
             <fieldset className="flex flex-col gap-1 text-sm">
               <label className="flex flex-row items-center gap-2">

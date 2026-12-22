@@ -34,7 +34,10 @@ type Props = {
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
-const normalisedAngle = (angle: number) => round1((((angle % 180) + 180) % 180));
+const normalisedAngle = (angle: number) => {
+  const rounded = round1(((angle % 180) + 180) % 180);
+  return rounded >= 180 ? 0 : rounded;
+};
 
 // Smallest standard organizer height (in 7 mm units, solid fill, default
 // floor) whose pockets can be this deep.

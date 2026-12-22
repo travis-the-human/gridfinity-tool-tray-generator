@@ -85,6 +85,10 @@ A tool can have a different pocket depth along its length, for example a deep po
 
 Click **Save tool**. The tool is listed on the <Link href="/contours">Tools</Link> page, ready to use in any organizer; its **Depths** button brings this step back. Repeat for each tool.
 
+### Easier to measure than to trace?
+
+Some tools are hard to trace, for example ones that stand on edge in their pocket. On the <Link href="/contours">Tools</Link> page, click **Add measured tool** and enter the pocket's **length**, **width** and **corner radius** (0 for square corners) and its **depth**. **Next: pocket depths** takes you to step 1.7, as for a traced tool. The tool is then used like any other; **Open** on the Tools page changes its sizes.
+
 <Figure src="/guide-images/p1-tools.jpg" alt="The Tools page listing the saved pliers outline" />
 
 ## <span id="process-2">2. Lay out your drawer</span>
@@ -107,6 +111,8 @@ On the <Link href="/">home page</Link> click **Create project** (or **Add drawer
 
 With the drawer selected, open **Actions** and choose **Add baseplate**. The baseplate covers the whole grid and, if you like, fills the gap to the drawer walls. It is split automatically into pieces that fit your printer bed: set your bed size in the baseplate settings.
 
+Split pieces are held together by **dovetail clips**: small bowtie-shaped clips pressed into sockets on the underside wherever a seam crosses a cell wall (up to two per seam). They export as one extra part, *baseplate-clips*, printed solid. The default **Clip fit** (−0.02 mm a side, a slight press fit) came from a test print; if the clips are too tight or loose on your printer, change it in 0.02 mm steps. They are meant to keep the pieces lined up, not to carry load.
+
 <Figure src="/guide-images/p2-baseplate.jpg" alt="The drawer with a baseplate split into six pieces for the printer bed" />
 
 ### 2.4 Create your organizer
@@ -114,6 +120,8 @@ With the drawer selected, open **Actions** and choose **Add baseplate**. The bas
 With the drawer selected, choose **Actions → Add organizer**. Set its size in cells and its height. Name it with **Actions → Rename** (or F2). Drag it in the view to move it on the grid.
 
 <Figure src="/guide-images/p2-organizer.jpg" alt="A 2 × 5 organizer on the drawer grid" />
+
+If an organizer is too big for your printer, choose **Actions → Split** and click the grid lines where it should be cut (or let the printer bed decide). Two **biscuits** per split line join the pieces: separate flat pieces with a crush rib, pressed into slots in both halves. They go where no tool pocket comes within 1 mm, so a crowded seam may get fewer, and export as one extra part, *ORGANIZER-biscuits*. Empty (hollow) bins can't be split.
 
 Need a plain bin for loose parts instead? Choose **Actions → Add empty bin**. It's a traditional hollow Gridfinity bin with no cutouts. Set **Compartments X** and **Y** to split it with dividers. You can switch any organizer between *Solid* and *Hollow* with its **Type** setting.
 
@@ -145,13 +153,13 @@ Drag organizers to arrange them in the drawer, and repeat steps 2.4 to 2.6 until
 
 Click **Export project** at the top of the editor to export everything in the project, or select a drawer, organizer or baseplate and choose **Actions → Export…** to export just that (and everything in it). Choose:
 
-- **STL** for your slicer: you get a zip file with one file per printable part, named by drawer and part (organizers, split pieces and baseplate pieces).
+- **STL** for your slicer: you get a zip file with one file per printable part, named by drawer and part (organizers, split pieces, baseplate pieces, and the clips and biscuits that join split pieces).
 - **STEP** for CAD programs: one file per part, or tick *Everything in one STEP file* to get the whole project or drawer as one file, each part a separate body.
 
 <Figure src="/guide-images/p2-export.jpg" alt="The Export dialog for the whole project: 8 printable parts, STL or STEP" />
 
 <Figure src="/guide-images/p2-actions-export.jpg" alt="Actions menu of a bin with the Export… item" />
 
-Print the baseplate pieces and bins upright, as they are; they need no supports. **Render** shows the finished models in 3D before you export.
+Print the baseplate pieces and bins upright, as they are; they need no supports. Print clips and biscuits solid (100% infill), lying flat as exported, with the biscuits' rib facing up. **Render** shows the finished models in 3D before you export.
 
 </div>

@@ -116,7 +116,8 @@ export const toolAxisOf = (rings: Point[][]): number => {
     if (sxx == 0) break;
     angle += (Math.atan(sxy / sxx) * 180) / Math.PI;
   }
-  return Math.round(normalised(angle) * 10) / 10;
+  const rounded = Math.round(normalised(angle) * 10) / 10;
+  return rounded >= 180 ? 0 : rounded;
 };
 
 // Where the outline's width changes most sharply (handle to shaft), as a

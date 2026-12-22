@@ -12,7 +12,6 @@ import { useModelContext } from "@/components/editor/ModelContext";
 import exportNameOf from "@/lib/utils/ExportName";
 import downloadModelBlobs from "@/lib/export/ModelBlobs";
 import { useActiveDrawer } from "../../ActiveDrawer";
-import { partNamesOf } from "@/lib/replicad/PartNames";
 
 type Props = {
   dictionary: Dictionary;
@@ -34,8 +33,8 @@ const ResultToolbar = ({ dictionary }: Props) => {
   const onStlDownload = useCallback(() => {
     setIsLoading(true);
     api?.downloadStl(modelData).then(
-      (blobs) => {
-        downloadModelBlobs(blobs, getExportName(), "stl", partNamesOf(modelData))
+      (files) => {
+        downloadModelBlobs(files.map((it) => it.blob), getExportName(), "stl", files.map((it) => it.name))
         setIsLoading(false);
       },
       (error) => {
@@ -48,8 +47,8 @@ const ResultToolbar = ({ dictionary }: Props) => {
   const onStepDownload = useCallback(() => {
     setIsLoading(true);
     api?.downloadStep(modelData).then(
-      (blobs) => {
-        downloadModelBlobs(blobs, getExportName(), "step", partNamesOf(modelData))
+      (files) => {
+        downloadModelBlobs(files.map((it) => it.blob), getExportName(), "step", files.map((it) => it.name))
         setIsLoading(false);
       },
       (error) => {

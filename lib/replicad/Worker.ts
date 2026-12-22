@@ -1,6 +1,6 @@
 import ModelData from "./model/ModelData";
 import * as Comlink from "comlink";
-import { processModelData as processData } from "./ModelProcessor";
+import { namedPartsOf, NamedPart } from "./ModelProcessor";
 import Item from "./model/Item";
 import ItemType from "./model/ItemType";
 import ReplicadModelData from "./draw/ReplicadModelData";
@@ -66,7 +66,7 @@ const processPocketPreview = async (item: Item & Contour) => {
 
 type ResultCache = {
   key: string | undefined;
-  modelPromise: Promise<ReplicadModelData[]> | undefined;
+  modelPromise: Promise<NamedPart[]> | undefined;
 };
 
 const cachedResult: ResultCache = {
@@ -76,14 +76,18 @@ const cachedResult: ResultCache = {
 
 const replicadModelDataOf = (
   modelData: ModelData
-): Promise<ReplicadModelData[]> => {
+): Promise<NamedPart[]> => {
   const key = JSON.stringify(modelData);
-  let result: Promise<ReplicadModelData[]>;
+  let result: Promise<NamedPart[]>;
   if (key == cachedResult.key && cachedResult.modelPromise) {
     result = cachedResult.modelPromise;
   } else {
-    result = new Promise<ReplicadModelData[]>(async (resolve) => {
-      resolve(processData(modelData));
+    result = new Promise<NamedPart[]>(async (resolve, reject) => {
+      try {
+        resolve(namedPartsOf(modelData));
+      } catch (e) {
+        reject(e);
+      }
     });
     cachedResult.key = key;
     cachedResult.modelPromise = result;
@@ -95,19 +99,19 @@ const processModelData = async (modelData: ModelData) => {
   await waitForInitialization();
   console.debug("Processing modelData", modelData);
   const result = await replicadModelDataOf(modelData);
-  return asResult(result);
+  return asResult(result.map((it) => it.model));
 };
 
 const downloadStl = async (modelData: ModelData) => {
   await waitForInitialization();
   const result = await replicadModelDataOf(modelData);
-  return result.map((it) => it.blobSTL({ binary: true }));
+  return result.map((it) => ({ name: it.name, blob: it.model.blobSTL({ binary: true }) }));
 };
 
 const downloadStep = async (modelData: ModelData) => {
   await waitForInitialization();
   const result = await replicadModelDataOf(modelData);
-  return result.map((it) => it.blobSTEP());
+  return result.map((it) => ({ name: it.name, blob: it.model.blobSTEP() }));
 };
 
 export type ExportedFile = { name: string; blob: Blob };
@@ -133,9 +137,9 @@ const exportParts = async (
   const bodies: { shape: Shape3D; name: string }[] = [];
   let offsetX = 0;
   for (const job of jobs) {
-    const parts = processData(job.data);
-    parts.forEach((part, index) => {
-      const name = `${job.drawerName} - ${job.partNames[index] ?? `part ${index + 1}`}`;
+    const parts = namedPartsOf(job.data);
+    parts.forEach(({ name: partName, model: part }) => {
+      const name = `${job.drawerName} - ${partName}`;
       if (singleFile) {
         bodies.push({ shape: (part as Shape3D).translate([offsetX, 0, 0]) as Shape3D, name });
       } else {
