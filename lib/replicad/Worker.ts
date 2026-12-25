@@ -9,6 +9,7 @@ import { v4 as randomUUID } from "uuid";
 import { waitForInitialization } from "./WorkerInitialization";
 import ReplicadResult from "./WorkerResult";
 import { exportSTEP, makeBox, Shape3D, WrappingObj } from "replicad";
+import * as Replicad from "replicad";
 import Contour from "./model/item/contour/Contour";
 import { drawCutout } from "./draw/Cutout";
 import { defaultCutoutParams } from "./model/item/contour/CutoutParams";
@@ -195,5 +196,11 @@ const exportParts = async (
   }
   return files;
 };
+
+// replicad is shared with the main bundle, and webpack's per-runtime export
+// pruning has dropped functions the worker reaches through other modules
+// (WrappingObj, makeCompound), failing only in production builds. Using the
+// whole namespace here keeps every export.
+(self as unknown as { replicadExports: number }).replicadExports = Object.keys(Replicad).length;
 
 Comlink.expose({ processModelData, processItem, processPocketPreview, downloadStl, downloadStep, exportParts });
