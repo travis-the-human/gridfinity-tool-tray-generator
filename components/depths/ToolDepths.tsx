@@ -1,5 +1,8 @@
 "use client";
 
+import { useLengthUnit } from "@/lib/units/LengthUnit";
+import UnitToggle from "../fields/UnitToggle";
+
 import { Dictionary } from "@/app/dictionaries";
 import { Context } from "@/context/DetailsContext";
 import useNavigationHistory from "@/context/NavigationHistory";
@@ -81,6 +84,8 @@ const ToolDepths = ({ dictionary }: Props) => {
   const { getByID, update } = useIndexedDB("details");
   const { getHistory, clearHistory } = useNavigationHistory();
   const [record, setRecord] = useState<Context>();
+  const length = useLengthUnit();
+  const depthNudge = length.unit == "in" ? 25.4 / 16 : 1;
   const [missing, setMissing] = useState(false);
   const [zones, setZones] = useState<ToolZones>();
   const [saving, setSaving] = useState(false);
@@ -282,7 +287,9 @@ const ToolDepths = ({ dictionary }: Props) => {
         </section>
 
         <section className="border border-black/30 dark:border-white/30 rounded-xl p-3">
-          <h2 className="font-semibold mb-2">Zones</h2>
+          <h2 className="font-semibold mb-2 flex flex-row items-center gap-2">
+            Zones <UnitToggle className="font-normal"></UnitToggle>
+          </h2>
           <ol id="zone-list" className="flex flex-col gap-2">
             {zones.depths.map((depth, index) => (
               <li key={index} className="zone-row flex flex-row items-center gap-2">
@@ -291,19 +298,19 @@ const ToolDepths = ({ dictionary }: Props) => {
                   style={{ background: ZONE_COLORS[index % ZONE_COLORS.length] }}
                 ></span>
                 <span className="w-16 text-sm">Zone {index + 1}</span>
-                <Button className="h-8 w-8 py-0" size="medium" style="secondary" onClick={() => setDepth(index, depth - 1)}>
+                <Button className="h-8 w-8 py-0" size="medium" style="secondary" onClick={() => setDepth(index, Math.round((depth - depthNudge) * 1000) / 1000)}>
                   −
                 </Button>
                 <input
                   className="zone-depth-input w-20 h-8 rounded-md border border-black/40 dark:border-white/40 bg-transparent px-2 text-right"
                   type="number"
-                  step={0.1}
-                  min={0.5}
-                  value={depth}
-                  onChange={(event) => setDepth(index, parseFloat(event.target.value))}
+                  step={length.step(0.1)}
+                  min={0}
+                  value={length.toUnit(depth)}
+                  onChange={(event) => setDepth(index, length.fromUnit(parseFloat(event.target.value)))}
                 ></input>
-                <span className="text-sm">mm</span>
-                <Button className="h-8 w-8 py-0" size="medium" style="secondary" onClick={() => setDepth(index, depth + 1)}>
+                <span className="text-sm">{length.unit}</span>
+                <Button className="h-8 w-8 py-0" size="medium" style="secondary" onClick={() => setDepth(index, Math.round((depth + depthNudge) * 1000) / 1000)}>
                   +
                 </Button>
               </li>
@@ -311,7 +318,7 @@ const ToolDepths = ({ dictionary }: Props) => {
           </ol>
           {zones.splits.length > 0 && (
             <div className="mt-3">
-              <h3 className="text-sm font-semibold mb-1">Split lines (mm from the {zones.flipped ? "far" : "near"} end)</h3>
+              <h3 className="text-sm font-semibold mb-1">Split lines ({length.unit} from the {zones.flipped ? "far" : "near"} end)</h3>
               <ul className="flex flex-col gap-1">
                 {zones.splits.map((split, index) => {
                   const fromEnd = zones.flipped ? range.max - split : split - range.min;
@@ -321,15 +328,17 @@ const ToolDepths = ({ dictionary }: Props) => {
                       <input
                         className="split-input w-20 h-8 rounded-md border border-black/40 dark:border-white/40 bg-transparent px-2 text-right"
                         type="number"
-                        step={0.5}
-                        value={round1(fromEnd)}
+                        step={length.step(0.5)}
+                        value={length.unit == "in" ? length.toUnit(fromEnd) : round1(fromEnd)}
                         onChange={(event) => {
-                          const value = parseFloat(event.target.value);
+                          const value = length.fromUnit(parseFloat(event.target.value));
                           if (!Number.isFinite(value)) return;
                           setSplit(index, zones.flipped ? range.max - value : range.min + value);
                         }}
                       ></input>
-                      <span>of {round1(range.length)} mm</span>
+                      <span>
+                        of {length.unit == "in" ? length.toUnit(range.length) : round1(range.length)} {length.unit}
+                      </span>
                       <button
                         className="remove-split ml-auto underline opacity-80"
                         type="button"

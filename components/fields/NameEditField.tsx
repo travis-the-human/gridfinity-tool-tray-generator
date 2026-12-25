@@ -50,8 +50,8 @@ const ModelName = ({
             : "text-center p-2 flex flex-col xl:flex-row mb-2 mt-2 max-w-64 xl:max-w-full mx-auto"
         }
       >
-        <span className={compact ? "opacity-60" : "xl:ml-auto"}>{title}</span>
-        <span className="px-1 hidden xl:block">-</span>
+        {title && <span className={compact ? "opacity-60" : "xl:ml-auto"}>{title}</span>}
+        {title && <span className="px-1 hidden xl:block">-</span>}
         {isEditing ? (
           <InputField
             className="ml-2 mr-auto"

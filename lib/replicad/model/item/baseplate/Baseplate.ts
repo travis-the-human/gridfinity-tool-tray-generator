@@ -29,6 +29,8 @@ export type BaseplateParams = {
   clips?: boolean;
   // Clip fit, mm on each side; negative is a press fit (default -0.02).
   clipFit?: number;
+  // Filament colour (hex) for the editor and colour-aware exports.
+  color?: string;
 };
 
 // The Gridfinity baseplate for the whole drawer. There is at most one per

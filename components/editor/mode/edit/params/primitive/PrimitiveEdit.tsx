@@ -17,7 +17,6 @@ import BoxEdit from "./BoxEdit";
 import CylinderEdit from "./CylinderEdit";
 import TransformEdit from "../TransformEdit";
 import Item from "@/lib/replicad/model/Item";
-import BooleanOperationEdit from "../BooleanOperationEdit";
 import Primitive from "@/lib/replicad/model/item/Primitive";
 import PrimitiveType, {
   primitiveTypeOptionsFor,
@@ -119,11 +118,6 @@ const PrimitiveEdit = ({ dictionary, item }: Props) => {
 
   return (
     <>
-      <BooleanOperationEdit
-        dictionary={dictionary}
-        item={item}
-        onItemChange={onItemChange}
-      ></BooleanOperationEdit>
       <SelectField
         label="Primitive Type"
         name={"primitive-type"}

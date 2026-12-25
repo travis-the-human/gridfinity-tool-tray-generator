@@ -8,6 +8,8 @@ import { SplitModification } from "./model/item/gridfinity/SplitModification";
 import { baseplateLayoutOf } from "./model/item/baseplate/BaseplateLayout";
 import { organizersOf } from "./model/item/drawer/DrawerLayout";
 import { clipPositionsOf, clipsEnabled } from "./model/item/baseplate/BaseplateJoints";
+import { TextStyle, textStyleOf } from "./model/item/TextItem";
+import { DEFAULT_PART_COLOR } from "@/lib/data/FilamentColors";
 
 export const baseplatePartName = (index: number, count: number) =>
   count == 1 ? "baseplate" : `baseplate-${index + 1}-of-${count}`;
@@ -42,6 +44,18 @@ export const partNamesOf = (data: ModelData): string[] => {
           | undefined);
     const pieces = split && split.cuts.length > 0 ? split.cuts.length + 1 : 1;
     for (let i = 0; i < pieces; i++) names.push(organizerPartName(organizer, i, pieces));
+    const color = (organizer.params.color ?? DEFAULT_PART_COLOR).toLowerCase();
+    const separateText = (organizer.items ?? []).filter((it) => {
+      if (it.type != ItemType.Text) return false;
+      const style = textStyleOf(it as any);
+      return (
+        style == TextStyle.EMBEDDED ||
+        (style == TextStyle.RAISED && (it as any).color && (it as any).color.toLowerCase() != color)
+      );
+    });
+    separateText.forEach((_, i) =>
+      names.push(`${organizer.name}-text${separateText.length > 1 ? `-${i + 1}` : ""}`)
+    );
     if (pieces > 1 && split?.biscuits !== false) joints.push(`${organizer.name}-biscuits`);
   });
   return [...names, ...joints];

@@ -1,5 +1,8 @@
 "use client";
 
+import ColorSwatches from "@/components/fields/ColorSwatches";
+import { DEFAULT_PART_COLOR } from "@/lib/data/FilamentColors";
+
 import { Dictionary } from "@/app/dictionaries";
 import CheckboxField from "@/components/fields/CheckboxField";
 import SelectField from "@/components/fields/SelectField";
@@ -183,6 +186,13 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
 
   return (
     <>
+      <div style={{ gridColumn: "span 2" }}>
+        <ColorSwatches
+          id="organizer-color"
+          value={params.color ?? DEFAULT_PART_COLOR}
+          onChange={(color) => onParamsChange({ ...params, color })}
+        ></ColorSwatches>
+      </div>
       {drawer && (
         <p id="organizer-position" className="text-xs opacity-80 self-center">
           Column {cell.x + 1}, row {cell.y + 1} of {drawer.params.xCount} ×{" "}

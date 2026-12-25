@@ -3,7 +3,10 @@ import ItemType from "./model/ItemType";
 import ModelData from "./model/ModelData";
 import Item from "./model/Item";
 import ReplicadModelData from "./draw/ReplicadModelData";
-import { drawItem } from "./draw/Draw";
+import { drawItem, textSolidOf } from "./draw/Draw";
+import TextItem, { TextStyle, textStyleOf } from "./model/item/TextItem";
+import { DEFAULT_PART_COLOR, contrastingColorOf } from "@/lib/data/FilamentColors";
+import { zeroPoint } from "@/lib/Point3D";
 import rotateModel from "./transform/RotateModel";
 import translateModel from "./transform/TranslateModel";
 import processBooleanOperation from "./transform/BooleanOperation";
@@ -47,7 +50,7 @@ const modelOf = (item: Item): ReplicadModelData | undefined => {
       return;
     }
   } else if (item.type == ItemType.Gridfinity) {
-    model = organizerModelOf(item);
+    model = organizerModelOf(item).model;
   } else {
     model = drawItem(item);
   }
@@ -74,41 +77,63 @@ const processItems = (items: Item[]) => {
   return base;
 };
 
-// The bin with every child applied in order (cutouts cut, raised items
-// fused), in the organizer's own frame.
+type TextBody = { shape: Shape3D; color: string };
+
+// Text placed on the organizer's top face (organizer frame).
+const placedText = (child: Item, z0: number, z1: number, top: number): Shape3D => {
+  const solid = textSolidOf(child as any, z0, z1);
+  const placed = { ...child, translation: { ...(child.translation ?? zeroPoint()), z: top } };
+  return translateModel(rotateModel(solid, placed), placed) as Shape3D;
+};
+
+// The bin with every child applied in order (cutouts cut, text raised,
+// engraved or embedded), in the organizer's own frame, plus the text that
+// prints in another colour as separate bodies.
 //
 // Nothing cuts deeper than the floor: every cutting tool is trimmed so at
 // least the organizer's wall thickness of floor stays under it.
-const organizerModelOf = (organizer: Organizer): ReplicadModelData => {
+const organizerModelOf = (organizer: Organizer): { model: ReplicadModelData; textBodies: TextBody[] } => {
   let result = drawItem(organizer) as Shape3D;
+  const textBodies: TextBody[] = [];
+  const color = organizer.params.color ?? DEFAULT_PART_COLOR;
   const floor = Math.max(0, organizer.params.wallThickness ?? 0);
+  const top = organizerTopOf(organizer);
   const keepFloor = (tool: Shape3D): Shape3D => {
     const [[, , zMin]] = tool.boundingBox.bounds;
     if (zMin >= floor - 1e-6) return tool;
-    const top = organizerTopOf(organizer) + 1000;
     const span = 10000;
-    return tool.intersect(makeBox([-span, -span, floor], [span, span, top])) as Shape3D;
+    return tool.intersect(makeBox([-span, -span, floor], [span, span, top + 1000])) as Shape3D;
   };
   (organizer.items ?? []).forEach((child) => {
-    const model = modelOf(child);
-    const cuts =
-      child.booleanOperation == undefined ||
-      child.booleanOperation == BooleanOperation.CUT;
-    if (model) {
-      result = processBooleanOperation(
-        result,
-        cuts ? keepFloor(model as Shape3D) : (model as Shape3D),
-        child.booleanOperation
-      ) as Shape3D;
+    if (child.type == ItemType.Text) {
+      const text = child as Item & TextItem;
+      const depth = Math.max(0.1, text.height);
+      const style = textStyleOf(text);
+      const textColor = text.color ?? (style == TextStyle.EMBEDDED ? contrastingColorOf(color) : color);
+      if (style == TextStyle.RAISED) {
+        const body = placedText(text, 0, depth, top);
+        if (textColor.toLowerCase() == color.toLowerCase()) result = result.fuse(body) as Shape3D;
+        else textBodies.push({ shape: body, color: textColor });
+      } else {
+        result = result.cut(keepFloor(placedText(text, -depth, 1, top))) as Shape3D;
+        if (style == TextStyle.EMBEDDED) {
+          textBodies.push({ shape: placedText(text, -depth, 0, top), color: textColor });
+        }
+      }
+      return;
     }
-    if (child.type == ItemType.Contour && child.cutout && cuts) {
+    const model = modelOf(child);
+    if (model) {
+      result = processBooleanOperation(result, keepFloor(model as Shape3D), BooleanOperation.CUT) as Shape3D;
+    }
+    if (child.type == ItemType.Contour && child.cutout) {
       drawFingerHoles(child.height, child.cutout, child.zones).forEach((hole) => {
         const placed = translateModel(rotateModel(hole, child), child) as Shape3D;
         result = result.cut(keepFloor(placed)) as Shape3D;
       });
     }
   });
-  return result;
+  return { model: result, textBodies };
 };
 
 export const splitOf = (organizer: Organizer) =>
@@ -118,7 +143,17 @@ export const splitOf = (organizer: Organizer) =>
         (it) => it.type == ItemType.GridfinitySplit
       ) as (Item & SplitModification) | undefined);
 
-export type NamedPart = { name: string; model: ReplicadModelData };
+export type PartKind = "baseplate" | "organizer" | "joint" | "text";
+
+// One printable part. `attachTo` names the part a separate-colour body
+// (text) belongs with, so colour-aware exports keep them together.
+export type NamedPart = {
+  name: string;
+  model: ReplicadModelData;
+  color: string;
+  kind: PartKind;
+  attachTo?: string;
+};
 
 type BiscuitSlot = { x: number; y: number; alongX: boolean; height: number };
 
@@ -169,12 +204,15 @@ const biscuitSlotsOf = (model: Shape3D, organizer: Organizer, cut: SplitCut): Bi
 };
 
 // One printable part per organizer, or per split piece, placed where the
-// organizer sits on the drawer, plus the biscuits that join split pieces.
+// organizer sits on the drawer, plus text bodies in another colour and the
+// biscuits that join split pieces.
 const organizerPartsOf = (
   drawer: Drawer,
   organizer: Organizer
 ): { parts: NamedPart[]; biscuitHeights: number[] } => {
-  let model = organizerModelOf(organizer) as Shape3D;
+  const built = organizerModelOf(organizer);
+  let model = built.model as Shape3D;
+  const color = organizer.params.color ?? DEFAULT_PART_COLOR;
   const split = splitOf(organizer);
   const cuts = split?.cuts ?? [];
   const biscuitHeights: number[] = [];
@@ -185,13 +223,37 @@ const organizerPartsOf = (
       biscuitHeights.push(slot.height);
     });
   }
-  const pieces = cuts.length > 0 ? cutModel(model, cuts, organizer.params) : [model];
+  const pieces = (cuts.length > 0 ? cutModel(model, cuts, organizer.params) : [model]) as Shape3D[];
   const offset = organizerOffsetOf(drawer.params, organizer);
+  const names = pieces.map((_, index) => organizerPartName(organizer, index, pieces.length));
+  // Each text body goes with the piece that holds its middle.
+  const pieceOf = (body: Shape3D) => {
+    const [[x0, y0], [x1, y1]] = body.boundingBox.bounds;
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    const index = pieces.findIndex((piece) => {
+      const [[a0, b0], [a1, b1]] = piece.boundingBox.bounds;
+      return cx >= a0 && cx <= a1 && cy >= b0 && cy <= b1;
+    });
+    return names[Math.max(0, index)];
+  };
+  const textParts: NamedPart[] = built.textBodies.map((body, index) => ({
+    name: `${organizer.name}-text${built.textBodies.length > 1 ? `-${index + 1}` : ""}`,
+    attachTo: pieceOf(body.shape),
+    color: body.color,
+    kind: "text",
+    model: body.shape.translate([offset.x, offset.y, offset.z]) as Shape3D,
+  }));
   return {
-    parts: pieces.map((it, index) => ({
-      name: organizerPartName(organizer, index, pieces.length),
-      model: (it as Shape3D).translate([offset.x, offset.y, offset.z]) as Shape3D,
-    })),
+    parts: [
+      ...pieces.map((it, index) => ({
+        name: names[index],
+        color,
+        kind: "organizer" as PartKind,
+        model: it.translate([offset.x, offset.y, offset.z]) as Shape3D,
+      })),
+      ...textParts,
+    ],
     biscuitHeights,
   };
 };
@@ -212,6 +274,8 @@ const baseplatePartsOf = (drawer: Drawer): { parts: NamedPart[]; clips: number }
     parts: layout.pieces.map((piece) => ({
       name: baseplatePartName(piece.index, layout.pieces.length),
       model: drawBaseplatePiece(piece, drawer.params, clips),
+      color: baseplate.params.color ?? DEFAULT_PART_COLOR,
+      kind: "baseplate" as PartKind,
     })),
     clips: clips.length,
   };
@@ -246,7 +310,12 @@ export const namedPartsOf = (data: ModelData): NamedPart[] => {
   if (baseplate.clips > 0) {
     const fit = baseplateOf(drawer)?.params.clipFit ?? CLIP.defaultFit;
     const clips = Array.from({ length: baseplate.clips }, () => drawClip(fit));
-    joints.push({ name: "baseplate-clips", model: rowOf(clips, rowY, 14) });
+    joints.push({
+      name: "baseplate-clips",
+      model: rowOf(clips, rowY, 14),
+      color: baseplateOf(drawer)?.params.color ?? DEFAULT_PART_COLOR,
+      kind: "joint",
+    });
     rowY -= 12;
   }
   organizers.forEach((organizer) => {
@@ -254,7 +323,12 @@ export const namedPartsOf = (data: ModelData): NamedPart[] => {
     parts.push(...result.parts);
     if (result.biscuitHeights.length > 0) {
       const biscuits = result.biscuitHeights.map((height) => drawBiscuit(height));
-      joints.push({ name: `${organizer.name}-biscuits`, model: rowOf(biscuits, rowY, BISCUIT.length + 6) });
+      joints.push({
+        name: `${organizer.name}-biscuits`,
+        model: rowOf(biscuits, rowY, BISCUIT.length + 6),
+        color: organizer.params.color ?? DEFAULT_PART_COLOR,
+        kind: "joint",
+      });
       rowY -= BISCUIT.maxHeight + 6;
     }
   });

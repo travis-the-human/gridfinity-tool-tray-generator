@@ -13,6 +13,7 @@ import { defaultGridfinityParams } from "./item/gridfinity/GridfinityParams";
 import { zeroPoint } from "@/lib/Point3D";
 import { queryContourList } from "@/lib/data/contour/ContourPoints";
 import { pullPlacementOf } from "./item/contour/FingerPull";
+import { normalizeModelData } from "./Normalize";
 
 type Organizer = Item & Gridfinity;
 
@@ -85,8 +86,12 @@ const withFingerHoles = (item: Item): Item => {
   return result;
 };
 
-export const migrateModelData = (input: ModelData): ModelData => {
-  if (!input?.items) return input;
+export const migrateModelData = (raw: ModelData): ModelData => {
+  if (!raw?.items) return raw;
+  return normalizeModelData(migrateItems(raw));
+};
+
+const migrateItems = (input: ModelData): ModelData => {
   const data = withFingerHolesData(withDrawerType(input));
   if (isProject(data)) {
     return {

@@ -24,7 +24,8 @@ const ExportDialog = () => {
   const { exportRequest, setExportRequest } = useEditorContext();
   const { modelData } = useModelDataContext();
   const { model } = useModelContext();
-  const [format, setFormat] = useState<ExportFormat>("stl");
+  const [format, setFormat] = useState<ExportFormat>("3mf");
+  const [plate, setPlate] = useState<{ width: number; depth: number }>();
   const [singleStep, setSingleStep] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -40,6 +41,15 @@ const ExportDialog = () => {
   }, [exportRequest, modelData]);
 
   if (!exportRequest) return null;
+
+  const defaultPlate = (() => {
+    for (const job of jobs) {
+      const bed = (job.data.items[0] as any)?.items?.find((it: any) => it.type == ItemType.Baseplate)?.params?.bed;
+      if (bed?.width && bed?.depth) return { width: bed.width, depth: bed.depth };
+    }
+    return { width: 256, depth: 256 };
+  })();
+  const plateSize = plate ?? defaultPlate;
 
   const partCount = exportPartCount(jobs);
   const projectName = model.name || "Project";
@@ -69,9 +79,14 @@ const ExportDialog = () => {
     setError(undefined);
     const { api, worker } = newWorkerInstance();
     try {
-      const files = await api.exportParts(jobs, format, single);
+      const files = await api.exportParts(jobs, format, single, {
+        plateWidth: plateSize.width,
+        plateDepth: plateSize.depth,
+        title: projectName,
+      });
       if (files.length == 1) {
-        const name = single ? baseName : exportNameOf(`${projectName} ${files[0].name}`);
+        const name =
+          single || format == "3mf" ? baseName : exportNameOf(`${projectName} ${files[0].name}`);
         downloadFile(files[0].blob, `${name}.${format}`);
       } else {
         const zip = new JsZip();
@@ -106,9 +121,22 @@ const ExportDialog = () => {
           <>
             <p id="export-summary" className="text-sm">
               {partCount} printable part{partCount == 1 ? "" : "s"}: every
-              organizer, split piece and baseplate piece, plus the clips and biscuits that join split pieces.
+              organizer, split piece and baseplate piece, plus the clips and biscuits that join split pieces
+              and any text in its own colour.
             </p>
             <fieldset className="flex flex-col gap-1 text-sm">
+              <label className="flex flex-row items-center gap-2">
+                <input
+                  type="radio"
+                  name="export-format"
+                  id="export-format-3mf"
+                  checked={format == "3mf"}
+                  onChange={() => setFormat("3mf")}
+                />
+                <span>
+                  <b>3MF</b>: one file for Bambu Studio or OrcaSlicer, with colours and build plates
+                </span>
+              </label>
               <label className="flex flex-row items-center gap-2">
                 <input
                   type="radio"
@@ -148,8 +176,52 @@ const ExportDialog = () => {
                 </span>
               </label>
             )}
+            {format == "3mf" && (
+              <div id="export-3mf-options" className="flex flex-col gap-1 text-sm ml-6">
+                <div className="flex flex-row items-center gap-2">
+                  <span>Build plate</span>
+                  <input
+                    id="export-plate-width"
+                    type="number"
+                    min={50}
+                    max={1000}
+                    className="w-20 px-1 border rounded bg-white dark:bg-black"
+                    value={plateSize.width}
+                    onChange={(e) => {
+                      const width = Number.parseFloat(e.target.value);
+                      if (Number.isFinite(width)) setPlate({ ...plateSize, width });
+                    }}
+                  />
+                  <span>×</span>
+                  <input
+                    id="export-plate-depth"
+                    type="number"
+                    min={50}
+                    max={1000}
+                    className="w-20 px-1 border rounded bg-white dark:bg-black"
+                    value={plateSize.depth}
+                    onChange={(e) => {
+                      const depth = Number.parseFloat(e.target.value);
+                      if (Number.isFinite(depth)) setPlate({ ...plateSize, depth });
+                    }}
+                  />
+                  <span>mm</span>
+                </div>
+                <p className="text-xs opacity-70">
+                  Parts are grouped by colour, one colour per plate, and every object is named with
+                  its colour. <b>Bambu Studio</b> asks how to map the colours to your filaments.{" "}
+                  <b>OrcaSlicer</b> puts each colour on its own filament slot (1, 2, …) in the order
+                  of the plates; set each slot to the colour in the object names. Text in another
+                  colour is a second <i>part</i> of its organizer, so the two move together. If
+                  some parts land beside the bed, add plates in the slicer (they fill in a grid) or
+                  use Arrange.
+                </p>
+              </div>
+            )}
             <p className="text-xs opacity-70">
-              {single || partCount == 1
+              {format == "3mf"
+                ? "You'll get one .3mf file."
+                : single || partCount == 1
                 ? "You'll get one file."
                 : `You'll get a zip file with ${partCount} files, named by drawer and part.`}{" "}
               Building the models can take a little while for large projects.

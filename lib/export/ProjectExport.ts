@@ -5,7 +5,9 @@ import Drawer from "../replicad/model/item/drawer/Drawer";
 import { partNamesOf } from "../replicad/PartNames";
 import { forModelData } from "../replicad/model/ForModelData";
 
-export type ExportFormat = "stl" | "step";
+export type ExportFormat = "stl" | "step" | "3mf";
+
+export type ExportOptions = { plateWidth?: number; plateDepth?: number; title?: string };
 
 // One drawer's worth of parts to build, already narrowed to what was chosen.
 export type ExportJob = {

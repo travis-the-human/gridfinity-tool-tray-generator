@@ -2,7 +2,7 @@
 
 import { Dictionary } from "@/app/dictionaries";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 import { DragDropContext, Droppable, DropResult } from "@hello-pangea/dnd";
 import Item from "@/lib/replicad/model/Item";
@@ -13,8 +13,7 @@ import GroupedItem from "./GroupedItem";
 import TreeElementList from "./TreeElementList";
 import ModelData from "@/lib/replicad/model/ModelData";
 import { childItemsOf, modificationsOf } from "@/lib/replicad/model/Children";
-import { useActiveDrawer } from "@/components/editor/ActiveDrawer";
-import DrawerSwitcher from "./DrawerSwitcher";
+import ProjectRow from "./ProjectRow";
 
 type Props = {
   dictionary: Dictionary;
@@ -49,19 +48,30 @@ const nonDraggableIdsOf = (modelData: ModelData) => {
 
 const ItemTree = ({ dictionary }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
-  const { drawer } = useActiveDrawer();
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const toggle = (id: string) =>
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   const groupedItems = useMemo(() => {
     const result: GroupedItem[] = [];
     const processGroup = (items: Item[], groupLevel: number) => {
       let localIndex = 0;
       items.forEach((item) => {
+        const isDrawer = item.type == ItemType.Drawer;
         result.push({
           item: item,
           groupLevel: groupLevel,
           localIndex: localIndex,
+          collapsible: isDrawer,
+          collapsed: isDrawer && collapsed.has(item.id),
         });
         localIndex += 1;
+        if (isDrawer && collapsed.has(item.id)) return;
         const modifications = modificationsOf(item);
         if (modifications) {
           processGroup(modifications, groupLevel + 1);
@@ -72,10 +82,10 @@ const ItemTree = ({ dictionary }: Props) => {
         }
       });
     };
-    // Only the drawer on screen is listed; the switcher above picks it.
-    processGroup(drawer ? [drawer] : [], 0);
+    // Every drawer, under the project row; each can be collapsed.
+    processGroup(modelData.items.filter((it) => it.type == ItemType.Drawer), 1);
     return result;
-  }, [drawer]);
+  }, [modelData, collapsed]);
 
   const nonDraggableIds: string[] = useMemo(() => {
     return nonDraggableIdsOf(modelData);
@@ -182,7 +192,7 @@ const ItemTree = ({ dictionary }: Props) => {
   return (
     <>
       <div className="w-full h-full overflow-y-auto">
-        <DrawerSwitcher></DrawerSwitcher>
+        <ProjectRow dictionary={dictionary}></ProjectRow>
         <DragDropContext onDragEnd={onDragEnd}>
           <Droppable droppableId="item-tree" isCombineEnabled={true}>
             {(provided, snapshot) => (
@@ -190,6 +200,7 @@ const ItemTree = ({ dictionary }: Props) => {
                 <TreeElementList
                   dictionary={dictionary}
                   groupedItems={groupedItems}
+                  onToggle={toggle}
                 ></TreeElementList>
                 {provided.placeholder}
               </ul>

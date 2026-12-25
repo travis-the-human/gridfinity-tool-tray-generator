@@ -52,7 +52,7 @@ const ResultViewer = ({ dictionary }: Props) => {
               edges={meshData.edges}
               wireframe={wireframe}
               opacity={1}
-              color="#5a8296"
+              color={modelResult.colors?.[index] ?? "#5a8296"}
             ></ReplicadMesh>
           );
         })}

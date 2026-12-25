@@ -4,7 +4,6 @@ import { Dictionary } from "@/app/dictionaries";
 import React, { ChangeEvent, useState } from "react";
 import TransformEdit from "../TransformEdit";
 import EditField from "../../../EditField";
-import BooleanOperationEdit from "../BooleanOperationEdit";
 import Item from "@/lib/replicad/model/Item";
 import Contour from "@/lib/replicad/model/item/contour/Contour";
 import CheckboxField from "@/components/fields/CheckboxField";
@@ -85,11 +84,6 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
   return (
     <>
       <h4 className="span-all mt-1 opacity-70">Pocket</h4>
-      <BooleanOperationEdit
-        dictionary={dictionary}
-        item={item}
-        onItemChange={onItemChange}
-      ></BooleanOperationEdit>
       {item.zones && item.zones.lines.length > 0 && isPocket ? (
         <p id="zone-depths" className="span-all text-sm">
           Depths saved with the tool: {item.zones.depths.join(" / ")} mm. Change

@@ -32,7 +32,7 @@ const ModelName = ({ dictionary }: Props) => {
   return (
     <>
       <NameEditField
-        title="Editing"
+        title=""
         value={model.name}
         onNameChanged={handleNameChange}
         onBlur={handleBlur}

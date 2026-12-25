@@ -1,6 +1,9 @@
 "use client";
 
-import React, { FormEvent, useEffect, useMemo, useState } from "react";
+import { fromUnit, toUnit, useLengthUnit } from "@/lib/units/LengthUnit";
+import UnitToggle from "@/components/fields/UnitToggle";
+
+import React, { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useEditorContext } from "../EditorContext";
 import { useModelDataContext } from "../ModelDataContext";
 import { useModelContext } from "../ModelContext";
@@ -68,24 +71,45 @@ const NewDrawerDialog = () => {
 
   useEffect(() => {
     if (open) {
-      setFields(initialFields(drawerCount));
+      const initial = initialFields(drawerCount);
+      setFields({ ...initial, depth: `${toUnit(Number.parseFloat(initial.depth), unitRef.current)}` });
       setCountsEdited(false);
     }
     setInputFieldFocused(open);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  const length = useLengthUnit();
+  const unitRef = useRef(length.unit);
+  // Typed sizes follow the mm / in switch.
+  useEffect(() => {
+    const previous = unitRef.current;
+    unitRef.current = length.unit;
+    if (previous == length.unit) return;
+    const convert = (text: string) => {
+      const value = Number.parseFloat(text);
+      if (!Number.isFinite(value)) return text;
+      return `${toUnit(fromUnit(value, previous), length.unit)}`;
+    };
+    setFields((current) => ({
+      ...current,
+      drawerWidth: convert(current.drawerWidth),
+      drawerLength: convert(current.drawerLength),
+      depth: convert(current.depth),
+    }));
+  }, [length.unit]);
+
   const values = useMemo(() => {
     const gridSize = numberOf(fields.gridSize);
-    const drawerWidth = numberOf(fields.drawerWidth);
-    const drawerLength = numberOf(fields.drawerLength);
+    const drawerWidth = fromUnit(numberOf(fields.drawerWidth), unitRef.current);
+    const drawerLength = fromUnit(numberOf(fields.drawerLength), unitRef.current);
     return {
       gridSize,
       drawerWidth,
       drawerLength,
       xCount: Math.floor(numberOf(fields.xCount)),
       yCount: Math.floor(numberOf(fields.yCount)),
-      depth: numberOf(fields.depth),
+      depth: fromUnit(numberOf(fields.depth), unitRef.current),
     };
   }, [fields]);
 
@@ -96,10 +120,10 @@ const NewDrawerDialog = () => {
       const sizeField = ["drawerWidth", "drawerLength", "gridSize"].includes(name);
       if (sizeField && !countsEdited) {
         const grid = numberOf(next.gridSize);
-        const width = numberOf(next.drawerWidth);
-        const length = numberOf(next.drawerLength);
+        const width = fromUnit(numberOf(next.drawerWidth), unitRef.current);
+        const drawerLength = fromUnit(numberOf(next.drawerLength), unitRef.current);
         if (grid > 0 && width >= grid) next.xCount = `${Math.floor(width / grid + 1e-9)}`;
-        if (grid > 0 && length >= grid) next.yCount = `${Math.floor(length / grid + 1e-9)}`;
+        if (grid > 0 && drawerLength >= grid) next.yCount = `${Math.floor(drawerLength / grid + 1e-9)}`;
       }
       return next;
     });
@@ -171,12 +195,14 @@ const NewDrawerDialog = () => {
           <input id="drawer-name" className={fieldClass} value={fields.name} onChange={update("name")} />
         </label>
         <fieldset className="flex flex-col gap-1">
-          <legend className="mb-1">Drawer inside size (optional)</legend>
+          <legend className="mb-1 flex flex-row items-center gap-2">
+            Drawer inside size (optional) <UnitToggle></UnitToggle>
+          </legend>
           <div className="flex flex-row gap-2 items-center">
-            <input id="drawer-width" className={fieldClass} inputMode="decimal" placeholder="Width (mm)" value={fields.drawerWidth} onChange={update("drawerWidth")} />
+            <input id="drawer-width" className={fieldClass} inputMode="decimal" placeholder={`Width (${length.unit})`} value={fields.drawerWidth} onChange={update("drawerWidth")} />
             <span>×</span>
-            <input id="drawer-length" className={fieldClass} inputMode="decimal" placeholder="Length (mm)" value={fields.drawerLength} onChange={update("drawerLength")} />
-            <span>mm</span>
+            <input id="drawer-length" className={fieldClass} inputMode="decimal" placeholder={`Length (${length.unit})`} value={fields.drawerLength} onChange={update("drawerLength")} />
+            <span>{length.unit}</span>
             <button
               id="drawer-fill-cells"
               type="button"
@@ -203,7 +229,7 @@ const NewDrawerDialog = () => {
             <input id="drawer-grid-size" className={fieldClass} inputMode="decimal" value={fields.gridSize} onChange={update("gridSize")} />
           </label>
           <label className="flex flex-col gap-1">
-            Height (mm)
+            Height ({length.unit})
             <input id="drawer-depth" className={fieldClass} inputMode="decimal" value={fields.depth} onChange={update("depth")} />
           </label>
         </div>

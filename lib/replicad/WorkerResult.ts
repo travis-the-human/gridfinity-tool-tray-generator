@@ -8,6 +8,8 @@ export type ReplicadMeshData = {
 type ReplicadResult = {
   messageId: string;
   models: ReplicadMeshData[];
+  // Filament colour of each model, when known.
+  colors?: string[];
 };
 
 export default ReplicadResult;

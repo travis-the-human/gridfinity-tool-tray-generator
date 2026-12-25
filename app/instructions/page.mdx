@@ -101,7 +101,7 @@ Measure the **inside** width and length, and the usable height (from the floor o
 
 ### 2.2 Define your grid
 
-On the <Link href="/">home page</Link> click **Create project** (or **Add drawer** in a project). Enter the drawer's inside size and click **Fill with cells**: the app fits as many 42 mm Gridfinity cells as possible and shows what is left at the sides. Set the **Height**. You can also type the number of cells, or a different grid size.
+On the <Link href="/">home page</Link> click **Create project** (or **Add drawer** in a project). Enter the drawer's inside size (the **mm / in** switch lets you type inches; the grid itself stays in millimetres) and click **Fill with cells**: the app fits as many 42 mm Gridfinity cells as possible and shows what is left at the sides. Set the **Height**. You can also type the number of cells, or a different grid size.
 
 <Figure src="/guide-images/p2-new-drawer.jpg" alt="The new drawer dialog with 400 × 300 mm filled with 9 × 7 cells" />
 
@@ -143,16 +143,31 @@ Select the tool cutout and click **Place finger holes…**. Click beside the too
 
 <Figure src="/guide-images/p2-finger-holes.jpg" alt="The finger holes dialog with a hole on each side of the pliers" />
 
-### 2.7 Arrange, and repeat
+### 2.7 Labels and colours
+
+Select an organizer and choose **Actions → Add → Text** to put a label on its top face. Text always lies flat on top; move it in X and Y and turn it. Pick a style:
+
+- **Raised**: added on top of the organizer.
+- **Cut in**: engraved into the top.
+- **Embedded**: flush with the top, in a second colour (a separate body sitting in a pocket of the same shape).
+
+**B** makes it bold. Raised and embedded text can have their own colour.
+
+Every organizer and baseplate has a **Colour** (in **Actions** and in its properties), from common filament colours. The colours go into the 3MF export.
+
+### 2.8 Arrange, and repeat
+
+The tree on the left starts with the project itself; its **Actions** add a drawer, rename the project or export everything. Every drawer is listed below it, and **+ / −** opens or folds a drawer. The view shows the drawer of whatever is selected.
 
 Drag organizers to arrange them in the drawer, and repeat steps 2.4 to 2.6 until the drawer is full. **Save** the project to come back to it later from the <Link href="/projects">Projects</Link> page.
 
 <Figure src="/guide-images/p2-arrange.jpg" alt="The drawer with the pliers organizer and an empty bin" />
 
-### 2.8 Export and print
+### 2.9 Export and print
 
-Click **Export project** at the top of the editor to export everything in the project, or select a drawer, organizer or baseplate and choose **Actions → Export…** to export just that (and everything in it). Choose:
+Select the project, a drawer, an organizer or a baseplate in the tree and choose **Actions → Export…** to export it and everything in it. Choose:
 
+- **3MF** for Bambu Studio or OrcaSlicer: one file with every part, grouped by colour onto build plates (set your plate size in the dialog). Each object is named with its colour. Bambu Studio asks how to match the colours to your filaments; OrcaSlicer gives each colour its own filament slot (1, 2, …), so set each slot to the colour in the names. Embedded or coloured text is a second *part* of its organizer: in the slicer an *object* is a separate thing on the plate, and a *part* is a piece of an object that prints with it, in its own filament. If parts land beside the bed, add plates in the slicer (they are laid out in the slicer's plate grid) or use **Arrange**.
 - **STL** for your slicer: you get a zip file with one file per printable part, named by drawer and part (organizers, split pieces, baseplate pieces, and the clips and biscuits that join split pieces).
 - **STEP** for CAD programs: one file per part, or tick *Everything in one STEP file* to get the whole project or drawer as one file, each part a separate body.
 

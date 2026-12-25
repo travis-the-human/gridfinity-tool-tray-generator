@@ -6,7 +6,8 @@ import gridfinityBox from "./Gridfinity";
 import drawShadow from "./OutlineShadow";
 import { drawPrimitive } from "./Primitives";
 import ReplicadModelData from "./ReplicadModelData";
-import { drawText } from "replicad";
+import { drawText, Shape3D } from "replicad";
+import { TextStyle, textStyleOf } from "../model/item/TextItem";
 import TextItem from "../model/item/TextItem";
 import BooleanOperation from "../model/BooleanOperation";
 import { drawCutout } from "./Cutout";
@@ -17,6 +18,19 @@ type DrawableItem = (Gridfinity | Contour | Primitive | TextItem) & {
 
 const isPocket = (item: DrawableItem) =>
   item.booleanOperation == undefined || item.booleanOperation == BooleanOperation.CUT;
+
+// The text's letters as a solid from z0 to z1, relative to the top face.
+export const textSolidOf = (
+  item: { text: string; fontSize: number; bold?: boolean },
+  z0: number,
+  z1: number
+): Shape3D => {
+  const letters = drawText(item.text || " ", {
+    fontSize: item.fontSize,
+    fontFamily: item.bold ? "bold" : "default",
+  });
+  return letters.sketchOnPlane("XY", z0).extrude(z1 - z0) as Shape3D;
+};
 
 export const drawItem = (item: DrawableItem): ReplicadModelData => {
   switch (item.type) {
@@ -32,11 +46,10 @@ export const drawItem = (item: DrawableItem): ReplicadModelData => {
     case ItemType.Primitive:
       return drawPrimitive(item.params);
     case ItemType.Text:
-      return drawText(item.text, {
-        fontSize: item.fontSize,
-      })
-        .sketchOnPlane("XY")
-        .extrude(item.height)
-        .translateZ(-item.height);
+      // What the editor shows: raised text above the top face, engraved or
+      // embedded text below it.
+      return textStyleOf(item) == TextStyle.RAISED
+        ? textSolidOf(item, 0, item.height)
+        : textSolidOf(item, -item.height, 0);
   }
 };

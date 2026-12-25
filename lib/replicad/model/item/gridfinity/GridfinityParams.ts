@@ -15,6 +15,8 @@ type GridfinityParams = {
   // Hollow bins only: compartments along X and Y (1 = no dividers).
   compartmentsX?: number;
   compartmentsY?: number;
+  // Filament colour (hex) for the editor and colour-aware exports.
+  color?: string;
 };
 
 export const defaultGridfinityParams = (): GridfinityParams => {

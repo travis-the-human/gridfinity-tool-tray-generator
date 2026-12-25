@@ -16,6 +16,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useIndexedDB } from "react-indexed-db-hook";
 import Button from "../Button";
+import { useLengthUnit } from "@/lib/units/LengthUnit";
+import UnitToggle from "../fields/UnitToggle";
 
 type Props = {
   dictionary: Dictionary;
@@ -37,21 +39,26 @@ const Field = ({
   value: number;
   onChange: (value: number) => void;
   hint?: string;
-}) => (
-  <label className="flex flex-col gap-1">
-    <span className="text-sm font-semibold">{label}</span>
-    <input
-      id={id}
-      className="h-9 rounded-md border border-black/40 dark:border-white/40 bg-transparent px-2"
-      type="number"
-      min={0}
-      step={0.5}
-      value={Number.isFinite(value) ? value : ""}
-      onChange={(event) => onChange(parseFloat(event.target.value))}
-    ></input>
-    {hint && <span className="text-xs opacity-70">{hint}</span>}
-  </label>
-);
+}) => {
+  const length = useLengthUnit();
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="text-sm font-semibold">
+        {label} ({length.unit})
+      </span>
+      <input
+        id={id}
+        className="h-9 rounded-md border border-black/40 dark:border-white/40 bg-transparent px-2"
+        type="number"
+        min={0}
+        step={length.step(0.5)}
+        value={Number.isFinite(value) ? length.toUnit(value) : ""}
+        onChange={(event) => onChange(length.fromUnit(parseFloat(event.target.value)))}
+      ></input>
+      {hint && <span className="text-xs opacity-70">{hint}</span>}
+    </label>
+  );
+};
 
 // Makes (or changes) a tool from typed-in sizes: a rectangle with rounded
 // corners. It is saved like a traced tool and goes on to the pocket depths.
@@ -151,6 +158,10 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
       </div>
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex flex-col gap-3 md:w-1/2">
+          <div className="flex flex-row items-center gap-2 text-sm">
+            <span>Sizes in</span>
+            <UnitToggle></UnitToggle>
+          </div>
           <label className="flex flex-col gap-1">
             <span className="text-sm font-semibold">Name</span>
             <input
@@ -161,22 +172,22 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
               onChange={(event) => set({ name: event.target.value })}
             ></input>
           </label>
-          <Field id="measured-length" label="Length (mm)" value={form.length} onChange={(length) => set({ length })}></Field>
-          <Field id="measured-width" label="Width (mm)" value={form.width} onChange={(width) => set({ width })}></Field>
+          <Field id="measured-length" label="Length" value={form.length} onChange={(length) => set({ length })}></Field>
+          <Field id="measured-width" label="Width" value={form.width} onChange={(width) => set({ width })}></Field>
           <Field
             id="measured-radius"
-            label="Corner radius (mm)"
+            label="Corner radius"
             value={form.cornerRadius}
             onChange={(cornerRadius) => set({ cornerRadius })}
             hint={
               form.cornerRadius > radius + 1e-9
-                ? `Limited to ${radius} mm, half the width.`
+                ? `Limited to ${radius} mm (${(radius / 25.4).toFixed(3)} in), half the width.`
                 : "0 for square corners."
             }
           ></Field>
           <Field
             id="measured-thickness"
-            label="Pocket depth (mm)"
+            label="Pocket depth"
             value={form.thickness}
             onChange={(thickness) => set({ thickness })}
             hint="How deep the tool sits; you can give parts of it different depths next."

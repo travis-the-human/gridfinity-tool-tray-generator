@@ -1,5 +1,7 @@
 "use client";
 
+import { DEFAULT_PART_COLOR, DEFAULT_TEXT_COLOR } from "@/lib/data/FilamentColors";
+
 import { Dictionary } from "@/app/dictionaries";
 import React, { memo, useEffect, useState } from "react";
 import ReplicadMesh from "../../scene/ReplicadMesh";
@@ -56,7 +58,8 @@ const CanvasItem = memo(function CanvasItem({
     if (selectedId) {
       const { doesItem, findById } = forModelData(modelData);
       // Selecting the whole canvas highlights the floor, not every bin.
-      if (findById(selectedId)?.type == ItemType.Drawer) return false;
+      const selected = findById(selectedId);
+      if (!selected || selected.type == ItemType.Drawer) return false;
       return selectedId == item.id || doesItem(selectedId).hasChild(item.id);
     }
     return false;
@@ -83,7 +86,11 @@ const CanvasItem = memo(function CanvasItem({
 
   const colorOf = () => {
     if (item.type == ItemType.Gridfinity) {
-      return "#2c7d94"; // dark-blue
+      return item.params.color ?? DEFAULT_PART_COLOR;
+    } else if (item.type == ItemType.Baseplate) {
+      return item.params.color ?? DEFAULT_PART_COLOR;
+    } else if (item.type == ItemType.Text) {
+      return item.style == "cut" ? "#BDBDBD" : item.color ?? DEFAULT_TEXT_COLOR;
     } else if (item.type == ItemType.Contour) {
       return "#1296b6";
     } else {

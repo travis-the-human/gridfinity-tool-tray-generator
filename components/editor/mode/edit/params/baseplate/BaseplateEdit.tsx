@@ -21,6 +21,8 @@ import { useEditorContext } from "@/components/editor/EditorContext";
 
 import { clipPositionsOf, clipsEnabled } from "@/lib/replicad/model/item/baseplate/BaseplateJoints";
 import { CLIP } from "@/lib/replicad/draw/Joints";
+import ColorSwatches from "@/components/fields/ColorSwatches";
+import { DEFAULT_PART_COLOR } from "@/lib/data/FilamentColors";
 
 type Props = {
   dictionary: Dictionary;
@@ -69,6 +71,13 @@ const BaseplateEdit = ({ item }: Props) => {
 
   return (
     <>
+      <div style={{ gridColumn: "span 2" }}>
+        <ColorSwatches
+          id="baseplate-color"
+          value={params.color ?? DEFAULT_PART_COLOR}
+          onChange={(color) => update({ color })}
+        ></ColorSwatches>
+      </div>
       <div style={{ gridColumn: "span 2" }}>
       <SelectField
         label="Split"

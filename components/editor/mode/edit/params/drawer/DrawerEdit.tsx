@@ -11,6 +11,8 @@ import ItemType from "@/lib/replicad/model/ItemType";
 import Drawer, { DrawerParams } from "@/lib/replicad/model/item/drawer/Drawer";
 import { maxHeightUnitsFor } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { cellsFittingDrawer } from "@/lib/replicad/model/item/drawer/Drawer";
+import { useLengthUnit } from "@/lib/units/LengthUnit";
+import UnitToggle from "@/components/fields/UnitToggle";
 
 type Props = {
   dictionary: Dictionary;
@@ -47,9 +49,22 @@ const DrawerEdit = ({ item }: Props) => {
   };
 
   const fill = cellsFittingDrawer(params);
+  const length = useLengthUnit();
+  const handleLengthChange = (name: keyof DrawerParams) => {
+    return (event: ChangeEvent<HTMLInputElement>) => {
+      const value = Number.parseFloat(event.target.value);
+      if (Number.isNaN(value)) return;
+      onParamsChange({ ...params, [name]: length.fromUnit(value) });
+    };
+  };
 
   return (
     <>
+      <div className="span-all flex flex-row items-center gap-2 text-xs">
+        <span className="opacity-70">Drawer sizes in</span>
+        <UnitToggle></UnitToggle>
+        <span className="opacity-70">(the grid stays in mm)</span>
+      </div>
       <EditField
         value={params.xCount}
         onChange={handleNumberChange("xCount")}
@@ -75,27 +90,27 @@ const DrawerEdit = ({ item }: Props) => {
         tooltip="Grid pitch shared by every organizer. Standard Gridfinity is 42 mm."
       ></EditField>
       <EditField
-        value={params.depth}
-        onChange={handleNumberChange("depth")}
-        label={"Height (mm)"}
+        value={length.toUnit(params.depth)}
+        onChange={handleLengthChange("depth")}
+        label={`Height (${length.unit})`}
         name={"drawerDepth"}
-        numberRange={{ min: 5, max: 1000, step: 0.5 }}
+        numberRange={{ min: 0, max: 1000, step: length.step(0.5) }}
         tooltip="Usable height inside the drawer, measured from the top of the baseplate"
       ></EditField>
       <EditField
-        value={params.drawerWidth ?? 0}
-        onChange={handleNumberChange("drawerWidth")}
-        label={"Drawer width (mm)"}
+        value={length.toUnit(params.drawerWidth ?? 0)}
+        onChange={handleLengthChange("drawerWidth")}
+        label={`Drawer width (${length.unit})`}
         name={"drawerWidth"}
-        numberRange={{ min: 0, max: 5000, step: 0.1 }}
+        numberRange={{ min: 0, max: 5000, step: length.step(0.1) }}
         tooltip="Inside width of the drawer; 0 if not known. The grid is centred in it."
       ></EditField>
       <EditField
-        value={params.drawerLength ?? 0}
-        onChange={handleNumberChange("drawerLength")}
-        label={"Drawer length (mm)"}
+        value={length.toUnit(params.drawerLength ?? 0)}
+        onChange={handleLengthChange("drawerLength")}
+        label={`Drawer length (${length.unit})`}
         name={"drawerLength"}
-        numberRange={{ min: 0, max: 5000, step: 0.1 }}
+        numberRange={{ min: 0, max: 5000, step: length.step(0.1) }}
         tooltip="Inside front-to-back length of the drawer; 0 if not known."
       ></EditField>
       <div className="span-all flex flex-row items-center gap-2 text-xs">

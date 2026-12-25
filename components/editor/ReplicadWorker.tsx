@@ -5,7 +5,7 @@ import Contour from "@/lib/replicad/model/item/contour/Contour";
 import ModelData from "@/lib/replicad/model/ModelData";
 import ReplicadResult from "@/lib/replicad/WorkerResult";
 import * as Comlink from "comlink";
-import { ExportFormat, ExportJob } from "@/lib/export/ProjectExport";
+import { ExportFormat, ExportOptions, ExportJob } from "@/lib/export/ProjectExport";
 import type { ExportedFile } from "@/lib/replicad/Worker";
 
 export interface WorkerApi {
@@ -17,7 +17,8 @@ export interface WorkerApi {
   exportParts: (
     jobs: ExportJob[],
     format: ExportFormat,
-    singleFile: boolean
+    singleFile: boolean,
+    options?: ExportOptions
   ) => Promise<ExportedFile[]>;
   [Comlink.releaseProxy]: () => void;
 }

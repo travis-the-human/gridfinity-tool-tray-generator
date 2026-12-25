@@ -8,7 +8,9 @@ import ContextActions from "../action/ContextActions";
 
 type Props = {
   dictionary: Dictionary;
-  item: Item;
+  item?: Item;
+  // The project row's menu instead of an item's.
+  project?: boolean;
 };
 
 const MENU_WIDTH = 240;
@@ -17,7 +19,7 @@ const MENU_WIDTH = 240;
 // with that item. The menu stays mounted (hidden) while the item is
 // selected, so dialogs it opens stay open and keyboard shortcuts such as the
 // organizer's arrow keys keep working.
-const ItemActionsMenu = ({ dictionary, item }: Props) => {
+const ItemActionsMenu = ({ dictionary, item, project }: Props) => {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -77,7 +79,7 @@ const ItemActionsMenu = ({ dictionary, item }: Props) => {
         if ((event.target as HTMLElement).closest("button")) setOpen(false);
       }}
     >
-      <ContextActions dictionary={dictionary} item={item}></ContextActions>
+      <ContextActions dictionary={dictionary} item={item} project={project}></ContextActions>
     </div>
   );
 

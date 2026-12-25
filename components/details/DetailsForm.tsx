@@ -1,6 +1,8 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useLengthUnit } from "@/lib/units/LengthUnit";
+import UnitToggle from "../fields/UnitToggle";
 import InputField from "../fields/InputField";
 import Button from "../Button";
 import SelectField from "../fields/SelectField";
@@ -187,6 +189,7 @@ const DetailsForm = ({ dictionary }: Props) => {
   const { add } = useIndexedDB("details");
 
   const imageBlob = useSavedFile(detailsContext?.imageFile);
+  const length = useLengthUnit();
   const [paperSize, setPaperSize] = useState(
     paperSizeOfContext(detailsContext)
   );
@@ -534,17 +537,20 @@ const DetailsForm = ({ dictionary }: Props) => {
         autofocus
         required
       ></InputField>
-      <NumberField
-        className="w-full"
-        value={formData.thickness}
-        onChange={(event) => {
-          const value = Number.parseFloat(event.target.value);
-          setFormData((current) => ({ ...current, thickness: Number.isFinite(value) ? value : 0 }));
-        }}
-        label={dictionary.details.thickness}
-        name={"thickness"}
-        numberRange={{ min: 0, max: 500, step: 0.1 }}
-      ></NumberField>
+      <div className="flex flex-row items-end gap-2">
+        <NumberField
+          className="grow"
+          value={length.toUnit(formData.thickness)}
+          onChange={(event) => {
+            const value = length.fromUnit(Number.parseFloat(event.target.value));
+            setFormData((current) => ({ ...current, thickness: Number.isFinite(value) ? value : 0 }));
+          }}
+          label={dictionary.details.thickness.replace("mm", length.unit)}
+          name={"thickness"}
+          numberRange={{ min: 0, max: 500, step: length.step(0.1) }}
+        ></NumberField>
+        <UnitToggle className="mb-1"></UnitToggle>
+      </div>
 
       <SelectField
         className="w-full"

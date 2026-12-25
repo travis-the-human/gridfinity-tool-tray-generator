@@ -13,9 +13,10 @@ import GroupedItem from "./GroupedItem";
 type Props = {
   dictionary: Dictionary;
   groupedItems: GroupedItem[];
+  onToggle?: (id: string) => void;
 };
 
-const TreeElementList = ({ dictionary, groupedItems }: Props) => {
+const TreeElementList = ({ dictionary, groupedItems, onToggle }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
 
   const onItemChanged = (item: Item) => {
@@ -25,7 +26,7 @@ const TreeElementList = ({ dictionary, groupedItems }: Props) => {
 
   return (
     <>
-      {groupedItems.map(({ item, groupLevel, localIndex }, index) => (
+      {groupedItems.map(({ item, groupLevel, localIndex, collapsible, collapsed }, index) => (
         <DraggableItem
           key={index + item.id}
           item={item}
@@ -38,6 +39,9 @@ const TreeElementList = ({ dictionary, groupedItems }: Props) => {
             onItemChanged={onItemChanged}
             groupLevel={groupLevel}
             index={localIndex}
+            collapsible={collapsible}
+            collapsed={collapsed}
+            onToggle={() => onToggle?.(item.id)}
           ></TreeElement>
         </DraggableItem>
       ))}

@@ -7,8 +7,6 @@ import ItemName from "./ItemName";
 import Item from "@/lib/replicad/model/Item";
 import ItemTypeIcon from "../icon/itemType/ItemTypeIcon";
 import ItemActionsMenu from "./ItemActionsMenu";
-import BooleanOperationIcon from "../icon/boolean/BooleanOperationIcon";
-import BooleanOperation from "@/lib/replicad/model/BooleanOperation";
 
 type Props = {
   className?: string;
@@ -17,6 +15,9 @@ type Props = {
   onItemChanged: (item: Item) => void;
   groupLevel: number;
   index: number;
+  collapsible?: boolean;
+  collapsed?: boolean;
+  onToggle?: () => void;
 };
 
 const TreeElement = ({
@@ -25,7 +26,9 @@ const TreeElement = ({
   item,
   onItemChanged,
   groupLevel,
-  index,
+  collapsible,
+  collapsed,
+  onToggle,
 }: Props) => {
   const { selectedId, setSelectedId } = useEditorContext();
 
@@ -47,17 +50,6 @@ const TreeElement = ({
     marginLeft: groupLevelMargin(),
   };
 
-  const showBooleanIcon = () => {
-    return index != 0 && item.booleanOperation;
-  };
-
-  const onGroupClick = () => {
-    let updatedOperation = BooleanOperation.UNION;
-    if (item.booleanOperation == BooleanOperation.UNION) {
-      updatedOperation = BooleanOperation.CUT;
-    }
-    onItemChanged({ ...item, booleanOperation: updatedOperation });
-  };
 
   return (
     <li
@@ -66,14 +58,22 @@ const TreeElement = ({
       onClick={onSelected}
     >
       <div className="flex flex-row items-center ml-1 mr-1 py-0.5 text-sm">
-        {showBooleanIcon() && (
-          <BooleanOperationIcon
-            className="my-auto mr-1"
-            operation={item.booleanOperation!}
-            onClick={onGroupClick}
-          ></BooleanOperationIcon>
+        {collapsible ? (
+          <button
+            type="button"
+            className="drawer-toggle size-4 mr-1 flex items-center justify-center rounded border border-current text-xs leading-none"
+            aria-label={collapsed ? "Expand" : "Collapse"}
+            aria-expanded={!collapsed}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggle?.();
+            }}
+          >
+            {collapsed ? "+" : "−"}
+          </button>
+        ) : (
+          <div className="size-4 mr-1"></div>
         )}
-        {!showBooleanIcon() && <div className="size-4 mr-1"></div>}
 
         <ItemTypeIcon
           className={

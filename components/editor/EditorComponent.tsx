@@ -60,15 +60,6 @@ const EditorComponent = ({ dictionary }: Props) => {
       <ExportDialog></ExportDialog>
       <div className="flex flex-row items-center gap-2 shrink-0">
         <ModelName dictionary={dictionary}></ModelName>
-        <button
-          id="export-project-button"
-          type="button"
-          className="px-3 py-1 rounded-md border-2 border-black dark:border-white text-sm font-semibold whitespace-nowrap"
-          onClick={() => setExportRequest({})}
-          title="Export every organizer, bin and baseplate in the project (STL or STEP)"
-        >
-          Export project
-        </button>
         <div className="ml-auto flex flex-row items-center gap-2">
           {model.id && (
             <DuplicateModel dictionary={dictionary} canvasRef={canvasRef} />

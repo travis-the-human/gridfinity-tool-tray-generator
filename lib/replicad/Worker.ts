@@ -13,7 +13,8 @@ import Contour from "./model/item/contour/Contour";
 import { drawCutout } from "./draw/Cutout";
 import { defaultCutoutParams } from "./model/item/contour/CutoutParams";
 import Drawer from "./model/item/drawer/Drawer";
-import { ExportFormat, ExportJob } from "../export/ProjectExport";
+import { ExportFormat, ExportJob, ExportOptions } from "../export/ProjectExport";
+import { threeMfOf, ThreeMfPart } from "../export/ThreeMf";
 
 const asResult = (
   data: ReplicadModelData[],
@@ -99,7 +100,7 @@ const processModelData = async (modelData: ModelData) => {
   await waitForInitialization();
   console.debug("Processing modelData", modelData);
   const result = await replicadModelDataOf(modelData);
-  return asResult(result.map((it) => it.model));
+  return { ...asResult(result.map((it) => it.model)), colors: result.map((it) => it.color) };
 };
 
 const downloadStl = async (modelData: ModelData) => {
@@ -127,12 +128,46 @@ const drawerSpanOf = (job: ExportJob) => {
 
 // Builds every part of the given drawers: one file per part, or (STEP only)
 // one file holding them all as named bodies, drawers side by side along X.
+const MESH_TOLERANCE = { tolerance: 0.01, angularTolerance: 0.1 };
+
+const export3mf = async (jobs: ExportJob[], options: ExportOptions): Promise<ExportedFile[]> => {
+  const parts: ThreeMfPart[] = [];
+  for (const job of jobs) {
+    const named = namedPartsOf(job.data);
+    const byName = new Map<string, ThreeMfPart>();
+    const bodyOf = (part: NamedPart) => ({
+      name: `${job.drawerName} - ${part.name}`,
+      color: part.color,
+      mesh: (part.model as Shape3D).mesh(MESH_TOLERANCE),
+    });
+    named
+      .filter((it) => !it.attachTo)
+      .forEach((part) => {
+        const entry = { name: `${job.drawerName} - ${part.name}`, bodies: [bodyOf(part)] };
+        byName.set(part.name, entry);
+        parts.push(entry);
+      });
+    named
+      .filter((it) => it.attachTo)
+      .forEach((part) => {
+        const owner = byName.get(part.attachTo!);
+        if (owner) owner.bodies.push(bodyOf(part));
+        else parts.push({ name: `${job.drawerName} - ${part.name}`, bodies: [bodyOf(part)] });
+      });
+  }
+  const plate = { width: options.plateWidth ?? 256, depth: options.plateDepth ?? 256 };
+  const { blob } = await threeMfOf(parts, plate, options.title ?? "Gridfinity");
+  return [{ name: "all", blob }];
+};
+
 const exportParts = async (
   jobs: ExportJob[],
   format: ExportFormat,
-  singleFile: boolean
+  singleFile: boolean,
+  options: ExportOptions = {}
 ): Promise<ExportedFile[]> => {
   await waitForInitialization();
+  if (format == "3mf") return export3mf(jobs, options);
   const files: ExportedFile[] = [];
   const bodies: { shape: Shape3D; name: string }[] = [];
   let offsetX = 0;

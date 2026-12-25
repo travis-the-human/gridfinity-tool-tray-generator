@@ -1,5 +1,6 @@
 import React, { createContext, useContext, ReactNode, useEffect } from "react";
 import ModelData from "@/lib/replicad/model/ModelData";
+import { normalizeModelData } from "@/lib/replicad/model/Normalize";
 import EditorHistoryType from "./history/EditorHistoryType";
 import { useEditorHistoryContext } from "./history/EditorHistoryContext";
 import { useModelContext } from "@/components/editor/ModelContext";
@@ -34,10 +35,11 @@ export const ModelDataProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const setModelData: SetModelDataType = (
-    modelData: ModelData,
+    input: ModelData,
     type: EditorHistoryType,
     id?: string
   ) => {
+    const modelData = normalizeModelData(input);
     addHistoryEvent(modelData, {
       type: type,
       itemId: id,

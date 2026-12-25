@@ -70,17 +70,14 @@ const Entry = ({ context, dictionary, onDelete }: Props) => {
 
   const dateString = context.addDate?.toLocaleDateString();
   const bounds = outlineBoundsOf(context.contours ?? []);
-  const sizeText = bounds ? `${bounds.width.toFixed(0)} × ${bounds.height.toFixed(0)} mm` : "";
+  const inches = (mm: number) => (mm / 25.4).toFixed(2);
+  const sizeText = bounds
+    ? `${bounds.width.toFixed(0)} × ${bounds.height.toFixed(0)} mm (${inches(bounds.width)} × ${inches(bounds.height)} in)`
+    : "";
   const thickness = context.details?.thickness;
   const depths = context.zones?.depths ?? [];
-  const depthText =
-    depths.length > 1
-      ? `${depths.length} depths ${depths.join(" / ")} mm`
-      : depths.length == 1
-        ? `${depths[0]} mm deep`
-        : thickness
-          ? `${thickness} mm thick`
-          : "";
+  const deepest = depths.length > 0 ? Math.max(...depths) : thickness;
+  const depthText = deepest ? `${deepest} mm (${inches(deepest)} in) deep` : "";
   const buttonClass = "h-8 px-3 py-0 text-sm font-semibold w-auto";
   return (
     <div className="tool-entry flex flex-row items-center gap-3 border border-black/40 dark:border-white/40 rounded-xl px-3 py-2 w-full">

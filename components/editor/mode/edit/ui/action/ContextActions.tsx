@@ -20,6 +20,9 @@ import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { useEditorContext } from "@/components/editor/EditorContext";
 import { drawerOfItem, useActiveDrawer } from "@/components/editor/ActiveDrawer";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
+import { PROJECT_ROW_ID } from "../tree/ProjectRow";
+import ColorSwatches from "@/components/fields/ColorSwatches";
+import { DEFAULT_PART_COLOR } from "@/lib/data/FilamentColors";
 import getItemTypeIconFor from "../icon/itemType/Icons";
 import { TRASH_CAN_SVG } from "../icon/GlobalIcons";
 import AddOrganizer from "./add/AddOrganizer";
@@ -173,16 +176,6 @@ const DrawerActions = ({ dictionary, drawer }: Props & { drawer: Item & Drawer }
         />
         <ItemActions dictionary={dictionary} item={drawer} label="Drawer" />
       </ActionGroup>
-      <ActionGroup dictionary={dictionary} name="Project">
-        <ActionButton
-          dictionary={dictionary}
-          id="new-drawer-action"
-          onClick={() => setNewDrawerDialogOpen(true)}
-          icon={getItemTypeIconFor(ItemType.Drawer)}
-          label="Add drawer"
-          tooltip="Add another drawer or toolbox to this project"
-        />
-      </ActionGroup>
       <span className="text-xs opacity-60 px-1">Drag organizers in the view to move them.</span>
     </>
   );
@@ -241,6 +234,20 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
         <AddPrimitive dictionary={dictionary} selectedItem={organizer}></AddPrimitive>
         <AddGroup dictionary={dictionary} selectedItem={organizer}></AddGroup>
       </ActionGroup>
+      <ActionGroup dictionary={dictionary} name="Colour">
+        <ColorSwatches
+          id="organizer-color-action"
+          label=""
+          value={organizer.params.color ?? DEFAULT_PART_COLOR}
+          onChange={(color) =>
+            setModelData(
+              forModelData(modelData).updateItem({ ...organizer, params: { ...organizer.params, color } }),
+              EditorHistoryType.OBJ_UPDATED,
+              organizer.id
+            )
+          }
+        ></ColorSwatches>
+      </ActionGroup>
       <ActionGroup dictionary={dictionary} name="Organizer">
         {!hasSplit && !isHollowOrganizer(organizer) && <SplitGridfinityBox dictionary={dictionary} item={organizer}></SplitGridfinityBox>}
         <ItemActions dictionary={dictionary} item={organizer} label="Organizer" />
@@ -272,12 +279,61 @@ const NAMES: { [key: string]: string } = {
   [ItemType.Baseplate]: "Baseplate",
 };
 
+const BaseplateColorAction = ({ item }: { item: Item }) => {
+  const { modelData, setModelData } = useModelDataContext();
+  const params = (item as any).params ?? {};
+  return (
+    <ColorSwatches
+      id="baseplate-color-action"
+      label="Colour"
+      value={params.color ?? DEFAULT_PART_COLOR}
+      onChange={(color) =>
+        setModelData(
+          forModelData(modelData).updateItem({ ...item, params: { ...params, color } } as Item),
+          EditorHistoryType.OBJ_UPDATED,
+          item.id
+        )
+      }
+    ></ColorSwatches>
+  );
+};
+
 // The action bar under the view: only what applies to the selected item
 // (or to the drawer on screen when nothing is selected).
-const ContextActions = ({ dictionary, item }: Props) => {
+const ContextActions = ({ dictionary, item, project }: Props & { project?: boolean }) => {
   const { drawer } = useActiveDrawer();
-  const { setNewDrawerDialogOpen } = useEditorContext();
+  const { setNewDrawerDialogOpen, setRenamingId, setExportRequest } = useEditorContext();
   const target = item ?? drawer;
+  if (project) {
+    return (
+      <ActionGroup dictionary={dictionary} name="Project">
+        <ActionButton
+          dictionary={dictionary}
+          id="new-drawer-action"
+          onClick={() => setNewDrawerDialogOpen(true)}
+          icon={getItemTypeIconFor(ItemType.Drawer)}
+          label="Add drawer"
+          tooltip="Add another drawer or toolbox to this project"
+        />
+        <ActionButton
+          dictionary={dictionary}
+          id="rename-project-action"
+          onClick={() => setRenamingId(PROJECT_ROW_ID)}
+          icon={RENAME_ICON}
+          label="Rename"
+          tooltip="Rename this project"
+        />
+        <ActionButton
+          dictionary={dictionary}
+          id="export-project-action"
+          onClick={() => setExportRequest({})}
+          icon={EXPORT_ICON}
+          label="Export…"
+          tooltip="Export everything in the project (STL, STEP or 3MF)"
+        />
+      </ActionGroup>
+    );
+  }
   if (!target) {
     return (
       <ActionGroup dictionary={dictionary} name="Project">
@@ -312,7 +368,10 @@ const ContextActions = ({ dictionary, item }: Props) => {
       return (
         <ActionGroup dictionary={dictionary} name={name}>
           {target.type == ItemType.Baseplate && (
-            <span className="text-xs opacity-60 mr-2">Split options are in the properties below.</span>
+            <>
+              <BaseplateColorAction item={target}></BaseplateColorAction>
+              <span className="text-xs opacity-60 mr-2">Split options are in the properties below.</span>
+            </>
           )}
           <ItemActions dictionary={dictionary} item={target} label={name} />
         </ActionGroup>

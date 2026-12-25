@@ -40,27 +40,19 @@ const ModelsList = ({ dictionary }: Props) => {
   }, [refreshData]);
 
   return (
-    <>
+    <div className="max-w-4xl mx-auto px-2">
       <InputField
         label={dictionary.contours.searchByName}
         name={"searchBy"}
         value={search}
         onChange={handleSearch}
       ></InputField>
-      <div className="mt-4 grid grid-cols-1 gap-1 xl:gap-4 xl:grid-cols-3">
-        {filter(items).map((it) => {
-          return (
-            <div key={it.id} className="mb-2">
-              <Entry
-                model={it}
-                dictionary={dictionary}
-                onDelete={refreshData}
-              />
-            </div>
-          );
-        })}
+      <div className="mt-4 flex flex-col gap-2">
+        {filter(items).map((it) => (
+          <Entry key={it.id} model={it} dictionary={dictionary} onDelete={refreshData} />
+        ))}
       </div>
-    </>
+    </div>
   );
 };
 

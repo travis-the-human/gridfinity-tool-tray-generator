@@ -14,6 +14,7 @@ const initializedPromise = new Promise<void>(async (resolve) => {
 
     setOC(OC);
     await loadFont(withBasePath("/fonts/Roboto-Regular.ttf"));
+    await loadFont(withBasePath("/fonts/Roboto-Bold.ttf"), "bold");
     initialized = true;
     resolve();
   }
