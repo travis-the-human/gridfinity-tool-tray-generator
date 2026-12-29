@@ -4,6 +4,14 @@
 
 # Changelog
 
+## Fork 2026.12.29 - placing cutouts
+
+- **Actions → Position** for tool cutouts: **Align with organizer edge** (left, right, front, back), **Align with cutout** (same X or same Y as another cutout) and **Offset cutout** (an exact gap to another cutout, at least the wall thickness)
+- Resizing an organizer keeps its front-left corner and its contents in place; it grows or shrinks toward +X / +Y
+- White and other light colours now show as themselves in the editor, Render and the pocket preview (brighter, even lighting)
+- Text's move handle only moves in X/Y and turns flat
+- Measured tool preview: size label in the chosen unit (mm or in), and the drawing always fits, whatever the proportions
+
 ## Fork 2026.12.25 - fix
 
 - Fixed: Render and export failed on the live site with "(0 , y.a) is not a function" (the production build left out part of the CAD library from the worker)

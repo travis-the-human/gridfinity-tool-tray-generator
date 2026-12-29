@@ -65,6 +65,7 @@ const ReplicadMesh = React.memo(function ShapeMeshes({
         <mesh geometry={body.current} userData={{ id: id }}>
           <meshStandardMaterial
             color={color}
+            toneMapped={false}
             polygonOffset
             polygonOffsetFactor={2.0}
             polygonOffsetUnits={1.0}

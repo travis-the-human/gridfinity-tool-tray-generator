@@ -37,6 +37,7 @@ import SplitContour from "./contour/SplitContour";
 import CreateContourShell from "./contour/CreateContourShell";
 import FingerHolesAction from "./contour/FingerHolesAction";
 import StraightenContour from "./contour/StraightenContour";
+import CutoutPlacementActions from "./contour/CutoutPlacementActions";
 
 type Props = {
   dictionary: Dictionary;
@@ -259,6 +260,10 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
 const ContourActions = ({ dictionary, contour }: Props & { contour: Item & Contour }) => {
   const canAddShell = !contour.modifications || contour.modifications.length == 0;
   return (
+    <>
+    <ActionGroup dictionary={dictionary} name="Position">
+      <CutoutPlacementActions dictionary={dictionary} item={contour} />
+    </ActionGroup>
     <ActionGroup dictionary={dictionary} name="Tool Cutout">
       <EditContour dictionary={dictionary}></EditContour>
       {canAddShell && <FingerHolesAction dictionary={dictionary} item={contour} />}
@@ -267,6 +272,7 @@ const ContourActions = ({ dictionary, contour }: Props & { contour: Item & Conto
       {canAddShell && <CreateContourShell dictionary={dictionary} item={contour}></CreateContourShell>}
       <ItemActions dictionary={dictionary} item={contour} label="Tool cutout" />
     </ActionGroup>
+    </>
   );
 };
 

@@ -10,6 +10,7 @@ import {
   fromEuler,
 } from "@/lib/Point3D";
 import Item from "@/lib/replicad/model/Item";
+import ItemType from "@/lib/replicad/model/ItemType";
 import useDebounced from "@/lib/utils/Debounced";
 import { PivotControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -45,6 +46,8 @@ const TransformControls = memo(function TransformControls({
     useDebounced(_onItemChanged);
 
   const [controlSize, setControlSize] = useState(0.7);
+  // Text lies flat on the organizer's top: move in X/Y and turn about Z only.
+  const flat = item.type == ItemType.Text;
 
   useFrame(() => {
     const desiredSize = 100 / camera.zoom;
@@ -138,6 +141,8 @@ const TransformControls = memo(function TransformControls({
       <PivotControls
         enabled={enableGizmo}
         disableScaling={true}
+        activeAxes={flat ? [true, true, false] : [true, true, true]}
+        disableSliders={flat}
         autoTransform={false}
         matrix={matrix}
         onDrag={handleDragging}

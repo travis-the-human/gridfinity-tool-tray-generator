@@ -13,6 +13,7 @@ import UndoButton from "./ui/canvas/UndoButton";
 import RedoButton from "./ui/canvas/RedoButton";
 import ModelName from "./ui/ModelName";
 import ExportDialog from "./export/ExportDialog";
+import CutoutPickHandler from "./mode/edit/ui/CutoutPickHandler";
 import SaveModel from "./ui/SaveModel";
 import WireframeButton from "./ui/canvas/WireframeButton";
 import ZoomAllButton from "./ui/canvas/ZoomAllButton";
@@ -58,6 +59,7 @@ const EditorComponent = ({ dictionary }: Props) => {
     <div className="flex flex-col gap-2 h-[calc(100vh-4rem)] min-h-[36rem]">
       <NewDrawerDialog></NewDrawerDialog>
       <ExportDialog></ExportDialog>
+      <CutoutPickHandler></CutoutPickHandler>
       <div className="flex flex-row items-center gap-2 shrink-0">
         <ModelName dictionary={dictionary}></ModelName>
         <div className="ml-auto flex flex-row items-center gap-2">

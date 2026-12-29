@@ -36,6 +36,8 @@ type EditorContextType = {
   // Opens the export dialog: for the whole project, or one item and its contents.
   exportRequest: ExportRequest | undefined;
   setExportRequest: React.Dispatch<React.SetStateAction<ExportRequest | undefined>>;
+  cutoutPick: CutoutPick | undefined;
+  setCutoutPick: React.Dispatch<React.SetStateAction<CutoutPick | undefined>>;
   setRenamingId: React.Dispatch<React.SetStateAction<string | undefined>>;
   transformEditFocused: boolean;
   setTransformEditFocused: React.Dispatch<React.SetStateAction<boolean>>;
@@ -49,6 +51,10 @@ type EditorContextType = {
 };
 
 export type ExportRequest = { itemId?: string };
+
+// Waiting for the user to click a second cutout: line the first one up with
+// it, or set the gap between the two.
+export type CutoutPick = { sourceId: string; mode: "align-x" | "align-y" | "offset"; gap?: number };
 
 const EditorContext = createContext<EditorContextType | undefined>(undefined);
 
@@ -67,6 +73,7 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
   const requestZoomAll = useCallback(() => setZoomAllRequest((it) => it + 1), []);
   const [renamingId, setRenamingId] = useState<string>();
   const [exportRequest, setExportRequest] = useState<ExportRequest>();
+  const [cutoutPick, setCutoutPick] = useState<CutoutPick>();
 
   const withHotkey = useCallback(
     (key: string, hotkeyCtrl?: boolean) => {
@@ -109,6 +116,8 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         setRenamingId,
         exportRequest,
         setExportRequest,
+        cutoutPick,
+        setCutoutPick,
         transformEditFocused,
         setTransformEditFocused,
         withHotkey,

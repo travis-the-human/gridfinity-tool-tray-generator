@@ -105,7 +105,7 @@ const ThreejsPrimitive = function ThreejsPrimitive({
         <>
           {!wireframe && (
             <mesh geometry={body.current} userData={{ id: item.id }}>
-              <meshStandardMaterial
+              <meshStandardMaterial toneMapped={false}
                 color={color}
                 polygonOffset
                 polygonOffsetFactor={2.0}

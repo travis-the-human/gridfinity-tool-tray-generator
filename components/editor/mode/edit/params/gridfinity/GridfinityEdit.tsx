@@ -51,6 +51,26 @@ const updateAlignedItems = (
   return result;
 };
 
+// An organizer keeps its front-left cell and grows toward +X / +Y, but its
+// contents are placed from its centre; move them back by half the change so
+// they keep their distance from the front-left corner.
+const keepChildrenFromCorner = (
+  data: ModelData,
+  organizerId: string,
+  oldParams: GridfinityParams,
+  newParams: GridfinityParams
+): ModelData => {
+  const organizer = forModelData(data).findById(organizerId) as (Item & Gridfinity) | undefined;
+  if (!organizer) return data;
+  const dx = -((newParams.xSize - oldParams.xSize) * newParams.gridSize) / 2;
+  const dy = -((newParams.ySize - oldParams.ySize) * newParams.gridSize) / 2;
+  const items = (organizer.items ?? []).map((child) => {
+    const t = child.translation ?? { x: 0, y: 0, z: 0 };
+    return { ...child, translation: { ...t, x: t.x + dx, y: t.y + dy } };
+  });
+  return forModelData(data).updateItem({ ...organizer, items });
+};
+
 const updateSplitCuts = (
   data: ModelData,
   organizerId: string,
@@ -89,6 +109,7 @@ const handleParamsChange = (
     oldParams.xSize != newParams.xSize ||
     oldParams.ySize != newParams.ySize
   ) {
+    modelData = keepChildrenFromCorner(modelData, organizerId, oldParams, newParams);
     modelData = updateSplitCuts(modelData, organizerId, newParams);
   }
 

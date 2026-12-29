@@ -110,9 +110,9 @@ const PocketPreview = ({ item, zones, onDepthChange }: Props) => {
       <Canvas orthographic frameloop="demand" camera={{ position: [0, -10, 10], zoom: 100, near: -1000, far: 1000 }}>
         <FitCamera item={item} flipped={flipped}></FitCamera>
         <OrbitControls makeDefault enableDamping={false}></OrbitControls>
-        <ambientLight intensity={0.6}></ambientLight>
-        <directionalLight position={[10, -6, 14]} intensity={1.6} />
-        <directionalLight position={[-10, 10, 5]} intensity={0.5} />
+        <ambientLight intensity={0.45 * Math.PI}></ambientLight>
+        <directionalLight position={[10, -6, 14]} intensity={0.8 * Math.PI} />
+        <directionalLight position={[-10, 10, 5]} intensity={0.3 * Math.PI} />
         <group
           rotation={[0, 0, flipped ? Math.PI : 0]}
           position={[0, 0, 0]}

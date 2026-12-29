@@ -69,6 +69,8 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
   const { getHistory, clearHistory } = useNavigationHistory();
   const [record, setRecord] = useState<Context>();
   const [form, setForm] = useState<Form>(EMPTY);
+  const units = useLengthUnit();
+  const sizeLabel = `${units.toUnit(form.length)} × ${units.toUnit(form.width)} ${units.unit}`;
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -122,7 +124,7 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
     const context: Context = {
       ...(record ?? {}),
       details: {
-        name: form.name.trim() || `Tool ${form.length} × ${form.width} mm`,
+        name: form.name.trim() || `Tool ${sizeLabel}`,
         width: sheet.width,
         height: sheet.height,
         orientation: Orientation.PORTRAIT,
@@ -141,9 +143,12 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
     router.push("/tool-depths?id=" + id);
   };
 
-  const previewScale = 260 / Math.max(form.length || 1, form.width || 1);
+  // The drawing fits a 260 × 200 box whatever the proportions, and the box is
+  // never narrower than the size label under it.
+  const previewScale = Math.min(260 / (form.length || 1), 200 / (form.width || 1));
   const w = (form.length || 0) * previewScale;
   const h = (form.width || 0) * previewScale;
+  const boxWidth = Math.max(w, sizeLabel.length * 7.5);
 
   return (
     <div id="measured-tool" className="p-4 max-w-3xl mx-auto w-full flex flex-col gap-4">
@@ -181,7 +186,7 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
             onChange={(cornerRadius) => set({ cornerRadius })}
             hint={
               form.cornerRadius > radius + 1e-9
-                ? `Limited to ${radius} mm (${(radius / 25.4).toFixed(3)} in), half the width.`
+                ? `Limited to ${units.toUnit(radius)} ${units.unit}, half the width.`
                 : "0 for square corners."
             }
           ></Field>
@@ -195,10 +200,24 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
         </div>
         <div className="md:w-1/2 flex items-center justify-center border border-black/30 dark:border-white/30 rounded-xl p-4 min-h-48">
           {errors.length == 0 ? (
-            <svg id="measured-preview" width={w + 20} height={h + 40} viewBox={`-10 -10 ${w + 20} ${h + 40}`}>
-              <rect x={0} y={0} width={w} height={h} rx={radius * previewScale} fill="#cbd5e1" stroke="currentColor"></rect>
-              <text x={w / 2} y={h + 22} textAnchor="middle" fontSize={12} fill="currentColor">
-                {form.length} × {form.width} mm
+            <svg
+              id="measured-preview"
+              className="max-w-full h-auto"
+              width={boxWidth + 20}
+              height={h + 40}
+              viewBox={`-10 -10 ${boxWidth + 20} ${h + 40}`}
+            >
+              <rect
+                x={(boxWidth - w) / 2}
+                y={0}
+                width={w}
+                height={h}
+                rx={radius * previewScale}
+                fill="#cbd5e1"
+                stroke="currentColor"
+              ></rect>
+              <text x={boxWidth / 2} y={h + 22} textAnchor="middle" fontSize={12} fill="currentColor">
+                {sizeLabel}
               </text>
             </svg>
           ) : (

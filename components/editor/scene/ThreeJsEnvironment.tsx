@@ -47,8 +47,13 @@ const ThreeJsEnvironment = forwardRef(function ThreeJsEnvironment(
         gl={{ preserveDrawingBuffer: true }} // Fix for saving blob from canvas
       >
         <CameraControls></CameraControls>
-        <directionalLight position={[10, 10, 10]} />
-        <directionalLight position={[-10, -10, 5]} args={[0xffffff, 0.3]} />
+        {/* Even fill plus a light from above, so a white top face shows as
+            white while side walls still shade. Part materials skip tone
+            mapping, which would otherwise turn white grey. Intensities are
+            in three.js's physical units, where full brightness is π. */}
+        <ambientLight intensity={0.55 * Math.PI} />
+        <directionalLight position={[4, 6, 10]} intensity={0.75 * Math.PI} />
+        <directionalLight position={[-6, -8, 4]} intensity={0.25 * Math.PI} />
         {children}
 
         <Sky />
