@@ -1,6 +1,7 @@
 "use client";
 
 import { Dictionary } from "@/app/dictionaries";
+import { useToggleSelect } from "../../MultiSelect";
 import { useEditorContext } from "@/components/editor/EditorContext";
 import React, { CSSProperties } from "react";
 import ItemName from "./ItemName";
@@ -30,10 +31,12 @@ const TreeElement = ({
   collapsed,
   onToggle,
 }: Props) => {
-  const { selectedId, setSelectedId } = useEditorContext();
+  const { selectedId, setSelectedId, selectedIds } = useEditorContext();
+  const toggleSelect = useToggleSelect();
 
-  const onSelected = () => {
-    setSelectedId(item.id);
+  const onSelected = (event?: React.MouseEvent) => {
+    if (event && (event.ctrlKey || event.metaKey)) toggleSelect(item.id);
+    else setSelectedId(item.id);
   };
 
   const onNameChanged = (name: string) => {
@@ -42,7 +45,7 @@ const TreeElement = ({
   };
 
   const selectedStyle = () => {
-    return item.id == selectedId ? " bg-gray " : "";
+    return item.id == selectedId || selectedIds.includes(item.id) ? " bg-gray " : "";
   };
 
   const groupLevelMargin = () => `${groupLevel * 0.9}rem`;

@@ -6,7 +6,7 @@ const Version = () => {
     <div className="ml-auto mr-4 my-auto">
       <a href={withBasePath("/changelog")}>
         <label className="text-base cursor-pointer">
-          Version: {packageJson.version} · fork {packageJson.forkVersion}
+          Version {packageJson.version} - Beta {packageJson.releaseDate}
         </label>
       </a>
     </div>

@@ -16,7 +16,7 @@ Two steps take you from a tool on your bench to a printed organizer:
 1. [**Trace your tools**](#process-1): trace each tool on paper, take a photo, and turn it into a cutout outline.
 2. [**Lay out your drawer**](#process-2): build a baseplate and organizers for your drawer, add the cutouts, and print.
 
-**Just want to try it?** On the <Link href="/">home page</Link>, click *Try a sample photo of traced pliers*, or add a ready-made sample tool on the <Link href="/contours">Tools</Link> page and go straight to step 2. <a href={withBasePath("/samples/sample-traced-pliers.jpg")} download>Download the sample photo</a> to see what a good photo looks like.
+**Just want to try it?** On the <Link href="/contours">Tools</Link> page, click *Try a sample photo of traced pliers*, or add a ready-made sample tool on the <Link href="/contours">Tools</Link> page and go straight to step 2. <a href={withBasePath("/samples/sample-traced-pliers.jpg")} download>Download the sample photo</a> to see what a good photo looks like.
 
 Most settings in the app have a short explanation when you hover over them. The <Link href="/settings-guide">Settings guide</Link> explains every calibration setting in detail, and how to photograph a tool directly instead of tracing it.
 
@@ -54,9 +54,9 @@ Put the paper on a darker, plain surface (a wooden table works well), so all fou
 
 ### 1.6 Create a cutout from the photo
 
-**Choose the photo.** On the <Link href="/">home page</Link>, click **From images** and pick the photo.
+**Choose the photo.** On the <Link href="/contours">Tools</Link> page (or **Step 1: Trace Your Tools** on the home page), click **Add tool from image** and pick the photo.
 
-<Figure src="/guide-images/p1-home.jpg" alt="The home page with the From images button" />
+<Figure src="/guide-images/p1-add-image.jpg" alt="The Tools page with the Add tool from image button" />
 
 **Describe it.** On the Details page enter a name and the tool's **thickness** (it becomes the pocket depth). Under *What the image shows* choose **A hand-traced marker line around the part**, under *Reference* choose **Paper sheet**, and set the paper size and orientation. Then click **Find Outline**.
 
@@ -101,7 +101,7 @@ Measure the **inside** width and length, and the usable height (from the floor o
 
 ### 2.2 Define your grid
 
-On the <Link href="/">home page</Link> click **Create project** (or **Add drawer** in a project). Enter the drawer's inside size (the **mm / in** switch lets you type inches; the grid itself stays in millimetres) and click **Fill with cells**: the app fits as many 42 mm Gridfinity cells as possible and shows what is left at the sides. Set the **Height**. You can also type the number of cells, or a different grid size.
+On the <Link href="/projects">Projects</Link> page click **New project** (or **Step 2: Layout Your Drawer(s)** on the home page, then **New project**; in an open project, use the project's **Actions → Add drawer**). Enter the drawer's inside size (the **mm / in** switch lets you type inches; the grid itself stays in millimetres) and click **Fill with cells**: the app fits as many 42 mm Gridfinity cells as possible and shows what is left at the sides. Set the **Height**. You can also type the number of cells, or a different grid size.
 
 <Figure src="/guide-images/p2-new-drawer.jpg" alt="The new drawer dialog with 400 × 300 mm filled with 9 × 7 cells" />
 
@@ -139,9 +139,11 @@ Move and turn the tool cutout with the handles in the view or the fields below i
 
 A tool cutout's **Actions → Position** places it exactly:
 
-- **Align with organizer edge**: the arrows move the pocket (with its clearance and chamfer) against the inside of the left, right, front or back wall, leaving exactly the wall thickness.
-- **Align with cutout**: **Same X** or **Same Y**, then click another tool cutout in the same organizer; the first one moves so their centres line up (one in front of the other, or side by side).
-- **Offset cutout**: enter the wall you want between two pockets (at least the organizer's wall thickness), click **Pick cutout…**, then click the other tool cutout. The first one moves left/right or front/back, whichever way the two are already apart, to leave exactly that gap.
+- **Align with organizer edge**: the arrows move the pocket (with its clearance and lead-in chamfer) against the left, right, front or back side: on a solid organizer with a stacking lip, against the lip's inner edge (2.6 mm in), so the chamfer doesn't notch the lip; otherwise against the wall.
+- **Align with cutout**: pick an arrow (left, right, front or back), then click another tool cutout in the same organizer; the first one moves so that edge lines up with the same edge of the other.
+- **Offset cutout**: enter the wall you want between two pockets (at least the organizer's wall thickness), click **Pick cutout…**, then click the other tool cutout. The first one slides left/right or front/back, whichever way the two are already apart, until the closest points of the two pockets (chamfers included) are exactly that far apart, so tools can tuck into each other's spare corners.
+
+**Several at once:** hold **Ctrl** (Cmd on a Mac) and click tool cutouts in the same organizer, in the tree or the view. **Actions** then offers **Align** (the arrows line up that edge of all of them with the furthest one), **Distribute evenly** (across X or along Y: equal gaps, the two outermost stay put), **Duplicate** and **Delete**.
 
 Esc cancels a pick. If you make an organizer bigger or smaller, it grows or shrinks toward the back and right; its front-left corner and everything in it stay where they are.
 

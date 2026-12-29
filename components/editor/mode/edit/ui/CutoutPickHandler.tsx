@@ -1,15 +1,16 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import { useEditorContext } from "@/components/editor/EditorContext";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ItemType from "@/lib/replicad/model/ItemType";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 import {
-  centreAlignShiftOf,
-  offsetShiftOf,
+  edgeMatchShiftOf,
+  nestShiftOf,
   pocketBoundsOf,
+  pocketOutlineOf,
   shiftedCutout,
 } from "@/lib/replicad/model/item/contour/CutoutPlacement";
 import Item from "@/lib/replicad/model/Item";
@@ -19,9 +20,13 @@ import Contour from "@/lib/replicad/model/item/contour/Contour";
 // cutout the user selects is the one to line up with; then the first cutout
 // is selected again. Esc cancels.
 const CutoutPickHandler = () => {
-  const { cutoutPick, setCutoutPick, selectedId, setSelectedId } = useEditorContext();
+  const { cutoutPick, setCutoutPick, selectedId, setSelectedId, notice, setNotice } = useEditorContext();
   const { modelData, setModelData } = useModelDataContext();
-  const message = useRef<string>();
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(undefined), 6000);
+    return () => clearTimeout(timer);
+  }, [notice, setNotice]);
 
   useEffect(() => {
     if (!cutoutPick) return;
@@ -42,35 +47,50 @@ const CutoutPickHandler = () => {
     const target = findById(selectedId) as (Item & Contour) | undefined;
     const sameOrganizer = findParentId(selectedId) == findParentId(cutoutPick.sourceId);
     if (!source || !target || target.type != ItemType.Contour || !sameOrganizer) {
-      message.current = "Pick another tool cutout in the same organizer.";
+      setNotice("Pick another tool cutout in the same organizer, or press Esc.");
       return;
     }
-    const moving = pocketBoundsOf(source);
-    const fixed = pocketBoundsOf(target);
-    if (moving && fixed) {
-      const shift =
-        cutoutPick.mode == "offset"
-          ? offsetShiftOf(moving, fixed, cutoutPick.gap ?? 0)
-          : centreAlignShiftOf(moving, fixed, cutoutPick.mode == "align-x" ? "x" : "y");
-      setModelData(updateItem(shiftedCutout(source, shift)), EditorHistoryType.OBJ_UPDATED, source.id);
+    if (cutoutPick.mode == "offset") {
+      const moving = pocketOutlineOf(source);
+      const fixed = pocketOutlineOf(target);
+      if (moving.length > 2 && fixed.length > 2) {
+        const { shift, nested } = nestShiftOf(moving, fixed, cutoutPick.gap ?? 0);
+        setModelData(updateItem(shiftedCutout(source, shift)), EditorHistoryType.OBJ_UPDATED, source.id);
+        if (!nested) {
+          setNotice("These two don't overlap across the move, so the gap is measured between their outer edges.");
+        }
+      }
+    } else {
+      const moving = pocketBoundsOf(source);
+      const fixed = pocketBoundsOf(target);
+      if (moving && fixed && cutoutPick.side) {
+        const shift = edgeMatchShiftOf(moving, fixed, cutoutPick.side);
+        setModelData(updateItem(shiftedCutout(source, shift)), EditorHistoryType.OBJ_UPDATED, source.id);
+      }
     }
     setCutoutPick(undefined);
     setSelectedId(cutoutPick.sourceId);
-  }, [selectedId, cutoutPick, modelData, setModelData, setCutoutPick, setSelectedId]);
+  }, [selectedId, cutoutPick, modelData, setModelData, setCutoutPick, setSelectedId, setNotice]);
 
-  if (!cutoutPick) return null;
+  if (!cutoutPick) {
+    return notice ? (
+      <div
+        id="cutout-pick-notice"
+        className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-3 py-1.5 rounded-md bg-black text-white dark:bg-white dark:text-black text-sm shadow"
+      >
+        {notice}
+      </div>
+    ) : null;
+  }
   const what =
-    cutoutPick.mode == "offset"
-      ? "to offset from"
-      : cutoutPick.mode == "align-x"
-        ? "to line up with (same X)"
-        : "to line up with (same Y)";
+    cutoutPick.mode == "offset" ? "to offset from" : `whose ${cutoutPick.side} edge to line up with`;
   return (
     <div
       id="cutout-pick-banner"
       className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-3 py-1.5 rounded-md bg-black text-white dark:bg-white dark:text-black text-sm shadow"
     >
       Click the tool cutout {what}. Esc to cancel.
+      {notice && <div className="text-xs mt-1 opacity-80">{notice}</div>}
       <button type="button" className="ml-3 underline" onClick={() => setCutoutPick(undefined)}>
         Cancel
       </button>

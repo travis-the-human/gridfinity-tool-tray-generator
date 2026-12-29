@@ -7,6 +7,7 @@ import { useModelDataContext } from "../../ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ItemType from "@/lib/replicad/model/ItemType";
 import { dragJustEnded } from "./drawer/DraggableOrganizer";
+import { isMultiSelectClick, useModifierTracking, useToggleSelect } from "./MultiSelect";
 
 type Props = {
   children: ReactNode;
@@ -20,6 +21,8 @@ const CanvasSelection = ({ children }: Props) => {
     transformEditFocused,
     setTransformEditFocused,
   } = useEditorContext();
+  const toggleSelect = useToggleSelect();
+  useModifierTracking();
 
   const itemIdOf = (obj: any): string | undefined => {
     if (obj.length > 0) {
@@ -34,6 +37,10 @@ const CanvasSelection = ({ children }: Props) => {
     }
     if (dragJustEnded()) return;
     const itemId = itemIdOf(obj);
+    if (itemId && isMultiSelectClick()) {
+      toggleSelect(itemId);
+      return;
+    }
     if (itemId) {
       const { haveSameParentsAs, haveNestedSibling } =
         forModelData(modelData).doesItem(itemId);

@@ -2,6 +2,7 @@ import React, {
   createContext,
   useContext,
   useState,
+  useEffect,
   ReactNode,
   useCallback,
 } from "react";
@@ -36,6 +37,13 @@ type EditorContextType = {
   // Opens the export dialog: for the whole project, or one item and its contents.
   exportRequest: ExportRequest | undefined;
   setExportRequest: React.Dispatch<React.SetStateAction<ExportRequest | undefined>>;
+  // Tool cutouts picked with Ctrl-click (one organizer); empty or a single
+  // id means an ordinary single selection.
+  selectedIds: string[];
+  setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
+  // A short message shown over the view for a few seconds.
+  notice: string | undefined;
+  setNotice: React.Dispatch<React.SetStateAction<string | undefined>>;
   cutoutPick: CutoutPick | undefined;
   setCutoutPick: React.Dispatch<React.SetStateAction<CutoutPick | undefined>>;
   setRenamingId: React.Dispatch<React.SetStateAction<string | undefined>>;
@@ -54,7 +62,12 @@ export type ExportRequest = { itemId?: string };
 
 // Waiting for the user to click a second cutout: line the first one up with
 // it, or set the gap between the two.
-export type CutoutPick = { sourceId: string; mode: "align-x" | "align-y" | "offset"; gap?: number };
+export type CutoutPick = {
+  sourceId: string;
+  mode: "align-edge" | "offset";
+  side?: "left" | "right" | "front" | "back";
+  gap?: number;
+};
 
 const EditorContext = createContext<EditorContextType | undefined>(undefined);
 
@@ -74,6 +87,12 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
   const [renamingId, setRenamingId] = useState<string>();
   const [exportRequest, setExportRequest] = useState<ExportRequest>();
   const [cutoutPick, setCutoutPick] = useState<CutoutPick>();
+  const [notice, setNotice] = useState<string>();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // A plain selection change ends a Ctrl-click selection.
+  useEffect(() => {
+    setSelectedIds((current) => (selectedId && current.includes(selectedId) ? current : []));
+  }, [selectedId]);
 
   const withHotkey = useCallback(
     (key: string, hotkeyCtrl?: boolean) => {
@@ -116,6 +135,10 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         setRenamingId,
         exportRequest,
         setExportRequest,
+        selectedIds,
+        setSelectedIds,
+        notice,
+        setNotice,
         cutoutPick,
         setCutoutPick,
         transformEditFocused,

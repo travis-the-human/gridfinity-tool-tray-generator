@@ -47,9 +47,13 @@ const sampleSettings = () => {
 
 type Props = {
   dictionary: any;
+  // "button": just the Add tool from image button (Tools page toolbar);
+  // "links": the sample photo and calibration sheet links under it.
+  variant?: "full" | "button" | "links";
+  returnTo?: string;
 };
 
-const Upload = ({ dictionary }: Props) => {
+const Upload = ({ dictionary, variant = "full", returnTo = "/" }: Props) => {
   const { add: addFile } = useIndexedDB("files");
   const { addHistory } = useNavigationHistory();
   const { setLoading } = useLoading();
@@ -95,9 +99,48 @@ const Upload = ({ dictionary }: Props) => {
       };
     });
 
-    addHistory("/");
+    addHistory(returnTo);
     router.push("/details");
   };
+
+  if (variant == "button") {
+    return (
+      <label
+        id="add-tool-from-image"
+        className="h-9 px-3 rounded-md border-2 border-black dark:border-white text-sm font-semibold whitespace-nowrap flex items-center cursor-pointer"
+        title="Trace a tool from a photo of its outline on paper"
+      >
+        <input
+          id="upload"
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={onFileUpload}
+        ></input>
+        Add tool from image
+      </label>
+    );
+  }
+
+  const links = (
+    <div className="w-full mt-3 flex flex-col items-center gap-1 text-sm">
+      <button
+        id="try-sample-photo"
+        type="button"
+        className="underline"
+        onClick={loadSample}
+      >
+        No photo yet? Try a sample photo of traced pliers
+      </button>
+      <span className="opacity-80">
+        Tool bigger than a sheet of paper?{" "}
+        <Link className="underline" href="/calibration-sheet" target="_blank">
+          {dictionary.details?.printCalibrationSheet ?? "Print a calibration sheet"}
+        </Link>
+      </span>
+    </div>
+  );
+  if (variant == "links") return links;
 
   return (
     <>
@@ -117,22 +160,7 @@ const Upload = ({ dictionary }: Props) => {
           {dictionary.uploadPicture}
         </ImageUpload>
       </div>
-      <div className="w-full mt-3 flex flex-col items-center gap-1 text-sm">
-        <button
-          id="try-sample-photo"
-          type="button"
-          className="underline"
-          onClick={loadSample}
-        >
-          No photo yet? Try a sample photo of traced pliers
-        </button>
-        <span className="opacity-80">
-          Tool bigger than a sheet of paper?{" "}
-          <Link className="underline" href="/calibration-sheet">
-            Print a calibration sheet
-          </Link>
-        </span>
-      </div>
+      {links}
     </>
   );
 };

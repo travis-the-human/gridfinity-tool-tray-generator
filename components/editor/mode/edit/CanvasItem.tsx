@@ -29,7 +29,7 @@ const CanvasItem = memo(function CanvasItem({
   onItemChange,
 }: Props) {
   const { modelData } = useModelDataContext();
-  const { wireframe, selectedId } = useEditorContext();
+  const { wireframe, selectedId, selectedIds } = useEditorContext();
   const { getModel } = useModelCache();
   const [model, setModel] = useState<ReplicadMeshData>();
   const [modelKey, setModelKey] = useState<string>();
@@ -55,6 +55,7 @@ const CanvasItem = memo(function CanvasItem({
   }, [getModel, item, modelKey, showError]);
 
   const isSelected = () => {
+    if (selectedIds.includes(item.id)) return true;
     if (selectedId) {
       const { doesItem, findById } = forModelData(modelData);
       // Selecting the whole canvas highlights the floor, not every bin.
@@ -67,7 +68,7 @@ const CanvasItem = memo(function CanvasItem({
 
   const enableGizmo = () => {
     const isNotGridfinity = item.type != ItemType.Gridfinity;
-    return isNotGridfinity && selectedId == item.id;
+    return isNotGridfinity && selectedId == item.id && selectedIds.length < 2;
   };
 
   const showWireframe = () => {

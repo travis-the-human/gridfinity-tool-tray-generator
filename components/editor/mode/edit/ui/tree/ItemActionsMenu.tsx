@@ -5,6 +5,8 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from "react-dom";
 import Item from "@/lib/replicad/model/Item";
 import ContextActions from "../action/ContextActions";
+import MultiCutoutActions from "../action/contour/MultiCutoutActions";
+import { useEditorContext } from "@/components/editor/EditorContext";
 
 type Props = {
   dictionary: Dictionary;
@@ -20,6 +22,7 @@ const MENU_WIDTH = 240;
 // selected, so dialogs it opens stay open and keyboard shortcuts such as the
 // organizer's arrow keys keep working.
 const ItemActionsMenu = ({ dictionary, item, project }: Props) => {
+  const { selectedIds } = useEditorContext();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -79,7 +82,11 @@ const ItemActionsMenu = ({ dictionary, item, project }: Props) => {
         if ((event.target as HTMLElement).closest("button")) setOpen(false);
       }}
     >
-      <ContextActions dictionary={dictionary} item={item} project={project}></ContextActions>
+      {!project && selectedIds.length > 1 ? (
+        <MultiCutoutActions dictionary={dictionary}></MultiCutoutActions>
+      ) : (
+        <ContextActions dictionary={dictionary} item={item} project={project}></ContextActions>
+      )}
     </div>
   );
 

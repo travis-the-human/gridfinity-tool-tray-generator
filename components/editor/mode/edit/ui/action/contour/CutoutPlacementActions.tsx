@@ -13,6 +13,7 @@ import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 import {
   EdgeSide,
   edgeAlignShiftOf,
+  edgeInsetOf,
   insideBoundsOf,
   pocketBoundsOf,
   shiftedCutout,
@@ -49,6 +50,11 @@ const CutoutPlacementActions = ({ item }: Props) => {
   if (!organizer) return null;
 
   const siblings = (organizer.items ?? []).filter((it) => it.type == ItemType.Contour && it.id != item.id);
+  const inset = edgeInsetOf(organizer.params);
+  const insetText =
+    inset > wall
+      ? `${units.toUnit(inset)} ${units.unit} in from the outside (inside the stacking lip)`
+      : `${units.toUnit(inset)} ${units.unit} in from the outside (the wall thickness)`;
 
   const alignToEdge = (side: EdgeSide) => {
     const pocket = pocketBoundsOf(item);
@@ -68,7 +74,7 @@ const CutoutPlacementActions = ({ item }: Props) => {
               type="button"
               id={`align-edge-${it.side}`}
               className={smallButton}
-              title={`Pocket against the ${it.title.toLowerCase()} wall`}
+              title={`Pocket edge, chamfer included, ${insetText}: ${it.title.toLowerCase()}`}
               onClick={() => alignToEdge(it.side)}
             >
               {it.label}
@@ -79,26 +85,19 @@ const CutoutPlacementActions = ({ item }: Props) => {
       <div className="flex flex-col gap-1">
         <span className="font-semibold">Align with cutout</span>
         <div className="flex flex-row gap-1">
-          <button
-            type="button"
-            id="align-cutout-x"
-            className={smallButton}
-            disabled={siblings.length == 0}
-            title="Same X as the cutout you click next (one in front of the other)"
-            onClick={() => setCutoutPick({ sourceId: item.id, mode: "align-x" })}
-          >
-            Same X
-          </button>
-          <button
-            type="button"
-            id="align-cutout-y"
-            className={smallButton}
-            disabled={siblings.length == 0}
-            title="Same Y as the cutout you click next (side by side)"
-            onClick={() => setCutoutPick({ sourceId: item.id, mode: "align-y" })}
-          >
-            Same Y
-          </button>
+          {SIDES.map((it) => (
+            <button
+              key={it.side}
+              type="button"
+              id={`align-cutout-${it.side}`}
+              className={smallButton}
+              disabled={siblings.length == 0}
+              title={`Line up the ${it.title.toLowerCase()} edge with the cutout you click next`}
+              onClick={() => setCutoutPick({ sourceId: item.id, mode: "align-edge", side: it.side })}
+            >
+              {it.label}
+            </button>
+          ))}
         </div>
       </div>
       <div className="flex flex-col gap-1">
@@ -134,7 +133,8 @@ const CutoutPlacementActions = ({ item }: Props) => {
           </button>
         </div>
         <span className="text-xs opacity-70">
-          The wall left between the two pockets. At least the wall thickness, {units.toUnit(wall)} {units.unit}.
+          The wall left between the two pockets at their closest points, measured from the outer edge of
+          each lead-in chamfer. At least the wall thickness, {units.toUnit(wall)} {units.unit}.
         </span>
       </div>
       {siblings.length == 0 && (
