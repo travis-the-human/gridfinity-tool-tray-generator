@@ -136,8 +136,21 @@ export const slideDistanceOf = (moving: Point[], fixed: Point[], dir: Direction)
 
 const shiftPoints = (points: Point[], shift: Point) => points.map((p) => ({ x: p.x + shift.x, y: p.y + shift.y }));
 
-// Moves the cutout along X or Y, whichever the two are further apart on and
-// staying on the side it is on, until the closest points of the two pockets
+// Which way to slide: across the direction in which the two already sit side
+// by side. Pockets whose front-to-back spans overlap are side by side, so
+// they move in X (and the other way round). When both spans overlap, the
+// smaller overlap is the shorter way out; when neither does, the larger gap.
+export const offsetAxisOf = (a: Bounds, b: Bounds): "x" | "y" => {
+  const overlapX = Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX);
+  const overlapY = Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY);
+  if (overlapY > 0 && overlapX <= 0) return "x";
+  if (overlapX > 0 && overlapY <= 0) return "y";
+  if (overlapX > 0 && overlapY > 0) return overlapX <= overlapY ? "x" : "y";
+  return -overlapX >= -overlapY ? "x" : "y";
+};
+
+// Moves the cutout along X or Y (see offsetAxisOf), staying on the side it
+// is on, until the closest points of the two pockets
 // are exactly `gap` apart, so shapes can tuck into each other. Falls back to
 // edge-to-edge spacing of their bounds when they would slide past each other.
 export const nestShiftOf = (
@@ -149,7 +162,7 @@ export const nestShiftOf = (
   const b = boundsOfPoints(target)!;
   const ca = { x: (a.minX + a.maxX) / 2, y: (a.minY + a.maxY) / 2 };
   const cb = { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 };
-  const axis: "x" | "y" = Math.abs(ca.x - cb.x) >= Math.abs(ca.y - cb.y) ? "x" : "y";
+  const axis = offsetAxisOf(a, b);
   const side = (axis == "x" ? ca.x >= cb.x : ca.y >= cb.y) ? 1 : -1;
   const fallback = (): Point =>
     axis == "x"

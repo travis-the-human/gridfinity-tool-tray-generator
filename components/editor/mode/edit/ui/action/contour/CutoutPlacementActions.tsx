@@ -122,7 +122,7 @@ const CutoutPlacementActions = ({ item }: Props) => {
             id="offset-cutout-pick"
             className={smallButton}
             disabled={siblings.length == 0}
-            title="Then click the other cutout"
+            title="Then click the other cutout. Slides left/right if the two sit side by side, front/back if one is in front of the other."
             onClick={() => {
               const value = Math.max(gap, wall);
               setGap(value);

@@ -75,6 +75,16 @@ describe("cutout placement", () => {
     expect(pocketBoundsOf(moved)!.minX).toBeLessThan(pocketBoundsOf(b)!.maxX);
   });
 
+  it("slides sideways when the two sit side by side, even if one is much longer", () => {
+    // A long pocket on the left, a short one to its right but lower down.
+    const long: PlacedCutout = { points: rect(10, 120), cutout: noGrow, translation: { x: 0, y: 0, z: 0 } };
+    const short: PlacedCutout = { points: rect(10, 50), cutout: noGrow, translation: { x: 20, y: -30, z: 0 } };
+    const { shift } = nestShiftOf(pocketOutlineOf(short), pocketOutlineOf(long), 3);
+    expect(shift.y).toBe(0);
+    const moved = pocketBoundsOf(shiftedCutout(short, shift))!;
+    expect(moved.minX - pocketBoundsOf(long)!.maxX).toBeCloseTo(3, 3);
+  });
+
   it("aligns several to the extreme edge and distributes evenly", () => {
     const bounds = [
       { minX: 0, maxX: 10, minY: 0, maxY: 5 },
