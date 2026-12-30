@@ -4,6 +4,13 @@
 
 # Changelog
 
+## 0.18.0 - Beta (2026.12.30)
+
+- **Tool height and cutout depth**: a tool's height (how tall it stands lying as traced or measured) is now separate from its pocket. A tool cutout's **Cutout depth** starts at the tool height and can be set shallower (zones keep their proportions); its **Tool height** is shown as a faint orange ghost standing in the pocket, the panel says how far it sticks up above the organizer, and a warning (panel, ⚠ in the tree, drawer issues) appears when the tool would stand above the drawer's top, with how much deeper the pocket needs to be.
+- **Pocket depths page**: depth and split fields can be typed into freely; the value is applied on Enter or when you leave the field.
+- **Tool axis from tracing**: an axis set by hand while tracing a tool is the axis the pocket depths page uses (and goes back to with Find again).
+- **Organizer names**: new and duplicated organizers are named "Organizer N+1" (N = organizers in the drawer), skipping names already taken; empty bins "Bin N+1".
+
 ## 0.17.0 - Beta (2026.12.30)
 
 - **Stack organizers**: drag an organizer (or move it with the arrow keys) onto others and it stacks, its feet in their stacking lip. It can bridge two or more organizers. Moved off the edge of what's under it, it drops down; delete the one below and it drops too. Warnings when the stack is taller than the drawer, when an organizer underneath has no stacking lip, and when it's only partly supported (or rests on organizers of different heights). Render shows the stack; exports still print every part on its own.

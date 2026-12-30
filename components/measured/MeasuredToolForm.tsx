@@ -92,7 +92,7 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
     !(form.length > 0) && "Enter the length.",
     !(form.width > 0) && "Enter the width.",
     !(form.cornerRadius >= 0) && "Enter a corner radius (0 for square corners).",
-    !(form.thickness > 0) && "Enter the pocket depth.",
+    !(form.thickness > 0) && "Enter the tool height.",
   ].filter(Boolean) as string[];
   const radius = clampedRadius(form);
 
@@ -192,10 +192,10 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
           ></Field>
           <Field
             id="measured-thickness"
-            label="Pocket depth"
+            label="Tool height"
             value={form.thickness}
             onChange={(thickness) => set({ thickness })}
-            hint="How deep the tool sits; you can give parts of it different depths next."
+            hint="How tall the tool stands lying down. The pocket starts this deep; set a shallower pocket in the project, or different depths for parts of it next."
           ></Field>
         </div>
         <div className="md:w-1/2 flex items-center justify-center border border-black/30 dark:border-white/30 rounded-xl p-4 min-h-48">

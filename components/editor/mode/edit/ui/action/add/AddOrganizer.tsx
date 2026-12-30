@@ -17,6 +17,7 @@ import {
   findFreeCell,
   maxHeightUnitsFor,
   organizersOf,
+  nextOrganizerName,
 } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { useErrorModal } from "@/components/error/ErrorContext";
 
@@ -56,7 +57,7 @@ const AddOrganizer = ({ dictionary, drawer, empty }: Props) => {
       if (cell) {
         const organizer = {
           ...gridfinityItemOf(params, [], cell),
-          name: `${empty ? "Bin" : "Organizer"} ${organizersOf(drawer).length + 1}`,
+          name: nextOrganizerName(drawer, empty),
         };
         setModelData(
           forModelData(modelData).addItem(organizer, drawer.id),

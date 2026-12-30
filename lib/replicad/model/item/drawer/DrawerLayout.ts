@@ -2,7 +2,7 @@ import Point3D from "@/lib/Point3D";
 import Item from "../../Item";
 import ItemType from "../../ItemType";
 import Drawer, { DrawerParams } from "./Drawer";
-import Gridfinity, { convertGridfinityHeightUnits, organizerTotalHeightOf } from "../gridfinity/Gridfinity";
+import Gridfinity, { convertGridfinityHeightUnits, organizerTopOf, organizerTotalHeightOf } from "../gridfinity/Gridfinity";
 import GridfinityParams from "../gridfinity/GridfinityParams";
 import Point from "@/lib/data/Point";
 
@@ -183,6 +183,24 @@ export const movedOrganizerCell = (
 export type OrganizerIssue = {
   organizerId: string;
   message: string;
+  // The item inside the organizer the issue is about (a tool cutout).
+  itemId?: string;
+};
+
+// The pocket floor of a tool cutout (organizer frame, z = 0 at the body's
+// bottom), never below the floor limit.
+const pocketFloorOf = (organizer: Organizer, cutout: Item) => {
+  const top = organizerTopOf(organizer);
+  const floor = Math.max(0, organizer.params.wallThickness ?? 0);
+  const z = cutout.translation?.z ?? top;
+  return Math.max(floor, z - ((cutout as any).height ?? 0));
+};
+
+// How far a tool stands above its organizer's top (negative if below it).
+export const toolStandOutOf = (organizer: Organizer, cutout: Item): number | undefined => {
+  const toolHeight = (cutout as any).toolHeight as number | undefined;
+  if (!(toolHeight && toolHeight > 0)) return undefined;
+  return pocketFloorOf(organizer, cutout) + toolHeight - organizerTopOf(organizer);
 };
 
 export const maxHeightUnitsFor = (
@@ -219,6 +237,25 @@ export const organizerIssuesOf = (drawer: Drawer): OrganizerIssue[] => {
             : `${organizer.name} is ${height.toFixed(1)} mm tall, more than the ${drawer.params.depth} mm drawer depth.`,
       });
     }
+    // Tools standing up out of their pockets must stay under the drawer's top
+    // (the feet stand 5 mm below the organizer's body).
+    if (organizer.params.keepFull) {
+      (organizer.items ?? [])
+        .filter((it) => it.type == ItemType.Contour)
+        .forEach((cutout) => {
+          const toolHeight = (cutout as any).toolHeight as number | undefined;
+          if (!(toolHeight && toolHeight > 0)) return;
+          const toolTop = 5 + stack.base + pocketFloorOf(organizer, cutout) + toolHeight;
+          if (toolTop > drawer.params.depth + 1e-6) {
+            const over = toolTop - drawer.params.depth;
+            issues.push({
+              organizerId: organizer.id,
+              itemId: cutout.id,
+              message: `${cutout.name} in ${organizer.name} reaches ${toolTop.toFixed(1)} mm, ${over.toFixed(1)} mm above the ${drawer.params.depth} mm drawer height. Make its pocket at least ${over.toFixed(1)} mm deeper or the organizer lower.`,
+            });
+          }
+        });
+    }
     stack.restsOn
       .filter((lower) => lower.params.includeLip === false)
       .forEach((lower) =>
@@ -238,4 +275,15 @@ export const organizerIssuesOf = (drawer: Drawer): OrganizerIssue[] => {
     }
   });
   return issues;
+};
+
+// Name for a new or copied organizer: "Organizer N+1" (or "Bin N+1" for an
+// empty bin), N being the organizers in the drawer now, counting up past any
+// name already taken.
+export const nextOrganizerName = (drawer: Drawer, hollow = false): string => {
+  const prefix = hollow ? "Bin" : "Organizer";
+  const names = new Set(organizersOf(drawer).map((it) => it.name));
+  let n = organizersOf(drawer).length + 1;
+  while (names.has(`${prefix} ${n}`)) n++;
+  return `${prefix} ${n}`;
 };

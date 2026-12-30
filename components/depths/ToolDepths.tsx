@@ -15,6 +15,8 @@ import {
   toolAxisOf,
   ToolZones,
 } from "@/lib/data/contour/ToolZones";
+import CommitNumberInput from "@/components/fields/CommitNumberInput";
+import StepName from "@/lib/opencv/processor/steps/StepName";
 import Point from "@/lib/data/Point";
 import { contourPointsOf } from "@/lib/data/contour/ContourPoints";
 import { contourItemFromContext } from "@/lib/replicad/model/item/contour/Contour";
@@ -66,12 +68,14 @@ const largestOutlineIndexOf = (context: Context) => {
   return best.index;
 };
 
-// Starting zones for a tool without saved ones: the axis found from the
-// outline, one split where it narrows most, every zone at the tool thickness.
+// Starting zones for a tool without saved ones: the axis set while tracing,
+// or else found from the outline, one split where it narrows most, every zone at the tool thickness.
 const initialZonesOf = (context: Context): ToolZones => {
   const rings = ringsOf(context);
   const depth = context.details?.thickness && context.details.thickness > 0 ? context.details.thickness : 15;
-  const angle = toolAxisOf(rings);
+  // An axis set by hand while tracing the tool wins over finding one.
+  const traced = (context.settings as any)?.[StepName.TRACE_INK]?.axisAngle as number | undefined;
+  const angle = traced ?? toolAxisOf(rings);
   const split = suggestedSplitOf(rings, angle);
   return split == undefined
     ? { angle, splits: [], depths: [depth] }
@@ -132,7 +136,8 @@ const ToolDepths = ({ dictionary }: Props) => {
 
   const resetAxis = () => {
     if (!zones) return;
-    setAngle(toolAxisOf(rings));
+    const traced = (record?.settings as any)?.[StepName.TRACE_INK]?.axisAngle as number | undefined;
+    setAngle(traced ?? toolAxisOf(rings));
   };
 
   const setDepth = (index: number, depth: number) => {
@@ -246,8 +251,8 @@ const ToolDepths = ({ dictionary }: Props) => {
         <section className="border border-black/30 dark:border-white/30 rounded-xl p-3">
           <h2 className="font-semibold mb-1">Tool axis</h2>
           <p className="text-sm opacity-80 mb-2">
-            Split lines run straight across, at right angles to this axis. It is found from the outline; nudge
-            it for odd shapes.
+            Split lines run straight across, at right angles to this axis. It is the axis you set while
+            tracing the tool, or else found from the outline; nudge it for odd shapes. Find again goes back to it.
           </p>
           <div className="flex flex-row items-center gap-2 flex-wrap">
             <span id="axis-angle" className="font-mono w-16 text-right">
@@ -301,14 +306,13 @@ const ToolDepths = ({ dictionary }: Props) => {
                 <Button className="h-8 w-8 py-0" size="medium" style="secondary" onClick={() => setDepth(index, Math.round((depth - depthNudge) * 1000) / 1000)}>
                   −
                 </Button>
-                <input
+                <CommitNumberInput
                   className="zone-depth-input w-20 h-8 rounded-md border border-black/40 dark:border-white/40 bg-transparent px-2 text-right"
-                  type="number"
                   step={length.step(0.1)}
                   min={0}
                   value={length.toUnit(depth)}
-                  onChange={(event) => setDepth(index, length.fromUnit(parseFloat(event.target.value)))}
-                ></input>
+                  onCommit={(value) => setDepth(index, length.fromUnit(value))}
+                ></CommitNumberInput>
                 <span className="text-sm">{length.unit}</span>
                 <Button className="h-8 w-8 py-0" size="medium" style="secondary" onClick={() => setDepth(index, Math.round((depth + depthNudge) * 1000) / 1000)}>
                   +
@@ -325,17 +329,16 @@ const ToolDepths = ({ dictionary }: Props) => {
                   return (
                     <li key={index} className="split-row flex flex-row items-center gap-2 text-sm">
                       <span className="w-28 whitespace-nowrap">Between {index + 1} and {index + 2}</span>
-                      <input
+                      <CommitNumberInput
                         className="split-input w-20 h-8 rounded-md border border-black/40 dark:border-white/40 bg-transparent px-2 text-right"
-                        type="number"
                         step={length.step(0.5)}
                         value={length.unit == "in" ? length.toUnit(fromEnd) : round1(fromEnd)}
-                        onChange={(event) => {
-                          const value = length.fromUnit(parseFloat(event.target.value));
+                        onCommit={(typed) => {
+                          const value = length.fromUnit(typed);
                           if (!Number.isFinite(value)) return;
                           setSplit(index, zones.flipped ? range.max - value : range.min + value);
                         }}
-                      ></input>
+                      ></CommitNumberInput>
                       <span>
                         of {length.unit == "in" ? length.toUnit(range.length) : round1(range.length)} {length.unit}
                       </span>

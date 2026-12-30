@@ -50,3 +50,17 @@ describe("stacking organizers", () => {
     expect(stacksOf(drawer).get("B")!.base).toBe(0);
   });
 });
+
+describe("tool height", () => {
+  it("warns when a tool stands above the drawer's top and says how far it sticks up", async () => {
+    const { toolStandOutOf } = await import("./DrawerLayout");
+    const scissors = { id: "s", type: "contour", name: "Large Scissors", height: 50.8, toolHeight: 85.7, translation: { x: 0, y: 0, z: 16 }, rotation: { x: 0, y: 0, z: 0 } };
+    const bin = org("A", { x: 0, y: 0 }, { height: 3 });
+    bin.items = [scissors];
+    // Pocket floor at the wall limit (1.2 mm): 16 mm top, so 1.2 + 85.7 - 16 = 70.9 mm out.
+    expect(toolStandOutOf(bin, scissors as any)).toBeCloseTo(70.9, 1);
+    const messages = organizerIssuesOf(drawerOf([bin], 60)).filter((it) => it.itemId == "s");
+    expect(messages[0].message).toMatch(/Large Scissors in A reaches/);
+    expect(organizerIssuesOf(drawerOf([bin], 100)).some((it) => it.itemId == "s")).toBe(false);
+  });
+});

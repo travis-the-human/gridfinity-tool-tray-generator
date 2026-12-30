@@ -61,8 +61,15 @@ const CalibrationComponent = ({ dictionary }: Props) => {
       if (paperImageId && detailsContext.paperImage) {
         deleteImageBlob(detailsContext.paperImage).then(() => {});
       }
+      // A tool axis set by hand while tracing becomes the pocket depths axis.
+      const tracedAxis = (detailsContext.settings as any)?.[StepName.TRACE_INK]?.axisAngle as number | undefined;
+      const zones =
+        tracedAxis != undefined && detailsContext.zones && Math.abs(detailsContext.zones.angle - tracedAxis) > 0.05
+          ? { ...detailsContext.zones, angle: tracedAxis }
+          : detailsContext.zones;
       const context: Context = {
         ...detailsContext,
+        zones,
         contours: contours ? contours : [],
         paperImage: paperImageId ? paperImageId : detailsContext.paperImage,
       };

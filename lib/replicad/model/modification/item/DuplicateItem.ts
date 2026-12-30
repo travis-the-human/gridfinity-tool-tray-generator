@@ -9,7 +9,7 @@ import {
   withChildItems,
   withModifications,
 } from "../../Children";
-import { findFreeCell } from "../../item/drawer/DrawerLayout";
+import { findFreeCell, nextOrganizerName } from "../../item/drawer/DrawerLayout";
 import Drawer from "../../item/drawer/Drawer";
 
 const duplicateFor = (item: Item): Item => {
@@ -36,7 +36,11 @@ const duplicateItemFor = (data: ModelData) => {
       const drawer = findById(parentId) as Item & Drawer;
       if (drawer?.type == ItemType.Drawer) {
         const cell = findFreeCell(drawer, duplicate.params);
-        duplicate = { ...duplicate, cell: cell ?? duplicate.cell };
+        duplicate = {
+          ...duplicate,
+          cell: cell ?? duplicate.cell,
+          name: nextOrganizerName(drawer, !duplicate.params.keepFull),
+        };
       }
     }
     if (onNewItem) {

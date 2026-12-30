@@ -8,6 +8,7 @@ import ReplicadMesh from "../../scene/ReplicadMesh";
 import { useEditorContext } from "../../EditorContext";
 import Item, { modelKeyOf } from "@/lib/replicad/model/Item";
 import { isCuttingItem } from "@/lib/replicad/model/FlatItems";
+import ToolHeightGhost from "./three/ToolHeightGhost";
 import ItemType from "@/lib/replicad/model/ItemType";
 import { useModelCache } from "../../cache/ModelCacheContext";
 import { ReplicadMeshData } from "@/lib/replicad/WorkerResult";
@@ -126,6 +127,7 @@ const CanvasItem = memo(function CanvasItem({
         )}
 
         <FingerHoleMarkers item={item} />
+        <ToolHeightGhost item={item} />
         {children}
 
         {!model && item.type == ItemType.Primitive && (

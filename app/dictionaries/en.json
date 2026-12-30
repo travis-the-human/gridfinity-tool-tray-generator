@@ -45,7 +45,7 @@
     "orientationLandscape": "Measured landscape: {width} × {height} mm (from the corners you picked).",
     "orientationPortrait": "Measured portrait: {width} × {height} mm (from the corners you picked).",
     "orientationAfterCorners": "You pick the 4 corners on the Calibration page; landscape or portrait is worked out from them.",
-    "thickness": "Tool thickness (mm, optional – becomes the pocket depth)"
+    "thickness": "Tool height (mm, optional – how tall the tool stands lying as traced; the pocket depth starts at it)"
   },
   "orientation": {
     "landscape": "Landscape",

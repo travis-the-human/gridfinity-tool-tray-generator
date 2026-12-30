@@ -33,6 +33,14 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
       const drawer = drawerId ? findById(drawerId) : undefined;
       return drawer?.type == ItemType.Drawer && organizerIssuesOf(drawer as any).some((it) => it.organizerId == item.id);
     }
+    if (item.type == ItemType.Contour) {
+      // A tool standing above the drawer's top.
+      const { findParentId, findById } = forModelData(modelData);
+      const organizerId = findParentId(item.id);
+      const drawerId = organizerId ? findParentId(organizerId) : undefined;
+      const drawer = drawerId ? findById(drawerId) : undefined;
+      return drawer?.type == ItemType.Drawer && organizerIssuesOf(drawer as any).some((it) => it.itemId == item.id);
+    }
     if (item.type != ItemType.Text) return false;
     const { findParentId, findById } = forModelData(modelData);
     const { organizer, placed } = placedTextFor(item.id, findParentId, findById);
@@ -119,7 +127,13 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
         >
           {item.name}
           {spans && (
-            <span className="ml-1 text-orange-600" title={item.type == ItemType.Text ? "Part of this text is over a different height" : "See the warnings in this organizer's panel"} data-text-spans="true">
+            <span className="ml-1 text-orange-600" title={
+                item.type == ItemType.Text
+                  ? "Part of this text is over a different height"
+                  : item.type == ItemType.Contour
+                  ? "The tool stands above the drawer's top"
+                  : "See the warnings in this organizer's panel"
+              } data-text-spans="true">
               ⚠
             </span>
           )}

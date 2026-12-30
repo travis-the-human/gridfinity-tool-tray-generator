@@ -34,6 +34,10 @@ type Contour = {
   zones?: CutoutZones;
   // Text that moves and copies with the cutout, placed in its frame.
   items?: Item[];
+  // How tall the tool stands lying in its pocket (its height as measured),
+  // independent of the pocket depth (`height`); used for the height ghost and
+  // the drawer-height check.
+  toolHeight?: number;
 };
 
 const offsetOf = (contourOutline: ContourOutline, context: Context): Point => {
@@ -62,6 +66,8 @@ export const contourItemFromContext = (
   // Depths saved with the tool replace the height asked for.
   const saved = context.zones;
   const item = contourItemOf(offsetPoints, name, deepestOf(saved, height), offset, context.id);
+  const measured = context.details?.thickness;
+  item.toolHeight = measured && measured > 0 ? measured : item.height;
   if (saved && saved.depths.length > 0) {
     // The split lines go through the same steps as the outline.
     const axis = axisPoints(saved);
