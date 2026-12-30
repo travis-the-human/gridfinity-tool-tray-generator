@@ -26,7 +26,18 @@ import { drawFingerHoles } from "./draw/Cutout";
 import BooleanOperation from "./model/BooleanOperation";
 import { isHollowOrganizer, organizerTopOf } from "./model/item/gridfinity/Gridfinity";
 import { clipPositionsOf, clipsEnabled } from "./model/item/baseplate/BaseplateJoints";
-import { BISCUIT, CLIP, drawBiscuit, drawBiscuitSlot, drawClip } from "./draw/Joints";
+import {
+  BISCUIT,
+  CLIP,
+  drawBiscuit,
+  drawBiscuitSlot,
+  drawClip,
+  drawFootBiscuit,
+  drawFootBiscuitSlot,
+  FOOT_BISCUIT,
+} from "./draw/Joints";
+import { footBiscuitSlotsOf, isMidCellCut } from "./model/item/gridfinity/FootBiscuits";
+import { textSurfaceOf } from "./model/item/TextSurface";
 import SplitCut, { forSplitCut } from "./model/item/gridfinity/SplitCut";
 import { drawerMarginOf } from "./model/item/drawer/Drawer";
 import { baseplatePartName, organizerPartName } from "./PartNames";
@@ -104,24 +115,10 @@ const organizerModelOf = (organizer: Organizer): { model: ReplicadModelData; tex
     const span = 10000;
     return tool.intersect(makeBox([-span, -span, floor], [span, span, top + 1000])) as Shape3D;
   };
-  (organizer.items ?? []).forEach((child) => {
-    if (child.type == ItemType.Text) {
-      const text = child as Item & TextItem;
-      const depth = Math.max(0.1, text.height);
-      const style = textStyleOf(text);
-      const textColor = text.color ?? (style == TextStyle.EMBEDDED ? contrastingColorOf(color) : color);
-      if (style == TextStyle.RAISED) {
-        const body = placedText(text, 0, depth, top);
-        if (textColor.toLowerCase() == color.toLowerCase()) result = result.fuse(body) as Shape3D;
-        else textBodies.push({ shape: body, color: textColor });
-      } else {
-        result = result.cut(keepFloor(placedText(text, -depth, 1, top))) as Shape3D;
-        if (style == TextStyle.EMBEDDED) {
-          textBodies.push({ shape: placedText(text, -depth, 0, top), color: textColor });
-        }
-      }
-      return;
-    }
+  const children = organizer.items ?? [];
+  // Cutouts first, so text on a cutout's floor isn't cut away by its pocket.
+  children.forEach((child) => {
+    if (child.type == ItemType.Text) return;
     const model = modelOf(child);
     if (model) {
       result = processBooleanOperation(result, keepFloor(model as Shape3D), BooleanOperation.CUT) as Shape3D;
@@ -133,15 +130,33 @@ const organizerModelOf = (organizer: Organizer): { model: ReplicadModelData; tex
       });
     }
   });
+  children.forEach((child) => {
+    if (child.type != ItemType.Text) return;
+    const text = child as Item & TextItem;
+    // On the organizer's top, or on the floor of the cutout under its centre.
+    const surface = isHollowOrganizer(organizer) ? top : textSurfaceOf(organizer as any, text).z;
+    const style = textStyleOf(text);
+    // Cut-in and embedded text never goes below the floor limit.
+    const depth = style == TextStyle.RAISED ? Math.max(0.1, text.height) : Math.max(0.1, Math.min(text.height, surface - floor));
+    const textColor = text.color ?? (style == TextStyle.EMBEDDED ? contrastingColorOf(color) : color);
+    if (style == TextStyle.RAISED) {
+      const body = placedText(text, 0, depth, surface);
+      if (textColor.toLowerCase() == color.toLowerCase()) result = result.fuse(body) as Shape3D;
+      else textBodies.push({ shape: body, color: textColor });
+    } else {
+      result = result.cut(keepFloor(placedText(text, -depth, 1, surface))) as Shape3D;
+      if (style == TextStyle.EMBEDDED) {
+        textBodies.push({ shape: placedText(text, -depth, 0, surface), color: textColor });
+      }
+    }
+  });
   return { model: result, textBodies };
 };
 
 export const splitOf = (organizer: Organizer) =>
-  isHollowOrganizer(organizer)
-    ? undefined
-    : (organizer.modifications?.find(
-        (it) => it.type == ItemType.GridfinitySplit
-      ) as (Item & SplitModification) | undefined);
+  organizer.modifications?.find((it) => it.type == ItemType.GridfinitySplit) as
+    | (Item & SplitModification)
+    | undefined;
 
 export type PartKind = "baseplate" | "organizer" | "joint" | "text";
 
@@ -209,19 +224,30 @@ const biscuitSlotsOf = (model: Shape3D, organizer: Organizer, cut: SplitCut): Bi
 const organizerPartsOf = (
   drawer: Drawer,
   organizer: Organizer
-): { parts: NamedPart[]; biscuitHeights: number[] } => {
+): { parts: NamedPart[]; biscuitHeights: number[]; footBiscuits: number } => {
   const built = organizerModelOf(organizer);
   let model = built.model as Shape3D;
   const color = organizer.params.color ?? DEFAULT_PART_COLOR;
   const split = splitOf(organizer);
   const cuts = split?.cuts ?? [];
   const biscuitHeights: number[] = [];
+  let footBiscuits = 0;
   if (cuts.length > 0 && split?.biscuits !== false) {
-    const slots = cuts.flatMap((cut) => biscuitSlotsOf(model, organizer, cut));
-    slots.forEach((slot) => {
+    // A split through the middle of cells gets a flat biscuit in each foot it
+    // halves; one along cell boundaries gets upright biscuits in the solid
+    // material (solid organizers only: a hollow bin has none there).
+    const footSlots = cuts.filter(isMidCellCut).flatMap((cut) => footBiscuitSlotsOf(organizer.params, cut));
+    const wallSlots = isHollowOrganizer(organizer)
+      ? []
+      : cuts.filter((cut) => !isMidCellCut(cut)).flatMap((cut) => biscuitSlotsOf(model, organizer, cut));
+    wallSlots.forEach((slot) => {
       model = model.cut(drawBiscuitSlot({ x: slot.x, y: slot.y }, slot.alongX, slot.height)) as Shape3D;
       biscuitHeights.push(slot.height);
     });
+    footSlots.forEach((slot) => {
+      model = model.cut(drawFootBiscuitSlot({ x: slot.x, y: slot.y }, slot.alongX)) as Shape3D;
+    });
+    footBiscuits = footSlots.length;
   }
   const pieces = (cuts.length > 0 ? cutModel(model, cuts, organizer.params) : [model]) as Shape3D[];
   const offset = organizerOffsetOf(drawer.params, organizer);
@@ -255,6 +281,7 @@ const organizerPartsOf = (
       ...textParts,
     ],
     biscuitHeights,
+    footBiscuits,
   };
 };
 
@@ -321,15 +348,18 @@ export const namedPartsOf = (data: ModelData): NamedPart[] => {
   organizers.forEach((organizer) => {
     const result = organizerPartsOf(drawer, organizer);
     parts.push(...result.parts);
-    if (result.biscuitHeights.length > 0) {
-      const biscuits = result.biscuitHeights.map((height) => drawBiscuit(height));
+    if (result.biscuitHeights.length > 0 || result.footBiscuits > 0) {
+      const biscuits = [
+        ...Array.from({ length: result.footBiscuits }, () => drawFootBiscuit()),
+        ...result.biscuitHeights.map((height) => drawBiscuit(height)),
+      ];
       joints.push({
         name: `${organizer.name}-biscuits`,
-        model: rowOf(biscuits, rowY, BISCUIT.length + 6),
+        model: rowOf(biscuits, rowY, Math.max(BISCUIT.length, FOOT_BISCUIT.length) + 6),
         color: organizer.params.color ?? DEFAULT_PART_COLOR,
         kind: "joint",
       });
-      rowY -= BISCUIT.maxHeight + 6;
+      rowY -= Math.max(result.biscuitHeights.length > 0 ? BISCUIT.maxHeight : 0, FOOT_BISCUIT.width) + 6;
     }
   });
   return [...parts, ...joints];

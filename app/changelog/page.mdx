@@ -4,6 +4,14 @@
 
 # Changelog
 
+## 0.16.0 - Beta (2026.12.30)
+
+- **Foot biscuits**: split lines can now run through the middle of cells (the green lines in the split view). Such a split cuts each Gridfinity foot in half, and each halved foot gets a flat 16 × 10 × 1.6 mm biscuit with a 0.3 mm crush rib, below the floor, so no storage space is lost. Sizes from a test print that fitted. **Hollow bins can now be split** this way. **Auto split for bed** prefers splits through the middle of cells when they fit as well. Splits along cell boundaries of solid organizers keep the upright biscuits.
+- **Create pocket** (organizer Actions → Add): adds the largest rectangular pocket that fits the free space, always square to the organizer, keeping the wall thickness from the walls, tool cutouts, shapes and text. It is a box shape named "Pocket" with 2 mm rounded corners, the usual lead-in chamfer and the deepest depth allowed, and can be edited afterwards. Boxes now have **Corner radius** and **Top chamfer** settings.
+- **Tool cutouts, boxes and cylinders only turn flat** (about Z), like text: the move handle has no tilt rings and the Rotation X / Y fields are gone. Tilts saved earlier are set flat.
+- **Text on a cutout's floor**: text snaps to the lowest surface under its middle, the organizer top or the floor of a tool cutout (depth zones included). A warning shows in the text panel and a ⚠ in the tree when the text crosses onto another height. Cut-in text on a floor never goes below the floor limit.
+- **See-through cutouts** in the editor: tool cutouts and shapes are drawn faint with their outlines, so pocket floors and text on them show.
+
 ## 0.15.1 - Beta (2026.12.29)
 
 - Fixed: **Offset cutout** could move a cutout forward or back (even out of the organizer) when it sat beside a longer one. It now slides sideways when the two are side by side, front/back when one is in front of the other.

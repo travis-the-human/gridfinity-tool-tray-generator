@@ -7,6 +7,10 @@ export type BoxParams = {
   width: number;
   height: number;
   length: number;
+  // Rounded corners seen from above, and a 45° lead-in chamfer around the
+  // top edge (as on tool cutouts), in mm. Both optional (0 = sharp).
+  cornerRadius?: number;
+  chamfer?: number;
 };
 
 export type CylinderParams = {

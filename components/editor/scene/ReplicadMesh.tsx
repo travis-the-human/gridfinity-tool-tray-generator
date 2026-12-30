@@ -71,6 +71,8 @@ const ReplicadMesh = React.memo(function ShapeMeshes({
             polygonOffsetUnits={1.0}
             transparent={opacity >= 1 ? false : true}
             opacity={opacity}
+            // Faint (see-through) parts don't hide what is behind them.
+            depthWrite={opacity >= 0.5}
           />
         </mesh>
       )}

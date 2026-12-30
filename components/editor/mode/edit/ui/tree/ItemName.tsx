@@ -3,7 +3,12 @@
 import { Dictionary } from "@/app/dictionaries";
 import { useEditorContext } from "@/components/editor/EditorContext";
 import Item from "@/lib/replicad/model/Item";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useModelDataContext } from "@/components/editor/ModelDataContext";
+import { forModelData } from "@/lib/replicad/model/ForModelData";
+import ItemType from "@/lib/replicad/model/ItemType";
+import Gridfinity, { isHollowOrganizer } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import { textSurfaceOf } from "@/lib/replicad/model/item/TextSurface";
 import { Tooltip } from "react-tooltip";
 
 type Props = {
@@ -16,6 +21,16 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
   const { setInputFieldFocused, selectedId, renamingId, setRenamingId } =
     useEditorContext();
 
+  const { modelData } = useModelDataContext();
+  // Text that crosses a pocket edge or depth zone gets a warning mark.
+  const spans = useMemo(() => {
+    if (item.type != ItemType.Text) return false;
+    const { findParentId, findById } = forModelData(modelData);
+    const parentId = findParentId(item.id);
+    const parent = parentId ? findById(parentId) : undefined;
+    if (parent?.type != ItemType.Gridfinity || isHollowOrganizer(parent as Item & Gridfinity)) return false;
+    return textSurfaceOf(parent as Item & Gridfinity, item as any).spans;
+  }, [item, modelData]);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [originalName, setOriginalName] = useState<string>(item.name);
 
@@ -95,6 +110,11 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
           onClick={handleEditClick}
         >
           {item.name}
+          {spans && (
+            <span className="ml-1 text-orange-600" title="Part of this text is over a different height" data-text-spans="true">
+              ⚠
+            </span>
+          )}
         </label>
       )}
 

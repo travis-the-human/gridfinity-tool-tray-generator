@@ -146,3 +146,54 @@ export const drawBiscuit = (height: number): Shape3D => {
     .translate([-ribLength / 2, 0, thickness]) as Shape3D;
   return plate.fuse(rib) as Shape3D;
 };
+
+// Foot biscuit: a flat plate lying inside the two halves of a Gridfinity foot
+// that a split line crosses through the middle of the cell, below the floor,
+// so it takes no storage space and works in hollow bins too. Sizes from the
+// test print that fitted (Foot biscuit test print 1x2, 2026-12-30): 0.3 mm rib.
+export const FOOT_BISCUIT = {
+  length: 16,
+  width: 10,
+  thickness: 1.6,
+  // Slot: 0.2 mm wider, 0.3 mm longer at each end, 0.2 mm taller than the plate.
+  slotLength: 16.6,
+  slotWidth: 10.4,
+  slotHeight: 1.8,
+  // Slot floor above the organizer's underside (the feet are 5 mm tall).
+  slotBottom: 1.7,
+  ribHeight: 0.3,
+  ribWidth: 1,
+  ribLength: 12,
+  corner: 1,
+};
+
+// Height of the Gridfinity feet below the organizer body's bottom (z = 0).
+export const FOOT_HEIGHT = 5;
+
+// Slot for a foot biscuit, in the organizer's frame. `alongX`: the biscuit's
+// length runs along X (the seam runs along Y).
+export const drawFootBiscuitSlot = (center: Point, alongX: boolean): Shape3D => {
+  const { slotLength, slotWidth, slotHeight, slotBottom } = FOOT_BISCUIT;
+  const z0 = -FOOT_HEIGHT + slotBottom;
+  const box = makeBox(
+    [-slotLength / 2, -slotWidth / 2, z0],
+    [slotLength / 2, slotWidth / 2, z0 + slotHeight]
+  ) as Shape3D;
+  return placed(box, center, alongX, 0);
+};
+
+// A foot biscuit lying on the print bed, its length along X, rib on top.
+export const drawFootBiscuit = (): Shape3D => {
+  const { length, width, thickness, ribHeight, ribWidth, ribLength, corner } = FOOT_BISCUIT;
+  const plate = drawRoundedRectangle(length, width, corner)
+    .sketchOnPlane("XY")
+    .extrude(thickness) as Shape3D;
+  const rib = draw([-ribWidth / 2, 0])
+    .lineTo([ribWidth / 2, 0])
+    .lineTo([0, ribHeight])
+    .close()
+    .sketchOnPlane("YZ")
+    .extrude(ribLength)
+    .translate([-ribLength / 2, 0, thickness]) as Shape3D;
+  return plate.fuse(rib) as Shape3D;
+};

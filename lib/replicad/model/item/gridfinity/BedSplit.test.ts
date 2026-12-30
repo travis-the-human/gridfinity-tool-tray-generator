@@ -126,3 +126,16 @@ describe("piecesOfCuts", () => {
     expect(pieces.map((it) => it.fits)).toEqual([false, true]);
   });
 });
+
+describe("mid-cell auto split", () => {
+  test("prefers a split through the middle of cells when it fits as well", () => {
+    const plan = planBedSplit(4, 1, 42, { width: 120, depth: 120, margin: 5 }, true);
+    expect(plan.possible).toBe(true);
+    expect(plan.cuts.length).toBe(1);
+    expect(plan.cuts[0].start.x % 1).toBe(0.5);
+  });
+  test("keeps cell boundaries when a mid-cell split would not fit", () => {
+    const plan = planBedSplit(4, 1, 42, { width: 94, depth: 94, margin: 5 }, true);
+    expect(plan.cuts.every((it) => it.start.x % 1 == 0)).toBe(true);
+  });
+});

@@ -31,6 +31,7 @@ import AddPrimitive from "./add/AddPrimitive";
 import AddGroup from "./add/AddGroup";
 import AddText from "./add/AddText";
 import SplitGridfinityBox from "./gridfinity/SplitGridfinityBox";
+import CreatePocket from "./CreatePocket";
 import { isHollowOrganizer } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import EditContour from "./contour/EditContour";
 import SplitContour from "./contour/SplitContour";
@@ -234,6 +235,7 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
         <AddText dictionary={dictionary} selectedItem={organizer}></AddText>
         <AddPrimitive dictionary={dictionary} selectedItem={organizer}></AddPrimitive>
         <AddGroup dictionary={dictionary} selectedItem={organizer}></AddGroup>
+        {!isHollowOrganizer(organizer) && <CreatePocket dictionary={dictionary} organizer={organizer}></CreatePocket>}
       </ActionGroup>
       <ActionGroup dictionary={dictionary} name="Colour">
         <ColorSwatches
@@ -250,7 +252,7 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
         ></ColorSwatches>
       </ActionGroup>
       <ActionGroup dictionary={dictionary} name="Organizer">
-        {!hasSplit && !isHollowOrganizer(organizer) && <SplitGridfinityBox dictionary={dictionary} item={organizer}></SplitGridfinityBox>}
+        {!hasSplit && <SplitGridfinityBox dictionary={dictionary} item={organizer}></SplitGridfinityBox>}
         <ItemActions dictionary={dictionary} item={organizer} label="Organizer" />
       </ActionGroup>
     </>

@@ -55,7 +55,7 @@ const outlinesOf = (contourPoints: ContourPoints[]) => {
 // its normal (see ChamferOutline), so point i of each copy lines up with
 // point i of the others and the loft cannot twist. In narrow gaps the chamfer
 // gets smaller instead of folding over itself.
-const chamferedPocketOf = (
+export const chamferedPocketOf = (
   pocket: Point[],
   height: number,
   chamferSize: number

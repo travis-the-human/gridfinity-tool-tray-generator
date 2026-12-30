@@ -3,6 +3,7 @@ import Item from "./model/Item";
 import ItemType from "./model/ItemType";
 import Drawer from "./model/item/drawer/Drawer";
 import Gridfinity, { isHollowOrganizer } from "./model/item/gridfinity/Gridfinity";
+import { isMidCellCut } from "./model/item/gridfinity/FootBiscuits";
 import Baseplate from "./model/item/baseplate/Baseplate";
 import { SplitModification } from "./model/item/gridfinity/SplitModification";
 import { baseplateLayoutOf } from "./model/item/baseplate/BaseplateLayout";
@@ -37,11 +38,9 @@ export const partNamesOf = (data: ModelData): string[] => {
     }
   }
   organizersOf(drawer).forEach((organizer: Item & Gridfinity) => {
-    const split = isHollowOrganizer(organizer)
-      ? undefined
-      : (organizer.modifications?.find((it) => it.type == ItemType.GridfinitySplit) as
-          | (Item & SplitModification)
-          | undefined);
+    const split = organizer.modifications?.find((it) => it.type == ItemType.GridfinitySplit) as
+      | (Item & SplitModification)
+      | undefined;
     const pieces = split && split.cuts.length > 0 ? split.cuts.length + 1 : 1;
     for (let i = 0; i < pieces; i++) names.push(organizerPartName(organizer, i, pieces));
     const color = (organizer.params.color ?? DEFAULT_PART_COLOR).toLowerCase();
@@ -56,7 +55,12 @@ export const partNamesOf = (data: ModelData): string[] => {
     separateText.forEach((_, i) =>
       names.push(`${organizer.name}-text${separateText.length > 1 ? `-${i + 1}` : ""}`)
     );
-    if (pieces > 1 && split?.biscuits !== false) joints.push(`${organizer.name}-biscuits`);
+    // Hollow bins only get biscuits in the feet, from splits through the middle of cells.
+    const hasBiscuits =
+      pieces > 1 &&
+      split?.biscuits !== false &&
+      (!isHollowOrganizer(organizer) || split!.cuts.some(isMidCellCut));
+    if (hasBiscuits) joints.push(`${organizer.name}-biscuits`);
   });
   return [...names, ...joints];
 };

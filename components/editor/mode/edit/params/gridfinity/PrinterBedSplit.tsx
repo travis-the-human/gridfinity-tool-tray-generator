@@ -60,7 +60,7 @@ const PrinterBedSplit = ({ params }: Props) => {
   const { xSize, ySize, gridSize } = params;
 
   const plan = useMemo(
-    () => planBedSplit(xSize, ySize, gridSize, bed),
+    () => planBedSplit(xSize, ySize, gridSize, bed, true),
     [xSize, ySize, gridSize, bed]
   );
 

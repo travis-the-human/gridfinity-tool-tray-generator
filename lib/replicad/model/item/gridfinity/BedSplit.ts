@@ -126,32 +126,57 @@ const squareness = (pieces: SplitPiece[]) =>
     0
   );
 
+// The same split with every inner line moved half a cell, so it runs through
+// the middle of cells (where foot biscuits can join the pieces).
+const shiftedBy = (bounds: number[], shift: number) =>
+  bounds.map((it, i) => (i == 0 || i == bounds.length - 1 ? it : it + shift));
+
+const variantsOf = (bounds: number[], total: number, midCell: boolean): number[][] => {
+  if (!midCell || bounds.length <= 2) return [bounds];
+  return [-0.5, 0.5]
+    .map((shift) => shiftedBy(bounds, shift))
+    .filter((it) => isValidSplit(it) && it.every((b, i) => i == 0 || i == it.length - 1 || (b > 0 && b + 0.5 <= total)))
+    .concat([bounds]);
+};
+
+const midCellCount = (bounds: number[]) => bounds.slice(1, -1).filter((it) => it % 1 != 0).length;
+
+// `midCell`: prefer splits through the middle of cells when they fit as well,
+// since those get foot biscuits (and work for hollow bins).
 export const planBedSplit = (
   xSize: number,
   ySize: number,
   gridSize: number,
-  bed: PrinterBed
+  bed: PrinterBed,
+  midCell = false
 ): BedSplitPlan => {
   const maxX = Math.max(1, Math.floor(xSize));
   const maxY = Math.max(1, Math.floor(ySize));
 
   let best: { xBounds: number[]; yBounds: number[]; pieces: SplitPiece[] } | undefined;
+  const midOf = (it: { xBounds: number[]; yBounds: number[] }) => midCellCount(it.xBounds) + midCellCount(it.yBounds);
 
   for (let nx = 1; nx <= maxX; nx++) {
-    const xBounds = boundariesOf(xSize, nx);
-    if (!isValidSplit(xBounds)) continue;
-    for (let ny = 1; ny <= maxY; ny++) {
-      const yBounds = boundariesOf(ySize, ny);
-      if (!isValidSplit(yBounds)) continue;
-      const pieces = piecesOf(xBounds, yBounds, gridSize, bed);
-      if (!pieces.every((it) => it.fits)) continue;
-      if (
-        !best ||
-        pieces.length < best.pieces.length ||
-        (pieces.length == best.pieces.length &&
-          squareness(pieces) < squareness(best.pieces))
-      ) {
-        best = { xBounds, yBounds, pieces };
+    const plainX = boundariesOf(xSize, nx);
+    if (!isValidSplit(plainX)) continue;
+    for (const xBounds of variantsOf(plainX, xSize, midCell)) {
+      for (let ny = 1; ny <= maxY; ny++) {
+        const plainY = boundariesOf(ySize, ny);
+        if (!isValidSplit(plainY)) continue;
+        for (const yBounds of variantsOf(plainY, ySize, midCell)) {
+          const pieces = piecesOf(xBounds, yBounds, gridSize, bed);
+          if (!pieces.every((it) => it.fits)) continue;
+          const candidate = { xBounds, yBounds, pieces };
+          if (
+            !best ||
+            pieces.length < best.pieces.length ||
+            (pieces.length == best.pieces.length &&
+              (midOf(candidate) > midOf(best) ||
+                (midOf(candidate) == midOf(best) && squareness(pieces) < squareness(best.pieces))))
+          ) {
+            best = candidate;
+          }
+        }
       }
     }
   }

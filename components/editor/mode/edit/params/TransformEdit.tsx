@@ -5,6 +5,7 @@ import React, { ChangeEvent } from "react";
 import EditField from "../../EditField";
 import Item from "@/lib/replicad/model/Item";
 import AlignWithGridfinityButton from "./AlignWithGridfinityButton";
+import { isFlatItem } from "@/lib/replicad/model/FlatItems";
 
 type Props = {
   dictionary: Dictionary;
@@ -13,6 +14,8 @@ type Props = {
 };
 
 const TransformEdit = ({ dictionary, item, onItemChange }: Props) => {
+  // Cutouts and box/cylinder shapes only turn flat, about Z.
+  const flat = isFlatItem(item);
   const handleTranslationChange = (name: string) => {
     return (event: ChangeEvent<HTMLInputElement>) => {
       const value = Number.parseFloat(event.target.value);
@@ -72,6 +75,7 @@ const TransformEdit = ({ dictionary, item, onItemChange }: Props) => {
         </div>
       </div>
       <div className="flex flex-row gap-2">
+        {!flat && (<>
         <EditField
           className="w-full"
           value={item.rotation!.x}
@@ -88,11 +92,12 @@ const TransformEdit = ({ dictionary, item, onItemChange }: Props) => {
           name={"rotationY"}
           numberRange={rotationNumberRange}
         ></EditField>
+        </>)}
         <EditField
           className="w-full"
           value={item.rotation!.z}
           onChange={handleRotationChange("z")}
-          label={"Rotation Z (°)"}
+          label={flat ? "Rotation (°)" : "Rotation Z (°)"}
           name={"rotationZ"}
           numberRange={rotationNumberRange}
         ></EditField>

@@ -121,7 +121,7 @@ With the drawer selected, choose **Actions → Add organizer**. Set its size in 
 
 <Figure src="/guide-images/p2-organizer.jpg" alt="A 2 × 5 organizer on the drawer grid" />
 
-If an organizer is too big for your printer, choose **Actions → Split** and click the grid lines where it should be cut (or let the printer bed decide). Two **biscuits** per split line join the pieces: separate flat pieces with a crush rib, pressed into slots in both halves. They go where no tool pocket comes within 1 mm, so a crowded seam may get fewer, and export as one extra part, *ORGANIZER-biscuits*. Empty (hollow) bins can't be split.
+If an organizer is too big for your printer, choose **Actions → Split** and click the lines where it should be cut (or let the printer bed decide). The **green lines** run through the middle of the cells: a split there cuts the Gridfinity feet in half, and each halved foot gets a flat **foot biscuit** (16 × 10 × 1.6 mm, with a crush rib) in a slot below the floor, so the pieces line up without losing any storage space. This works for empty (hollow) bins too, and **Auto split for bed** uses these lines when the pieces fit as well. The **grey lines** are the cell boundaries: on a solid organizer, a split there gets two upright biscuits where no tool pocket comes within 1 mm (a crowded seam may get fewer); a hollow bin split there has nothing to hold a biscuit, so use the green lines. All biscuits export as one extra part, *ORGANIZER-biscuits*.
 
 Need a plain bin for loose parts instead? Choose **Actions → Add empty bin**. It's a traditional hollow Gridfinity bin with no cutouts. Set **Compartments X** and **Y** to split it with dividers. You can switch any organizer between *Solid* and *Hollow* with its **Type** setting.
 
@@ -133,7 +133,7 @@ Select the organizer and choose **Actions → Tool cutout**. Pick a tool you sav
 
 <Figure src="/guide-images/p2-add-cutout.jpg" alt="The Add tool cutout dialog: the pliers need 5 × 2 cells and fit the organizer" />
 
-Move and turn the tool cutout with the handles in the view or the fields below it. Its depths are the ones saved with the tool (step 1.7); a tool without saved depths starts at its thickness, and you can change its **Depth** here. Clearance and the lead-in chamfer are under *Tool cutout options*.
+Move the tool cutout and turn it flat with the handles in the view or the fields below it (cutouts lie flat; they don't tilt). Its depths are the ones saved with the tool (step 1.7); a tool without saved depths starts at its thickness, and you can change its **Depth** here. Clearance and the lead-in chamfer are under *Tool cutout options*.
 
 <Figure src="/guide-images/p2-cutout.jpg" alt="The pliers tool cutout placed in its organizer" />
 
@@ -145,6 +145,8 @@ A tool cutout's **Actions → Position** places it exactly:
 
 **Several at once:** hold **Ctrl** (Cmd on a Mac) and click tool cutouts in the same organizer, in the tree or the view. **Actions** then offers **Align** (the arrows line up that edge of all of them with the furthest one), **Distribute evenly** (across X or along Y: equal gaps, the two outermost stay put), **Duplicate** and **Delete**.
 
+**Create pocket** (organizer **Actions → Add**) fills the largest free rectangle with a pocket: always square to the organizer, the wall thickness away from the walls, tool cutouts, shapes and text, with 2 mm rounded corners, the lead-in chamfer and the deepest depth allowed. It's a box shape named *Pocket*; change its size, depth, corner radius or position afterwards like any shape. If there's no room for at least 10 × 10 mm, it says so.
+
 Esc cancels a pick. If you make an organizer bigger or smaller, it grows or shrinks toward the back and right; its front-left corner and everything in it stay where they are.
 
 ### 2.6 Add finger grab holes
@@ -155,7 +157,7 @@ Select the tool cutout and click **Place finger holes…**. Click beside the too
 
 ### 2.7 Labels and colours
 
-Select an organizer and choose **Actions → Add → Text** to put a label on its top face. Text always lies flat on top; move it in X and Y and turn it. Pick a style:
+Select an organizer and choose **Actions → Add → Text** to put a label on it. Text lies flat on the organizer's top face, or on the floor of a tool cutout when its middle is over one (it snaps to the lowest surface there, depth zones included); move it in X and Y and turn it. If part of the text crosses onto another height (a pocket edge), the text panel warns you and the tree shows ⚠. Tool cutouts are drawn see-through in the editor, so you can see text on their floors. Pick a style:
 
 - **Raised**: added on top of the organizer.
 - **Cut in**: engraved into the top.

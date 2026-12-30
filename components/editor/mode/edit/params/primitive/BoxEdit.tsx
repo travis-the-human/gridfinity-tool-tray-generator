@@ -45,6 +45,24 @@ const BoxEdit = ({ dictionary, boxParams, onParamsChange }: Props) => {
           name={"height"}
         ></EditField>
       </div>
+      <div className="flex flex-row gap-2">
+        <EditField
+          className="w-full"
+          value={boxParams.cornerRadius ?? 0}
+          onChange={handleNumberChange("cornerRadius")}
+          label={"Corner radius"}
+          name={"cornerRadius"}
+          numberRange={{ min: 0, max: 1000, step: 0.5 }}
+        ></EditField>
+        <EditField
+          className="w-full"
+          value={boxParams.chamfer ?? 0}
+          onChange={handleNumberChange("chamfer")}
+          label={"Top chamfer"}
+          name={"chamfer"}
+          numberRange={{ min: 0, max: 10, step: 0.1 }}
+        ></EditField>
+      </div>
     </>
   );
 };

@@ -7,6 +7,7 @@ import React, { memo, useEffect, useState } from "react";
 import ReplicadMesh from "../../scene/ReplicadMesh";
 import { useEditorContext } from "../../EditorContext";
 import Item, { modelKeyOf } from "@/lib/replicad/model/Item";
+import { isCuttingItem } from "@/lib/replicad/model/FlatItems";
 import ItemType from "@/lib/replicad/model/ItemType";
 import { useModelCache } from "../../cache/ModelCacheContext";
 import { ReplicadMeshData } from "@/lib/replicad/WorkerResult";
@@ -82,6 +83,9 @@ const CanvasItem = memo(function CanvasItem({
     if (item.type == ItemType.Gridfinity) {
       return wireframe ? 0 : 0.8;
     }
+    // Cutouts and shapes are pockets: drawn see-through (outline kept) so the
+    // pocket floor, and text on it, shows.
+    if (isCuttingItem(item)) return isSelected() ? 0.35 : 0.2;
     return 1;
   };
 

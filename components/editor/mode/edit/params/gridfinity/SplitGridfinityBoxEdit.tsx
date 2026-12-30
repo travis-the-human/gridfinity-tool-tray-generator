@@ -7,6 +7,7 @@ import PrinterBedSplit from "./PrinterBedSplit";
 import { activeOrganizerOf } from "../../GridfinitySplitContext";
 import { isHollowOrganizer } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import CheckboxField from "@/components/fields/CheckboxField";
+import { isMidCellCut } from "@/lib/replicad/model/item/gridfinity/FootBiscuits";
 
 type Props = {
   item: Item & SplitModification;
@@ -17,22 +18,26 @@ const SplitGridfinityBoxEdit = ({ item, onItemChange }: Props) => {
   const { modelData } = useModelDataContext();
   const gridfinity = activeOrganizerOf(modelData, item.id);
   if (!gridfinity) return null;
-  if (isHollowOrganizer(gridfinity)) {
-    return (
-      <p id="hollow-split-note" className="span-all text-sm">
-        An empty (hollow) bin can&apos;t be split: there is no material at the seam
-        to join the pieces. This split is ignored; delete it, or make the bin
-        smaller so it fits the printer bed.
-      </p>
-    );
-  }
+  const hollow = isHollowOrganizer(gridfinity);
+  const cuts = item.cuts ?? [];
+  const boundaryCuts = cuts.filter((cut) => !isMidCellCut(cut)).length;
 
   return (
     <>
       <p className="span-all text-sm">
-        Click the grid lines on top of the organizer in the 3D view to add or
-        remove split lines, or let the printer bed size decide.
+        Click the lines on top of the organizer in the 3D view to add or remove
+        split lines, or let the printer bed size decide. The green lines run
+        through the middle of the cells: a split there cuts the Gridfinity feet
+        in half, and each halved foot gets a flat biscuit below the floor, so no
+        storage space is lost. Grey lines are the cell boundaries.
       </p>
+      {hollow && boundaryCuts > 0 && (
+        <p id="hollow-split-note" className="span-all text-xs text-orange-700 dark:text-orange-400">
+          This bin is hollow: a split on a grey cell boundary has no material to
+          hold a biscuit, so those pieces aren&apos;t joined. Use the green lines
+          through the middle of the cells instead.
+        </p>
+      )}
       <div className="span-all">
         <PrinterBedSplit params={gridfinity.params}></PrinterBedSplit>
       </div>
@@ -44,10 +49,12 @@ const SplitGridfinityBoxEdit = ({ item, onItemChange }: Props) => {
           name="splitBiscuits"
         ></CheckboxField>
         <p className="text-xs opacity-70">
-          Two separate biscuits per split line, each with a crush rib, press into
-          slots in both pieces to line them up. They go where no tool pocket is
-          within 1 mm (fewer if there isn&apos;t room) and export as one extra part,
-          &quot;{gridfinity.name}-biscuits&quot;. Not meant to carry load.
+          Biscuits with a crush rib press into slots in both pieces to line them
+          up. A split through the middle of cells gets one flat 16 × 10 × 1.6 mm
+          biscuit in each foot it halves (works in hollow bins too). A split on
+          cell boundaries of a solid organizer gets two upright biscuits where no
+          tool pocket is within 1 mm (fewer if there isn&apos;t room). All export as
+          one extra part, &quot;{gridfinity.name}-biscuits&quot;. Not meant to carry load.
         </p>
       </div>
     </>

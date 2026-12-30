@@ -10,6 +10,8 @@ import ColorSwatches from "@/components/fields/ColorSwatches";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ItemType from "@/lib/replicad/model/ItemType";
+import Gridfinity, { isHollowOrganizer, organizerTopOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import { textSurfaceOf } from "@/lib/replicad/model/item/TextSurface";
 import { DEFAULT_PART_COLOR, contrastingColorOf } from "@/lib/data/FilamentColors";
 
 type Props = {
@@ -24,8 +26,8 @@ const STYLES: { style: TextStyle; label: string; hint: string }[] = [
   { style: TextStyle.EMBEDDED, label: "Embedded", hint: "Flush with the top, a separate body in another colour" },
 ];
 
-// Text always lies flat on the organizer's top face: it moves in X/Y and
-// turns about Z only.
+// Text lies flat on the organizer's top face or a cutout's floor: it moves in
+// X/Y and turns about Z only.
 const TextItemEdit = ({ item, onItemChange }: Props) => {
   const { modelData } = useModelDataContext();
   const { findParentId, findById } = forModelData(modelData);
@@ -34,6 +36,10 @@ const TextItemEdit = ({ item, onItemChange }: Props) => {
   const organizerColor =
     parent?.type == ItemType.Gridfinity ? parent.params.color ?? DEFAULT_PART_COLOR : DEFAULT_PART_COLOR;
   const style = textStyleOf(item);
+  const organizer = parent?.type == ItemType.Gridfinity ? (parent as Item & Gridfinity) : undefined;
+  const surface = organizer && !isHollowOrganizer(organizer) ? textSurfaceOf(organizer, item) : undefined;
+  const top = organizer ? organizerTopOf(organizer) : 0;
+  const floor = Math.max(0, organizer?.params.wallThickness ?? 0);
 
   const number = (name: string) => (event: ChangeEvent<HTMLInputElement>) => {
     const value = Number.parseFloat(event.target.value);
@@ -158,7 +164,29 @@ const TextItemEdit = ({ item, onItemChange }: Props) => {
           numberRange={{ min: -360, max: 360, step: 1 }}
         ></EditField>
       </div>
-      <p className="span-all text-xs opacity-70">Text always lies flat on the organizer&apos;s top face.</p>
+      <p id="text-surface-note" className="span-all text-xs opacity-70">
+        Text lies flat on the organizer&apos;s top face, or on the floor of a tool
+        cutout when its middle is over one.{" "}
+        {surface?.onFloor ? "It is on a cutout's floor now." : ""}
+      </p>
+      {surface?.spans && (
+        <p id="text-spans-warning" className="span-all text-xs text-orange-700 dark:text-orange-400">
+          Part of this text is over a different height (a pocket edge or another
+          depth zone), so it will be cut off or hang over a step. Move it fully
+          onto one surface.
+        </p>
+      )}
+      {surface?.onFloor && style != TextStyle.RAISED && item.height > surface.z - floor + 1e-6 && (
+        <p id="text-depth-note" className="span-all text-xs text-orange-700 dark:text-orange-400">
+          Only {(surface.z - floor).toFixed(1)} mm of floor is above the floor limit here, so
+          the text is cut that deep instead of {item.height} mm.
+        </p>
+      )}
+      {surface?.onFloor && style == TextStyle.RAISED && surface.z + item.height > top + 1e-6 && (
+        <p id="text-height-note" className="span-all text-xs text-orange-700 dark:text-orange-400">
+          This raised text sticks up above the organizer&apos;s top.
+        </p>
+      )}
     </>
   );
 };
