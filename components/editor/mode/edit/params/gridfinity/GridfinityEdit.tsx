@@ -12,7 +12,7 @@ import EditField from "../../../EditField";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import Gridfinity, {
-  convertGridfinityHeightUnits,
+  organizerTopOf,
 } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 import Item from "@/lib/replicad/model/Item";
@@ -31,24 +31,24 @@ type Props = {
 
 const HEIGHT_UNIT_MM = 7;
 
-const updateAlignedItems = (
+// Cutouts and shapes stay attached to the organizer's top surface when its
+// top moves (height, Solid/Hollow, solid fill), so their depths don't change.
+const keepChildrenOnTop = (
   data: ModelData,
+  organizerId: string,
   oldParams: GridfinityParams,
   newParams: GridfinityParams
 ): ModelData => {
-  const previousHeight = oldParams.height;
-  const { findAlignedItems } = forModelData(data);
-  const previouslyAlignedItems = findAlignedItems(
-    convertGridfinityHeightUnits(previousHeight)
-  );
-
-  let result = data;
-  previouslyAlignedItems.forEach((id) => {
-    const { alignWithGridfinity, getById } = forModelData(result);
-    const item = getById(id);
-    result = alignWithGridfinity(item);
+  const organizer = forModelData(data).findById(organizerId) as (Item & Gridfinity) | undefined;
+  if (!organizer) return data;
+  const dz = organizerTopOf({ ...organizer, params: newParams }) - organizerTopOf({ ...organizer, params: oldParams });
+  if (Math.abs(dz) < 1e-9) return data;
+  const items = (organizer.items ?? []).map((child) => {
+    if (child.type == ItemType.Text) return child;
+    const t = child.translation ?? { x: 0, y: 0, z: 0 };
+    return { ...child, translation: { ...t, z: t.z + dz } };
   });
-  return result;
+  return forModelData(data).updateItem({ ...organizer, items });
 };
 
 // An organizer keeps its front-left cell and grows toward +X / +Y, but its
@@ -100,11 +100,7 @@ const handleParamsChange = (
   oldParams: GridfinityParams,
   newParams: GridfinityParams
 ): ModelData => {
-  const previousHeight = oldParams.height;
-  let modelData = data;
-  if (previousHeight != newParams.height) {
-    modelData = updateAlignedItems(data, oldParams, newParams);
-  }
+  let modelData = keepChildrenOnTop(data, organizerId, oldParams, newParams);
   if (
     oldParams.xSize != newParams.xSize ||
     oldParams.ySize != newParams.ySize

@@ -81,9 +81,9 @@ describe("organizer moves", () => {
   const a = gridfinityItemOf({ ...defaultGridfinityParams(), xSize: 2, ySize: 2 }, [], { x: 0, y: 0 });
   const b = gridfinityItemOf({ ...defaultGridfinityParams(), xSize: 1, ySize: 1 }, [], { x: 3, y: 0 });
   const drawer = drawerItemOf({ depth: 60, gridSize: 42, xCount: 5, yCount: 3 }, [a, b]);
-  test("moves into free cells only", () => {
+  test("moves anywhere on the drawer (onto others it stacks)", () => {
     expect(movedOrganizerCell(drawer, a, 1, 0)).toEqual({ x: 1, y: 0 });
-    expect(movedOrganizerCell(drawer, a, 2, 0)).toBeUndefined(); // overlaps b
+    expect(movedOrganizerCell(drawer, a, 2, 0)).toEqual({ x: 2, y: 0 }); // stacks on b
     expect(movedOrganizerCell(drawer, a, -1, 0)).toBeUndefined(); // off the drawer
     expect(movedOrganizerCell(drawer, a, 0, 1)).toEqual({ x: 0, y: 1 });
     expect(movedOrganizerCell(drawer, a, 0, 2)).toBeUndefined(); // past the top

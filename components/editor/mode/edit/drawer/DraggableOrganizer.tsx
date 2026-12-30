@@ -8,7 +8,8 @@ import ItemType from "@/lib/replicad/model/ItemType";
 import Gridfinity from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import Drawer from "@/lib/replicad/model/item/drawer/Drawer";
 import {
-  isCellFree,
+  isCellInside,
+  withOrganizerMoved,
   organizerOffsetOf,
 } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { POINT_SCALE_THREEJS } from "@/lib/data/Point";
@@ -55,8 +56,12 @@ const DraggableOrganizer = ({ drawer, organizer, children }: Props) => {
 
   const savedCell = organizer.cell ?? { x: 0, y: 0 };
   const cell = drag?.cell ?? savedCell;
-  const offset = organizerOffsetOf(drawer.params, { ...organizer, cell });
-  const free = isCellFree(drawer, organizer.params, cell, organizer.id);
+  // Dropping onto other organizers stacks it; only off the drawer is refused.
+  const free = isCellInside(drawer, organizer.params, cell);
+  const placedDrawer = drag
+    ? ({ ...drawer, items: withOrganizerMoved(drawer, organizer, cell) } as Item & Drawer)
+    : drawer;
+  const offset = organizerOffsetOf(drawer.params, { ...organizer, cell }, placedDrawer);
 
   const splitPicking =
     forModelData(modelData).findById(selectedId)?.type == ItemType.GridfinitySplit;
@@ -107,9 +112,9 @@ const DraggableOrganizer = ({ drawer, organizer, children }: Props) => {
     const moved = drag.cell.x != savedCell.x || drag.cell.y != savedCell.y;
     if (moved) {
       lastDragEnd = Date.now();
-      if (isCellFree(drawer, organizer.params, drag.cell, organizer.id)) {
+      if (isCellInside(drawer, organizer.params, drag.cell)) {
         setModelData(
-          forModelData(modelData).updateItem({ ...organizer, cell: drag.cell }),
+          forModelData(modelData).updateItem({ ...drawer, items: withOrganizerMoved(drawer, organizer, drag.cell) } as Item),
           EditorHistoryType.OBJ_UPDATED,
           organizer.id
         );

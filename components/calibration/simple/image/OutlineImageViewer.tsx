@@ -241,6 +241,7 @@ export const OutlineImageViewer = ({
                 width={canvasSize.width}
                 height={canvasSize.height}
                 editor={inkEditor}
+                outline={outlinePoints}
               ></InkDrawOverlay>
             )}
             {measureMode && (

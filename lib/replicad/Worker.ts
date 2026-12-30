@@ -3,6 +3,7 @@ import * as Comlink from "comlink";
 import { namedPartsOf, NamedPart } from "./ModelProcessor";
 import Item from "./model/Item";
 import ItemType from "./model/ItemType";
+import PrimitiveType from "./model/item/PrimitiveType";
 import ReplicadModelData from "./draw/ReplicadModelData";
 import { drawItem } from "./draw/Draw";
 import { v4 as randomUUID } from "uuid";
@@ -50,7 +51,23 @@ const processItem = async (item: Item) => {
   }
   console.debug("Processing item", item.id, item.type);
 
-  return asResult([drawItem(item)]);
+  // Cutting tools reach a little above the organizer's top so they cut cleanly;
+  // the editor shows them only up to the top, where the pocket really ends,
+  // or their widening lead-in chamfers look wider than they are.
+  let shape = drawItem(item) as Shape3D;
+  const topOf = (): number | undefined => {
+    if (item.type == ItemType.Contour) return 0;
+    if (item.type == ItemType.Primitive && (item as any).params?.type == PrimitiveType.BOX && ((item as any).params.chamfer ?? 0) > 0) {
+      return (item as any).params.height;
+    }
+    return undefined;
+  };
+  const top = topOf();
+  if (top != undefined) {
+    const span = 100000;
+    shape = shape.intersect(makeBox([-span, -span, -span], [span, span, top])) as Shape3D;
+  }
+  return asResult([shape]);
 };
 
 // A block with the tool's pocket cut into it, for the pocket depths step.
@@ -101,7 +118,9 @@ const processModelData = async (modelData: ModelData) => {
   await waitForInitialization();
   console.debug("Processing modelData", modelData);
   const result = await replicadModelDataOf(modelData);
-  return { ...asResult(result.map((it) => it.model)), colors: result.map((it) => it.color) };
+  // Stacked organizers shown at their height in the drawer.
+  const shown = result.map((it) => (it.lift ? (it.model as Shape3D).translate([0, 0, it.lift]) : it.model));
+  return { ...asResult(shown), colors: result.map((it) => it.color) };
 };
 
 const downloadStl = async (modelData: ModelData) => {

@@ -57,7 +57,7 @@ const HELP: { [name: string]: string } = {
   lineOffset:
     "Grows (+) or shrinks (−) the outline after tracing. Use − if the pen sat away from the tool (thick nib or a tilted pen) and the outline comes out too big; + for a looser fit. The editor adds its own pocket clearance as well.",
   smoothing:
-    "Evens out hand wobble. 0.2–0.5 mm removes jitter and keeps corners; higher values round off small details.",
+    "Evens out hand wobble. 0.2–0.5 mm removes jitter and keeps corners; higher values (up to 10 mm) round off small details and corners.",
 };
 
 type Props = {
@@ -79,6 +79,8 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
     [InkTool.ERASER]: 4,
   });
   const [selectedStroke, setSelectedStroke] = useState<number>();
+  // Tool axis found from the outline (degrees), shown and used as the start.
+  const [autoAngle, setAutoAngle] = useState<number>();
   const strokes: InkStroke[] = stepSettings?.strokes ?? NO_STROKES;
   // Latest settings for the overlay's callbacks.
   const latest = useRef({ settings, stepSettings, onSettingsChange });
@@ -134,9 +136,11 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
       onChange: onStrokesChange,
       selected: selectedStroke != undefined && selectedStroke < strokes.length ? selectedStroke : undefined,
       onSelect: setSelectedStroke,
+      axisAngle: stepSettings?.axisAngle,
+      onAutoAxis: setAutoAngle,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drawingOpen, tool, widths, pixelsPerMm, strokes, selectedStroke, onStrokesChange]);
+  }, [drawingOpen, tool, widths, pixelsPerMm, strokes, selectedStroke, onStrokesChange, stepSettings?.axisAngle]);
   useEffect(() => () => setInkEditor(undefined), []); // eslint-disable-line react-hooks/exhaustive-deps
   // Leaving the step puts the tool down.
   useEffect(() => {
@@ -350,6 +354,89 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
             ? "Drag over the traced line to rub it out; erased areas show white."
             : "Choose a tool, then draw on the image. Panning is paused while a tool is chosen; the mouse wheel still zooms."}
         </p>
+      </div>
+      <div id="tool-axis" className="flex flex-col gap-2 text-sm mx-4 mt-2 mb-1 border-t border-black/20 dark:border-white/20 pt-2">
+        <div className="font-semibold">Tool axis</div>
+        <p className="text-xs opacity-70">
+          The dashed grey line on the image. It is found from the outline the same way as on the pocket
+          depths page; nudge it for odd shapes.
+        </p>
+        <div className="flex flex-row flex-wrap items-center gap-1">
+          <span id="tool-axis-angle" className="font-mono w-20">
+            {stepSettings.axisAngle != undefined
+              ? `${stepSettings.axisAngle.toFixed(1)}°`
+              : autoAngle != undefined
+              ? `${autoAngle.toFixed(1)}° (auto)`
+              : "Auto"}
+          </span>
+          {[-1, -0.1, 0.1, 1].map((delta) => (
+            <button
+              key={delta}
+              id={`tool-axis-${delta > 0 ? "plus" : "minus"}-${Math.abs(delta) == 1 ? "1" : "01"}`}
+              type="button"
+              className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+              onClick={() => update({ axisAngle: Math.round(((stepSettings.axisAngle ?? autoAngle ?? 0) + delta + 180) * 10) / 10 % 180 })}
+            >
+              {delta > 0 ? "+" : "−"}
+              {Math.abs(delta)}°
+            </button>
+          ))}
+          <button
+            id="tool-axis-0"
+            type="button"
+            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            onClick={() => update({ axisAngle: 0 })}
+          >
+            Along X
+          </button>
+          <button
+            id="tool-axis-turn-90"
+            type="button"
+            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            onClick={() => update({ axisAngle: ((stepSettings.axisAngle ?? autoAngle ?? 0) + 90) % 180 })}
+          >
+            Turn 90°
+          </button>
+          <button
+            id="tool-axis-auto"
+            type="button"
+            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            onClick={() => update({ axisAngle: undefined })}
+          >
+            Find again
+          </button>
+        </div>
+        <div className="font-semibold mt-1">Make symmetric</div>
+        <p className="text-xs opacity-70">
+          Mirrors the outline about the tool axis (X) or the line across it (Y), through the middle of the
+          tool, and keeps both: nothing traced is lost, so a lopsided trace comes out even. A hole stays
+          where both sides have one.
+        </p>
+        <div className="flex flex-row flex-wrap items-center gap-1">
+          {([
+            ["none", "Off"],
+            ["along", "Mirror about X (tool axis)"],
+            ["across", "Mirror about Y (across)"],
+          ] as const).map(([value, label]) => (
+            <button
+              key={value}
+              id={`symmetry-${value}`}
+              type="button"
+              className={
+                "px-2 py-0.5 rounded-md border text-xs " +
+                ((stepSettings.symmetry ?? "none") == value
+                  ? "bg-black text-white dark:bg-white dark:text-black"
+                  : "border-black dark:border-white")
+              }
+              // The mirror uses the axis on screen: an automatic one is kept as set.
+              onClick={() =>
+                update({ symmetry: value, axisAngle: value == "none" ? stepSettings.axisAngle : stepSettings.axisAngle ?? autoAngle })
+              }
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
     </SettingGroup>
   );

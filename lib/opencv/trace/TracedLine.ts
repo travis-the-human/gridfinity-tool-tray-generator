@@ -33,6 +33,11 @@ export type TraceInkSettings = {
   lineOffset: number;
   // Evens out hand wobble, mm.
   smoothing: number;
+  // Tool axis in degrees (0 = along X), or undefined to find it from the outline.
+  axisAngle?: number;
+  // Make symmetric: mirror about the tool axis ("along", X) or the line
+  // across it ("across", Y), keeping both outlines together.
+  symmetry?: "none" | "along" | "across";
 };
 
 export const defaultTraceInkSettings = (): TraceInkSettings => ({
@@ -254,9 +259,68 @@ export const inkMaskOf = (
   return mask;
 };
 
+export type ToolAxis = { angle: number; center: { x: number; y: number }; length: number };
+
 export type TracedOutlineResult =
-  | { outlines: ContourOutline[] }
+  | { outlines: ContourOutline[]; axis?: ToolAxis }
   | { errorMessage: string };
+
+// The tool's long axis (degrees, 0 = along X) and the middle of its extent
+// in that frame, from a filled region.
+export const toolAxisOf = (
+  region: cv.Mat,
+  angleOverride?: number,
+  bounds?: { x: number; y: number; width: number; height: number }
+): ToolAxis | undefined => {
+  const m = cv.moments(region, true);
+  if (m.m00 <= 0) return undefined;
+  const angle =
+    angleOverride ?? (0.5 * Math.atan2(2 * m.mu11, m.mu20 - m.mu02) * 180) / Math.PI;
+  const rad = (angle * Math.PI) / 180;
+  const u = { x: Math.cos(rad), y: Math.sin(rad) };
+  const box = bounds ?? { x: 0, y: 0, width: region.cols, height: region.rows };
+  const data = region.data;
+  let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+  for (let y = box.y; y < box.y + box.height; y++) {
+    const row = y * region.cols;
+    for (let x = box.x; x < box.x + box.width; x++) {
+      if (data[row + x] == 0) continue;
+      const pu = x * u.x + y * u.y;
+      const pv = -x * u.y + y * u.x;
+      if (pu < minU) minU = pu;
+      if (pu > maxU) maxU = pu;
+      if (pv < minV) minV = pv;
+      if (pv > maxV) maxV = pv;
+    }
+  }
+  if (!Number.isFinite(minU)) return undefined;
+  const cu = (minU + maxU) / 2;
+  const cv_ = (minV + maxV) / 2;
+  return {
+    angle,
+    center: { x: cu * u.x - cv_ * u.y, y: cu * u.y + cv_ * u.x },
+    length: maxU - minU,
+  };
+};
+
+// Mirrors the region about the tool axis or the line across it, through the
+// middle of the tool, and keeps both (the union): nothing traced is lost, and
+// a hole stays only where both sides have one.
+const makeSymmetric = (region: cv.Mat, axis: ToolAxis, symmetry: "along" | "across") => {
+  const rad = (axis.angle * Math.PI) / 180;
+  // Mirror line direction: the axis itself, or at right angles to it.
+  const d = symmetry == "along" ? { x: Math.cos(rad), y: Math.sin(rad) } : { x: -Math.sin(rad), y: Math.cos(rad) };
+  const a = d.x * d.x - d.y * d.y;
+  const b = 2 * d.x * d.y;
+  const { x: cx, y: cy } = axis.center;
+  // Reflection about a line through (cx, cy): p' = R (p - c) + c.
+  const matrix = cv.matFromArray(2, 3, cv.CV_64F, [a, b, cx - a * cx - b * cy, b, -a, cy - b * cx + a * cy]);
+  const mirrored = new cv.Mat();
+  cv.warpAffine(region, mirrored, matrix, region.size(), cv.INTER_NEAREST, cv.BORDER_CONSTANT, new cv.Scalar(0));
+  cv.bitwise_or(region, mirrored, region);
+  mirrored.delete();
+  matrix.delete();
+};
 
 type Hierarchy = { next: number; child: number; parent: number }[];
 
@@ -347,6 +411,7 @@ export const tracedOutlinesOf = (
 
   const regions: { area: number; outline: ContourOutline }[] = [];
   let largestInk = 0;
+  let largestAxis: { area: number; axis: ToolAxis } | undefined;
   try {
     for (let top = 0; top < count; top++) {
       if (hierarchy[top].parent >= 0) continue;
@@ -367,9 +432,26 @@ export const tracedOutlinesOf = (
           if (cv.contourArea(contours.get(hole)) >= minHoleArea) fill(hole, 0);
         }
 
+        const axis = toolAxisOf(region, settings.axisAngle, cv.boundingRect(contours.get(inside)));
+        if (axis && settings.symmetry && settings.symmetry != "none") {
+          makeSymmetric(region, axis, settings.symmetry);
+        }
+        if (axis && (!largestAxis || area > largestAxis.area)) largestAxis = { area, axis };
+
         if (settings.smoothing > 0) {
           const sigma = Math.max(0.5, settings.smoothing * pixelsPerMm);
-          cv.GaussianBlur(region, region, new cv.Size(0, 0), sigma);
+          // Large blurs (up to 10 mm) run on a scaled-down copy: blur time grows with the radius.
+          const factor = Math.max(1, Math.floor(sigma / 4));
+          if (factor > 1) {
+            const small = new cv.Mat();
+            const size = region.size();
+            cv.resize(region, small, new cv.Size(Math.max(1, Math.round(size.width / factor)), Math.max(1, Math.round(size.height / factor))), 0, 0, cv.INTER_AREA);
+            cv.GaussianBlur(small, small, new cv.Size(0, 0), sigma / factor);
+            cv.resize(small, region, size, 0, 0, cv.INTER_LINEAR);
+            small.delete();
+          } else {
+            cv.GaussianBlur(region, region, new cv.Size(0, 0), sigma);
+          }
           cv.threshold(region, region, 127, 255, cv.THRESH_BINARY);
         }
         if (settings.lineOffset != 0) {
@@ -402,5 +484,6 @@ export const tracedOutlinesOf = (
   }
   return {
     outlines: regions.sort((a, b) => b.area - a.area).map((it) => it.outline),
+    axis: largestAxis?.axis,
   };
 };

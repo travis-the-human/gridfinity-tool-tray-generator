@@ -165,3 +165,64 @@ export const textSurfaceOf = (organizer: Item & Gridfinity, text: TextLike): Tex
   }
   return { z, onFloor: z < top - 0.01, spans };
 };
+
+export type PocketArea = { minX: number; maxX: number; minY: number; maxY: number };
+
+// Bounds (in the organizer's frame) of the deepest pocket under a point: a
+// tool cutout's outline with its clearance, or a box/cylinder pocket.
+export const pocketUnder = (organizer: Item & Gridfinity, point: Point): PocketArea | undefined => {
+  const top = organizerTopOf(organizer);
+  let best: { z: number; area: PocketArea } | undefined;
+  const consider = (z: number, corners: Point[]) => {
+    const area = {
+      minX: Math.min(...corners.map((p) => p.x)),
+      maxX: Math.max(...corners.map((p) => p.x)),
+      minY: Math.min(...corners.map((p) => p.y)),
+      maxY: Math.max(...corners.map((p) => p.y)),
+    };
+    if (!best || z < best.z) best = { z, area };
+  };
+  (organizer.items ?? []).forEach((child) => {
+    const t = child.translation ?? { x: 0, y: 0, z: top };
+    const angle = ((child.rotation?.z ?? 0) * Math.PI) / 180;
+    const toWorld = (p: Point) => ({
+      x: t.x + p.x * Math.cos(angle) - p.y * Math.sin(angle),
+      y: t.y + p.x * Math.sin(angle) + p.y * Math.cos(angle),
+    });
+    if (child.type == ItemType.Primitive) {
+      const z = primitiveFloorAt(child as any, point, top);
+      if (z == undefined) return;
+      const params = (child as any).params;
+      const hx = params.type == PrimitiveType.CYLINDER ? params.radius : params.width / 2;
+      const hy = params.type == PrimitiveType.CYLINDER ? params.radius : params.length / 2;
+      consider(z, [{ x: -hx, y: -hy }, { x: hx, y: -hy }, { x: hx, y: hy }, { x: -hx, y: hy }].map(toWorld));
+      return;
+    }
+    if (child.type != ItemType.Contour) return;
+    const cutout = child as CutoutLike;
+    if (!cutout.points || cutout.points.length == 0) return;
+    const back = -angle;
+    const dx = point.x - t.x;
+    const dy = point.y - t.y;
+    const local = { x: dx * Math.cos(back) - dy * Math.sin(back), y: dx * Math.sin(back) + dy * Math.cos(back) };
+    const { outer, holes } = pocketOutlinesOf(cutout);
+    if (!pointInPolygon(local, outer) || holes.some((hole) => pointInPolygon(local, hole))) return;
+    consider(t.z - cutout.height, outer.map(toWorld));
+  });
+  return best ? (best as { z: number; area: PocketArea }).area : undefined;
+};
+
+// How far to move text so its middle is at the middle of the pocket under it.
+export const centreInPocketShift = (
+  organizer: Item & Gridfinity,
+  text: TextLike,
+  axes: "x" | "y" | "both"
+): Point | undefined => {
+  const middle = textCentreOf(text);
+  const area = pocketUnder(organizer, middle);
+  if (!area) return undefined;
+  return {
+    x: axes == "y" ? 0 : (area.minX + area.maxX) / 2 - middle.x,
+    y: axes == "x" ? 0 : (area.minY + area.maxY) / 2 - middle.y,
+  };
+};

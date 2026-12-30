@@ -2,17 +2,40 @@ import Item from "./Item";
 import ItemType from "./ItemType";
 import ModelData from "./ModelData";
 import BooleanOperation from "./BooleanOperation";
-import Gridfinity from "./item/gridfinity/Gridfinity";
+import Gridfinity, { organizerTopOf } from "./item/gridfinity/Gridfinity";
+import PrimitiveType from "./item/PrimitiveType";
 import { textStyleOf } from "./item/TextItem";
 import { textSurfaceOf } from "./item/TextSurface";
 import { isFlatItem } from "./FlatItems";
+import { fromCutoutFrame } from "./item/PlacedText";
 
 // Rules the editor keeps true after every change:
 // - nothing is added to an organizer by a cut/union switch (removed in fork
 //   2026.12.24): tool cutouts and shapes always cut, text has its own style;
 // - text on an organizer lies flat on its top face or a cutout's floor,
 //   turned only about Z; tool cutouts and box/cylinder shapes turn only about Z.
-const normalizeChildren = (items: Item[], organizer?: Item & Gridfinity): Item[] => {
+// Box and cylinder shapes in an organizer open on its top face: their top
+// stays there and Height sets the depth, never below the floor limit.
+const pocketOnTop = (item: Item, organizer: Item & Gridfinity): Item => {
+  if (item.type != ItemType.Primitive) return item;
+  const params = (item as any).params;
+  if (params?.type != PrimitiveType.BOX && params?.type != PrimitiveType.CYLINDER) return item;
+  if (!organizer.params.keepFull) return item;
+  const top = organizerTopOf(organizer);
+  const floor = Math.max(0, organizer.params.wallThickness ?? 0);
+  const height = Math.max(0.1, Math.min(params.height, top - floor));
+  const translation = item.translation ?? { x: 0, y: 0, z: 0 };
+  const z = top - height;
+  if (height == params.height && Math.abs(translation.z - z) < 1e-9) return item;
+  return { ...item, params: { ...params, height }, translation: { ...translation, z } } as Item;
+};
+
+const normalizeChildren = (
+  items: Item[],
+  organizer?: Item & Gridfinity,
+  parentIsOrganizer = false,
+  cutout?: Item
+): Item[] => {
   let changed = false;
   const result = items.map((item) => {
     let next = item;
@@ -20,12 +43,15 @@ const normalizeChildren = (items: Item[], organizer?: Item & Gridfinity): Item[]
       const style = textStyleOf(item as any);
       const translation = item.translation ?? { x: 0, y: 0, z: 0 };
       const rotation = item.rotation ?? { x: 0, y: 0, z: 0 };
-      // On the organizer's top, or on the floor of the cutout under its centre.
-      const top = organizer ? textSurfaceOf(organizer, item as any).z : translation.z;
+      // On the organizer's top, or on the floor of the cutout under its centre
+      // (text inside a tool cutout is placed in the cutout's frame).
+      const world = cutout ? { ...item, ...fromCutoutFrame(item, cutout) } : item;
+      const surface = organizer ? textSurfaceOf(organizer, world as any).z : translation.z;
+      const top = cutout ? surface - (cutout.translation?.z ?? 0) : surface;
       if (
         (item as any).style != style ||
         item.booleanOperation != BooleanOperation.CUT ||
-        translation.z != top ||
+        Math.abs(translation.z - top) > 1e-9 ||
         rotation.x != 0 ||
         rotation.y != 0
       ) {
@@ -45,12 +71,15 @@ const normalizeChildren = (items: Item[], organizer?: Item & Gridfinity): Item[]
       if (organizer && isFlatItem(next) && rotation && (rotation.x != 0 || rotation.y != 0)) {
         next = { ...next, rotation: { ...rotation, x: 0, y: 0 } };
       }
+      if (organizer && parentIsOrganizer) next = pocketOnTop(next, organizer);
     }
     if ("items" in next && Array.isArray((next as any).items)) {
       const children = (next as any).items as Item[];
       const nested = normalizeChildren(
         children,
-        next.type == ItemType.Gridfinity ? (next as Item & Gridfinity) : organizer
+        next.type == ItemType.Gridfinity ? (next as Item & Gridfinity) : organizer,
+        next.type == ItemType.Gridfinity,
+        next.type == ItemType.Contour ? next : undefined
       );
       if (nested != children) next = { ...next, items: nested } as Item;
     }

@@ -22,12 +22,15 @@ type Props = {
   dictionary: Dictionary;
   item: Item;
   onItemChange: (item: Item) => void;
+  // Items drawn in this item's frame (text inside a tool cutout).
+  children?: React.ReactNode;
 };
 
 const CanvasItem = memo(function CanvasItem({
   dictionary,
   item,
   onItemChange,
+  children,
 }: Props) {
   const { modelData } = useModelDataContext();
   const { wireframe, selectedId, selectedIds } = useEditorContext();
@@ -123,6 +126,7 @@ const CanvasItem = memo(function CanvasItem({
         )}
 
         <FingerHoleMarkers item={item} />
+        {children}
 
         {!model && item.type == ItemType.Primitive && (
           <ThreejsPrimitive

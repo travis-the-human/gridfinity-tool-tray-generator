@@ -107,13 +107,23 @@ const CanvasItemList = ({
             </GroupTransform>
           );
         }
+        const inside = item.type == ItemType.Contour ? ((item as any).items as Item[] | undefined) : undefined;
         return (
           <CanvasItem
             key={item.id}
             dictionary={dictionary}
             item={item}
             onItemChange={onItemChange}
-          ></CanvasItem>
+          >
+            {inside && inside.length > 0 && (
+              <CanvasItemList
+                dictionary={dictionary}
+                items={inside}
+                onItemChange={onItemChange}
+                parents={getWithParents(item)}
+              ></CanvasItemList>
+            )}
+          </CanvasItem>
         );
       })}
     </>

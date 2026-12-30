@@ -7,8 +7,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ItemType from "@/lib/replicad/model/ItemType";
-import Gridfinity, { isHollowOrganizer } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import { isHollowOrganizer } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import { textSurfaceOf } from "@/lib/replicad/model/item/TextSurface";
+import { placedTextFor } from "@/lib/replicad/model/item/PlacedText";
+import { organizerIssuesOf } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { Tooltip } from "react-tooltip";
 
 type Props = {
@@ -24,12 +26,18 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
   const { modelData } = useModelDataContext();
   // Text that crosses a pocket edge or depth zone gets a warning mark.
   const spans = useMemo(() => {
+    if (item.type == ItemType.Gridfinity) {
+      // Stacking and size problems of an organizer.
+      const { findParentId, findById } = forModelData(modelData);
+      const drawerId = findParentId(item.id);
+      const drawer = drawerId ? findById(drawerId) : undefined;
+      return drawer?.type == ItemType.Drawer && organizerIssuesOf(drawer as any).some((it) => it.organizerId == item.id);
+    }
     if (item.type != ItemType.Text) return false;
     const { findParentId, findById } = forModelData(modelData);
-    const parentId = findParentId(item.id);
-    const parent = parentId ? findById(parentId) : undefined;
-    if (parent?.type != ItemType.Gridfinity || isHollowOrganizer(parent as Item & Gridfinity)) return false;
-    return textSurfaceOf(parent as Item & Gridfinity, item as any).spans;
+    const { organizer, placed } = placedTextFor(item.id, findParentId, findById);
+    if (!organizer || !placed || isHollowOrganizer(organizer)) return false;
+    return textSurfaceOf(organizer, placed.world as any).spans;
   }, [item, modelData]);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [originalName, setOriginalName] = useState<string>(item.name);
@@ -111,7 +119,7 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
         >
           {item.name}
           {spans && (
-            <span className="ml-1 text-orange-600" title="Part of this text is over a different height" data-text-spans="true">
+            <span className="ml-1 text-orange-600" title={item.type == ItemType.Text ? "Part of this text is over a different height" : "See the warnings in this organizer's panel"} data-text-spans="true">
               ⚠
             </span>
           )}

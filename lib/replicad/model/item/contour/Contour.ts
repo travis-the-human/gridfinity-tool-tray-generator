@@ -32,6 +32,8 @@ type Contour = {
   cutout?: CutoutParams;
   // Pocket depth zones saved with the tool; `height` is then the deepest.
   zones?: CutoutZones;
+  // Text that moves and copies with the cutout, placed in its frame.
+  items?: Item[];
 };
 
 const offsetOf = (contourOutline: ContourOutline, context: Context): Point => {

@@ -115,8 +115,9 @@ const tracedOutlinesFrom = (
         : "";
     return { errorMessage: result.errorMessage + looking };
   }
+  const image = drawContourOutlines(result.outlines, ink.size());
   return {
-    image: drawContourOutlines(result.outlines, ink.size()),
+    image,
     contours: result.outlines,
   };
 };

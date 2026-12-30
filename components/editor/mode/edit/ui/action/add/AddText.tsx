@@ -11,6 +11,7 @@ import React from "react";
 import ActionButton from "../../../../../ui/action/ActionButton";
 import { textItemOf } from "@/lib/replicad/model/item/TextItem";
 import ItemType from "@/lib/replicad/model/ItemType";
+import { textCentreOf } from "@/lib/replicad/model/item/TextSurface";
 import getItemTypeIconFor from "../../icon/itemType/Icons";
 
 type Props = {
@@ -26,10 +27,16 @@ const AddText = ({ dictionary, selectedItem }: Props) => {
   const addPrimitive = () => {
     const { addItem, getParentIdForObjectCreation } = forModelData(modelData);
 
-    const parentId = getParentIdForObjectCreation(selectedItem);
+    // Text added to a tool cutout goes inside it (it moves and copies with
+    // the cutout), at the cutout's middle.
+    const intoCutout = selectedItem?.type == ItemType.Contour;
+    const parentId = intoCutout ? selectedItem!.id : getParentIdForObjectCreation(selectedItem);
     let textItem = textItemOf();
     const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
-    if (!parentId || parent?.type == ItemType.Gridfinity) {
+    if (intoCutout) {
+      const middle = textCentreOf({ ...(textItem as any), translation: { x: 0, y: 0, z: 0 } });
+      textItem = { ...textItem, translation: { x: -middle.x, y: -middle.y, z: 0 } };
+    } else if (!parentId || parent?.type == ItemType.Gridfinity) {
       const gridfinityHeight = gridfinityHeightOf(modelData, parentId);
       textItem = {
         ...textItem,

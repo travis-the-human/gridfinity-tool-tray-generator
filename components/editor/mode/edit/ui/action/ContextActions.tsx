@@ -14,7 +14,7 @@ import {
   defaultBaseplateParams,
 } from "@/lib/replicad/model/item/baseplate/Baseplate";
 import { loadBed } from "../../params/gridfinity/PrinterBedSplit";
-import { movedOrganizerCell } from "@/lib/replicad/model/item/drawer/DrawerLayout";
+import { movedOrganizerCell, withOrganizerMoved } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { useEditorContext } from "@/components/editor/EditorContext";
@@ -32,6 +32,7 @@ import AddGroup from "./add/AddGroup";
 import AddText from "./add/AddText";
 import SplitGridfinityBox from "./gridfinity/SplitGridfinityBox";
 import CreatePocket from "./CreatePocket";
+import CenterInPocket from "./CenterInPocket";
 import { isHollowOrganizer } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import EditContour from "./contour/EditContour";
 import SplitContour from "./contour/SplitContour";
@@ -202,8 +203,10 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
       setBlocked(true);
       return;
     }
+    // Moving onto another organizer stacks it; off the edge of what's under
+    // it, it drops down.
     setModelData(
-      forModelData(modelData).updateItem({ ...organizer, cell }),
+      forModelData(modelData).updateItem({ ...drawer, items: withOrganizerMoved(drawer, organizer, cell) } as Item),
       EditorHistoryType.OBJ_UPDATED,
       organizer.id
     );
@@ -228,7 +231,7 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
           {moveButton("move-organizer-down", "ArrowDown", ARROWS.down, 0, -1, "Move forward")}
           {moveButton("move-organizer-right", "ArrowRight", ARROWS.right, 1, 0, "Move right")}
         </div>
-        {blocked && <span id="move-blocked" className="text-xs text-red ml-1">That spot is taken</span>}
+        {blocked && <span id="move-blocked" className="text-xs text-red ml-1">Can&apos;t move off the drawer</span>}
       </ActionGroup>
       <ActionGroup dictionary={dictionary} name="Add">
         <AddContour dictionary={dictionary} selectedItem={organizer}></AddContour>
@@ -265,6 +268,9 @@ const ContourActions = ({ dictionary, contour }: Props & { contour: Item & Conto
     <>
     <ActionGroup dictionary={dictionary} name="Position">
       <CutoutPlacementActions dictionary={dictionary} item={contour} />
+    </ActionGroup>
+    <ActionGroup dictionary={dictionary} name="Add">
+      <AddText dictionary={dictionary} selectedItem={contour}></AddText>
     </ActionGroup>
     <ActionGroup dictionary={dictionary} name="Tool Cutout">
       <EditContour dictionary={dictionary}></EditContour>
@@ -374,6 +380,12 @@ const ContextActions = ({ dictionary, item, project }: Props & { project?: boole
     default: {
       const name = NAMES[target.type] ?? "Item";
       return (
+        <>
+        {target.type == ItemType.Text && (
+          <ActionGroup dictionary={dictionary} name="Center in pocket">
+            <CenterInPocket dictionary={dictionary} text={target}></CenterInPocket>
+          </ActionGroup>
+        )}
         <ActionGroup dictionary={dictionary} name={name}>
           {target.type == ItemType.Baseplate && (
             <>
@@ -383,6 +395,7 @@ const ContextActions = ({ dictionary, item, project }: Props & { project?: boole
           )}
           <ItemActions dictionary={dictionary} item={target} label={name} />
         </ActionGroup>
+        </>
       );
     }
   }

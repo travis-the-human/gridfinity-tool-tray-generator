@@ -100,7 +100,7 @@ const traceInkStep: ProcessingStep<TraceInkSettings> = {
     minStrokeWidth: { type: "number", min: 0, max: 5, step: 0.05 },
     gapClosing: { type: "number", min: 0, max: 10, step: 0.1 },
     lineOffset: { type: "number", min: -5, max: 5, step: 0.05 },
-    smoothing: { type: "number", min: 0, max: 3, step: 0.05 },
+    smoothing: { type: "number", min: 0, max: 10, step: 0.05 },
   },
   imageColorSpace: () => ColorSpace.GRAY_SCALE,
   process: traceInk,

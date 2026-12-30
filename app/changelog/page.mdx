@@ -4,6 +4,16 @@
 
 # Changelog
 
+## 0.17.0 - Beta (2026.12.30)
+
+- **Stack organizers**: drag an organizer (or move it with the arrow keys) onto others and it stacks, its feet in their stacking lip. It can bridge two or more organizers. Moved off the edge of what's under it, it drops down; delete the one below and it drops too. Warnings when the stack is taller than the drawer, when an organizer underneath has no stacking lip, and when it's only partly supported (or rests on organizers of different heights). Render shows the stack; exports still print every part on its own.
+- **Text inside a tool cutout**: add text from the cutout's **Actions → Add → Text**, or drag a text onto a cutout in the tree (and back out to the organizer). It moves, turns and is copied with the cutout, and sits on its floor.
+- **Center in pocket** for text: **X**, **Y** or **Both** centres the text in the pocket under it.
+- **Pockets stay on top**: box and cylinder shapes keep their top on the organizer's top face; Height sets the depth (never below the floor limit). Changing an organizer's height, or Solid/Hollow, moves its cutouts and shapes with the top face.
+- **Lead-in chamfers in the editor** are drawn only up to the organizer's top, as they are made; before, they looked about 1 mm wider on each side, so pockets at the minimum wall looked as if they overlapped (the finished pockets didn't).
+- **Tool axis and Make symmetric** when drawing on the traced outline: the tool axis shows as a grey line (found from the outline; set it Along X, nudge it, Turn 90° or Find again), and **Make symmetric** mirrors the outline about the axis (X) or across it (Y) and keeps both.
+- **Smoothing** for traced lines now goes up to 10 mm.
+
 ## 0.16.0 - Beta (2026.12.30)
 
 - **Foot biscuits**: split lines can now run through the middle of cells (the green lines in the split view). Such a split cuts each Gridfinity foot in half, and each halved foot gets a flat 16 × 10 × 1.6 mm biscuit with a 0.3 mm crush rib, below the floor, so no storage space is lost. Sizes from a test print that fitted. **Hollow bins can now be split** this way. **Auto split for bed** prefers splits through the middle of cells when they fit as well. Splits along cell boundaries of solid organizers keep the upright biscuits.

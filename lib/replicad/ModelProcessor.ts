@@ -17,6 +17,7 @@ import Drawer from "./model/item/drawer/Drawer";
 import { migrateModelData } from "./model/Migration";
 import {
   organizerOffsetOf,
+  stackOf,
   organizersOf,
 } from "./model/item/drawer/DrawerLayout";
 import Baseplate from "./model/item/baseplate/Baseplate";
@@ -38,6 +39,7 @@ import {
 } from "./draw/Joints";
 import { footBiscuitSlotsOf, isMidCellCut } from "./model/item/gridfinity/FootBiscuits";
 import { textSurfaceOf } from "./model/item/TextSurface";
+import { placedTextsOf } from "./model/item/PlacedText";
 import SplitCut, { forSplitCut } from "./model/item/gridfinity/SplitCut";
 import { drawerMarginOf } from "./model/item/drawer/Drawer";
 import { baseplatePartName, organizerPartName } from "./PartNames";
@@ -130,9 +132,10 @@ const organizerModelOf = (organizer: Organizer): { model: ReplicadModelData; tex
       });
     }
   });
-  children.forEach((child) => {
-    if (child.type != ItemType.Text) return;
-    const text = child as Item & TextItem;
+  // Text on the organizer and text inside tool cutouts (placed in the
+  // organizer's frame).
+  placedTextsOf(organizer as any).forEach(({ world }) => {
+    const text = world as Item & TextItem;
     // On the organizer's top, or on the floor of the cutout under its centre.
     const surface = isHollowOrganizer(organizer) ? top : textSurfaceOf(organizer as any, text).z;
     const style = textStyleOf(text);
@@ -168,6 +171,9 @@ export type NamedPart = {
   color: string;
   kind: PartKind;
   attachTo?: string;
+  // Height a stacked organizer (and its text) sits at in the drawer; only the
+  // Render view uses it, exports keep every part on the bed.
+  lift?: number;
 };
 
 type BiscuitSlot = { x: number; y: number; alongX: boolean; height: number };
@@ -251,6 +257,7 @@ const organizerPartsOf = (
   }
   const pieces = (cuts.length > 0 ? cutModel(model, cuts, organizer.params) : [model]) as Shape3D[];
   const offset = organizerOffsetOf(drawer.params, organizer);
+  const lift = stackOf(drawer, organizer).base;
   const names = pieces.map((_, index) => organizerPartName(organizer, index, pieces.length));
   // Each text body goes with the piece that holds its middle.
   const pieceOf = (body: Shape3D) => {
@@ -268,6 +275,7 @@ const organizerPartsOf = (
     attachTo: pieceOf(body.shape),
     color: body.color,
     kind: "text",
+    lift,
     model: body.shape.translate([offset.x, offset.y, offset.z]) as Shape3D,
   }));
   return {
@@ -276,6 +284,7 @@ const organizerPartsOf = (
         name: names[index],
         color,
         kind: "organizer" as PartKind,
+        lift,
         model: it.translate([offset.x, offset.y, offset.z]) as Shape3D,
       })),
       ...textParts,

@@ -49,3 +49,19 @@ describe("text on a created pocket", () => {
     expect(surfaceHeightAt(org, { x: 14.9, y: 9.9 })).toBeCloseTo(23);
   });
 });
+
+describe("centre in pocket", () => {
+  it("moves text to the middle of the pocket under it", async () => {
+    const { centreInPocketShift, textCentreOf } = await import("./TextSurface");
+    const pocket = { id: "p", type: ItemType.Primitive, name: "Pocket", params: { type: "box", width: 40, length: 20, height: 10 },
+      translation: { x: 10, y: 5, z: 13 }, rotation: { x: 0, y: 0, z: 0 } };
+    const org = organizerWith([pocket]);
+    const text = { text: "AB", fontSize: 5, translation: { x: 0, y: 0, z: 0 } };
+    const shift = centreInPocketShift(org, text, "both")!;
+    const moved = textCentreOf({ ...text, translation: { x: shift.x, y: shift.y, z: 0 } });
+    expect(moved.x).toBeCloseTo(10);
+    expect(moved.y).toBeCloseTo(5);
+    expect(centreInPocketShift(org, text, "x")!.y).toBe(0);
+    expect(centreInPocketShift(org, { ...text, translation: { x: 40, y: 40, z: 0 } }, "both")).toBeUndefined();
+  });
+});

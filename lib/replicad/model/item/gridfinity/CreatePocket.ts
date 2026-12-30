@@ -7,6 +7,7 @@ import { Bounds, insideBoundsOf, pocketOutlineOf } from "../contour/CutoutPlacem
 import { defaultCutoutParams } from "../contour/CutoutParams";
 import { pointInPolygon, textFootprintOf } from "../TextSurface";
 import Gridfinity, { organizerTopOf } from "./Gridfinity";
+import { placedTextsOf } from "../PlacedText";
 
 // "Create pocket": the largest X/Y-aligned rectangular pocket that fits in an
 // organizer's free space, the wall thickness away from its walls and from
@@ -17,13 +18,13 @@ export const POCKET_CORNER_RADIUS = 2;
 export const MIN_POCKET_SIZE = 10;
 
 // Each item's footprint at the organizer's top, in the organizer's frame.
-const footprintsOf = (organizer: Item & Gridfinity): Point[][] =>
-  (organizer.items ?? []).flatMap((child): Point[][] => {
+const footprintsOf = (organizer: Item & Gridfinity): Point[][] => [
+  ...placedTextsOf(organizer).map(({ world }) => textFootprintOf(world as any)),
+  ...(organizer.items ?? []).flatMap((child): Point[][] => {
     if (child.type == ItemType.Contour) {
       const outline = pocketOutlineOf(child as any);
       return outline.length >= 3 ? [outline] : [];
     }
-    if (child.type == ItemType.Text) return [textFootprintOf(child as any)];
     if (child.type == ItemType.Primitive) {
       const params = (child as any).params;
       const t = child.translation ?? { x: 0, y: 0, z: 0 };
@@ -48,7 +49,8 @@ const footprintsOf = (organizer: Item & Gridfinity): Point[][] =>
       ];
     }
     return [];
-  });
+  }),
+];
 
 const segmentsCross = (a: Point, b: Point, c: Point, d: Point) => {
   const cross = (o: Point, p: Point, q: Point) => (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);

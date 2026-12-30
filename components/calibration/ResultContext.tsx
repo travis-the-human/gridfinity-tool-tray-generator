@@ -27,6 +27,10 @@ export type InkEditor = {
   onChange: (strokes: InkStroke[]) => void;
   selected?: number;
   onSelect: (index?: number) => void;
+  // Tool axis set by hand (degrees), or undefined to find it from the outline.
+  axisAngle?: number;
+  // Told the axis found from the outline.
+  onAutoAxis?: (angle: number) => void;
 };
 
 type ResultContextType = {

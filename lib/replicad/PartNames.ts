@@ -4,6 +4,7 @@ import ItemType from "./model/ItemType";
 import Drawer from "./model/item/drawer/Drawer";
 import Gridfinity, { isHollowOrganizer } from "./model/item/gridfinity/Gridfinity";
 import { isMidCellCut } from "./model/item/gridfinity/FootBiscuits";
+import { placedTextsOf } from "./model/item/PlacedText";
 import Baseplate from "./model/item/baseplate/Baseplate";
 import { SplitModification } from "./model/item/gridfinity/SplitModification";
 import { baseplateLayoutOf } from "./model/item/baseplate/BaseplateLayout";
@@ -44,8 +45,7 @@ export const partNamesOf = (data: ModelData): string[] => {
     const pieces = split && split.cuts.length > 0 ? split.cuts.length + 1 : 1;
     for (let i = 0; i < pieces; i++) names.push(organizerPartName(organizer, i, pieces));
     const color = (organizer.params.color ?? DEFAULT_PART_COLOR).toLowerCase();
-    const separateText = (organizer.items ?? []).filter((it) => {
-      if (it.type != ItemType.Text) return false;
+    const separateText = placedTextsOf(organizer).map((placed) => placed.text).filter((it) => {
       const style = textStyleOf(it as any);
       return (
         style == TextStyle.EMBEDDED ||

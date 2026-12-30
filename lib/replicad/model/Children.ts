@@ -14,13 +14,18 @@ export const childItemsOf = (item: Item): Item[] | undefined => {
       return item.items;
     case ItemType.Gridfinity:
       return item.items ?? [];
+    case ItemType.Contour:
+      return (item as any).items;
     default:
       return undefined;
   }
 };
 
+// A tool cutout can hold text (it moves and copies with the cutout).
+export const holdsText = (item: Item): boolean => item.type == ItemType.Contour;
+
 export const withChildItems = (item: Item, items: Item[]): Item => {
-  if (!isContainer(item)) return item;
+  if (!isContainer(item) && !holdsText(item)) return item;
   return { ...item, items } as Item;
 };
 

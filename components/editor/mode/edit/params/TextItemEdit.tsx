@@ -12,6 +12,7 @@ import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ItemType from "@/lib/replicad/model/ItemType";
 import Gridfinity, { isHollowOrganizer, organizerTopOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import { textSurfaceOf } from "@/lib/replicad/model/item/TextSurface";
+import { placedTextFor } from "@/lib/replicad/model/item/PlacedText";
 import { DEFAULT_PART_COLOR, contrastingColorOf } from "@/lib/data/FilamentColors";
 
 type Props = {
@@ -31,13 +32,11 @@ const STYLES: { style: TextStyle; label: string; hint: string }[] = [
 const TextItemEdit = ({ item, onItemChange }: Props) => {
   const { modelData } = useModelDataContext();
   const { findParentId, findById } = forModelData(modelData);
-  const parentId = findParentId(item.id);
-  const parent = parentId ? findById(parentId) : undefined;
-  const organizerColor =
-    parent?.type == ItemType.Gridfinity ? parent.params.color ?? DEFAULT_PART_COLOR : DEFAULT_PART_COLOR;
+  const { organizer, placed } = placedTextFor(item.id, findParentId, findById);
+  const organizerColor = organizer?.params.color ?? DEFAULT_PART_COLOR;
   const style = textStyleOf(item);
-  const organizer = parent?.type == ItemType.Gridfinity ? (parent as Item & Gridfinity) : undefined;
-  const surface = organizer && !isHollowOrganizer(organizer) ? textSurfaceOf(organizer, item) : undefined;
+  const surface =
+    organizer && placed && !isHollowOrganizer(organizer) ? textSurfaceOf(organizer, placed.world as any) : undefined;
   const top = organizer ? organizerTopOf(organizer) : 0;
   const floor = Math.max(0, organizer?.params.wallThickness ?? 0);
 

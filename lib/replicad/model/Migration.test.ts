@@ -95,12 +95,12 @@ describe("drawer layout", () => {
     expect(findFreeCell(withOne, { ...organizer.params, xSize: 7 })).toBeUndefined();
   });
 
-  test("reports overlap, out of bounds and too tall", () => {
+  test("reports stacking, out of bounds and too tall", () => {
     const a = { ...organizer, name: "A", cell: { x: 0, y: 0 } };
     const b = { ...organizer, id: "b", name: "B", cell: { x: 1, y: 0 } };
     const c = { ...organizer, id: "c", name: "C", cell: { x: 5, y: 3 }, params: { ...organizer.params, height: 7 } };
     const messages = organizerIssuesOf({ ...drawer, items: [a, b, c] }).map((it) => it.message);
-    expect(messages.some((it) => it.includes("A overlaps B"))).toBe(true);
+    expect(messages.some((it) => it.includes("B is only partly supported"))).toBe(true);
     expect(messages.some((it) => it.includes("C extends outside"))).toBe(true);
     expect(messages.some((it) => it.includes("more than the 50 mm"))).toBe(true);
     expect(maxHeightUnitsFor(drawer.params, true)).toBe(6);

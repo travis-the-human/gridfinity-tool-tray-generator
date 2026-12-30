@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import ContourPoints from "@/lib/data/contour/ContourPoints";
+import { across, along, toolAxisOf } from "@/lib/data/contour/ToolZones";
 import { InkEditor } from "../../ResultContext";
 import {
   InkPoint,
@@ -25,6 +27,8 @@ type Props = {
   width: number;
   height: number;
   editor: InkEditor;
+  // The traced outline (image pixels), for the tool axis line.
+  outline?: ContourPoints[];
 };
 
 type HandleDrag = { index: number; end: 0 | 1; point: InkPoint };
@@ -36,7 +40,31 @@ const pathOf = (points: InkPoint[], width: number, height: number) =>
     ? `M ${points[0].x * width} ${points[0].y * height} l 0.01 0`
     : points.map((p, i) => `${i == 0 ? "M" : "L"} ${p.x * width} ${p.y * height}`).join(" ");
 
-const InkDrawOverlay = ({ width, height, editor }: Props) => {
+const InkDrawOverlay = ({ width, height, editor, outline }: Props) => {
+  // The tool axis, found from the outline the same way as on the pocket
+  // depths page (or set by hand), as a line through the tool's middle.
+  const autoAngle = useMemo(() => {
+    const rings = (outline ?? []).map((it) => it.points).filter((it) => it.length >= 3);
+    return rings.length > 0 ? toolAxisOf(rings) : undefined;
+  }, [outline]);
+  useEffect(() => {
+    if (autoAngle != undefined) editor.onAutoAxis?.(autoAngle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoAngle]);
+  const axisLine = useMemo(() => {
+    const rings = (outline ?? []).map((it) => it.points).filter((it) => it.length >= 3);
+    const angle = editor.axisAngle ?? autoAngle;
+    if (rings.length == 0 || angle == undefined) return undefined;
+    const points = rings.flat();
+    const us = points.map((p) => along(p, angle));
+    const vs = points.map((p) => across(p, angle));
+    const u0 = Math.min(...us), u1 = Math.max(...us);
+    const v = (Math.min(...vs) + Math.max(...vs)) / 2;
+    const rad = (angle * Math.PI) / 180;
+    const at = (u: number) => ({ x: u * Math.cos(rad) - v * Math.sin(rad), y: u * Math.sin(rad) + v * Math.cos(rad) });
+    const margin = (u1 - u0) * 0.08;
+    return { a: at(u0 - margin), b: at(u1 + margin) };
+  }, [outline, editor.axisAngle, autoAngle]);
   const svgRef = useRef<SVGSVGElement>(null);
   // Image pixels per screen pixel, so handles keep a usable size.
   const [unit, setUnit] = useState(1);
@@ -244,6 +272,19 @@ const InkDrawOverlay = ({ width, height, editor }: Props) => {
       onPointerUp={onPointerUp}
       onPointerLeave={() => setHover(undefined)}
     >
+      {axisLine && (
+        <line
+          id="tool-axis-line"
+          x1={axisLine.a.x}
+          y1={axisLine.a.y}
+          x2={axisLine.b.x}
+          y2={axisLine.b.y}
+          stroke="#7d7d7d"
+          strokeWidth={Math.max(1, (editor.pixelsPerMm ?? 1) * 0.4)}
+          strokeDasharray={`${Math.max(4, (editor.pixelsPerMm ?? 1) * 3)} ${Math.max(3, (editor.pixelsPerMm ?? 1) * 2)}`}
+          pointerEvents="none"
+        />
+      )}
       {shown.map((stroke, index) => strokeElement(stroke, index, index))}
       {draftStroke && strokeElement(draftStroke, "draft")}
       {pendingStart && (
