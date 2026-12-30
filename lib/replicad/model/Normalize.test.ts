@@ -41,3 +41,24 @@ describe("text inside a tool cutout", () => {
     expect(result.items[0].translation.z).toBeCloseTo(-8);
   });
 });
+
+describe("text follows the pocket under its centre", () => {
+  const pocket = { id: "p", type: ItemType.Primitive, name: "Bonus Pocket", params: { type: "box", width: 30, length: 20, height: 10 },
+    translation: { x: 20, y: 0, z: 13 }, rotation: { x: 0, y: 0, z: 0 } };
+  const text = (x: number) => ({ id: "t", type: ItemType.Text, name: "Text", text: "AB", fontSize: 5, height: 1, style: "raised",
+    translation: { x, y: -1.8, z: 23 }, rotation: { x: 0, y: 0, z: 0 } });
+  const organizerOf = (data: any) => data.items[0].items[0];
+  it("moves into the pocket, keeping its place, and back out", () => {
+    const data = dataWith(pocket);
+    organizerOf(data).items.push(text(17));
+    const inside = organizerOf(normalizeModelData(data));
+    expect(inside.items.map((it: any) => it.id)).toEqual(["p"]);
+    expect(inside.items[0].items[0].translation.x).toBeCloseTo(-3);
+    expect(inside.items[0].items[0].translation.z).toBeCloseTo(0); // a box pocket's frame starts at its floor
+    // Moved off the pocket: back to the organizer.
+    const moved = { ...inside, items: [{ ...inside.items[0], items: [{ ...inside.items[0].items[0], translation: { x: 30, y: 30, z: -10 } }] }] };
+    const out = organizerOf(normalizeModelData({ items: [{ ...data.items[0], items: [moved] }] } as any));
+    expect(out.items.map((it: any) => it.id)).toEqual(["p", "t"]);
+    expect(out.items[1].translation.x).toBeCloseTo(50);
+  });
+});

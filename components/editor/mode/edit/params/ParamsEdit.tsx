@@ -1,6 +1,7 @@
 import { Dictionary } from "@/app/dictionaries";
 import React, { useCallback } from "react";
 import GridfinityEdit from "./gridfinity/GridfinityEdit";
+import FingerPocketsEdit from "./contour/FingerPocketsEdit";
 import GroupEdit from "./GroupEdit";
 import PrimitiveEdit from "./primitive/PrimitiveEdit";
 import ContourEdit from "./contour/ShadowEdit";
@@ -32,6 +33,9 @@ const ParamsEdit = ({ dictionary, item }: Props) => {
   );
 
   const propertiesComponentFor = () => {
+    if ((item.type as ItemType) == ItemType.FingerHoles) {
+      return <FingerPocketsEdit contourId={(item as any).contourId}></FingerPocketsEdit>;
+    }
     switch (item.type) {
       case ItemType.Drawer:
         return <DrawerEdit dictionary={dictionary} item={item}></DrawerEdit>;

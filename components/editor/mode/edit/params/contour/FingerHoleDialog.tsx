@@ -246,8 +246,8 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
           </label>
           <span id="finger-hole-count" className="text-sm">
             {holes.positions.length == 0
-              ? "No finger holes yet."
-              : `${holes.positions.length} finger hole${holes.positions.length == 1 ? "" : "s"}.`}
+              ? "No finger pockets yet."
+              : `${holes.positions.length} finger pocket${holes.positions.length == 1 ? "" : "s"}.`}
           </span>
           {holes.positions.length > 0 && (
             <Button size="medium" style="secondary" type="button" onClick={() => update({ fingerHoles: [] })}>

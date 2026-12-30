@@ -64,7 +64,7 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
     const savedAxis = detailsContext.zones ? (detailsContext.zones.angle * Math.PI) / 180 : undefined;
     let item = {
       ...alignedCutoutOf(fromContext, savedAxis),
-      name: detailsContext.details.name || "Tool cutout",
+      name: detailsContext.details.name || "Tool Pocket",
       cutout: defaultCutoutParams(),
     };
     const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
@@ -97,8 +97,8 @@ const AddContour = ({ dictionary, selectedItem }: Props) => {
         id={"add-contour-button"}
         onClick={openContourDialog}
         icon={getItemTypeIconFor(ItemType.Contour)}
-        label="Tool cutout"
-        tooltip="Add one of your saved Tools as a tool cutout in the selected organizer"
+        label="Tool Pocket"
+        tooltip="Add one of your saved Tools as a tool pocket in the selected organizer"
       ></ActionButton>
 
       <ContourImportDialog

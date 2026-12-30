@@ -9,7 +9,7 @@ import { pointInPolygon, textFootprintOf } from "../TextSurface";
 import Gridfinity, { organizerTopOf } from "./Gridfinity";
 import { placedTextsOf } from "../PlacedText";
 
-// "Create pocket": the largest X/Y-aligned rectangular pocket that fits in an
+// "Create bonus pocket": the largest X/Y-aligned rectangular pocket that fits in an
 // organizer's free space, the wall thickness away from its walls and from
 // every cutout, shape and text.
 

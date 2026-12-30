@@ -119,9 +119,12 @@ const PrimitiveEdit = ({ dictionary, item }: Props) => {
   return (
     <>
       <SelectField
-        label="Primitive Type"
+        label="Shape"
         name={"primitive-type"}
-        options={primitiveTypeOptionsFor(dictionary)}
+        // Spheres and capsules are left out for now; one saved earlier still shows its own type.
+        options={primitiveTypeOptionsFor(dictionary).filter(
+          (it: any) => [PrimitiveType.BOX, PrimitiveType.CYLINDER].includes(it.value) || it.value == item.params.type
+        )}
         value={item.params.type}
         onChange={handleTypeChange}
       ></SelectField>

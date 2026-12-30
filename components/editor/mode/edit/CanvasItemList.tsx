@@ -107,7 +107,10 @@ const CanvasItemList = ({
             </GroupTransform>
           );
         }
-        const inside = item.type == ItemType.Contour ? ((item as any).items as Item[] | undefined) : undefined;
+        const inside =
+          item.type == ItemType.Contour || item.type == ItemType.Primitive
+            ? ((item as any).items as Item[] | undefined)
+            : undefined;
         return (
           <CanvasItem
             key={item.id}

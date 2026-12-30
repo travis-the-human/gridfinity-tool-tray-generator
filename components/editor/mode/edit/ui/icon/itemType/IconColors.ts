@@ -8,6 +8,7 @@ const COLORS = {
   [ItemType.Group]: "",
   [ItemType.Text]: "",
   [ItemType.Baseplate]: "#6b6b6b",
+  [ItemType.FingerHoles]: "#d9480f",
 };
 const getColorFor = (type: ItemType) => {
   if (

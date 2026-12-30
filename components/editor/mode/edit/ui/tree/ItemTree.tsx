@@ -12,7 +12,7 @@ import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import GroupedItem from "./GroupedItem";
 import TreeElementList from "./TreeElementList";
 import ModelData from "@/lib/replicad/model/ModelData";
-import { childItemsOf, modificationsOf } from "@/lib/replicad/model/Children";
+import { childItemsOf, holdsText, modificationsOf } from "@/lib/replicad/model/Children";
 import { textMovedTo } from "@/lib/replicad/model/item/PlacedText";
 import ProjectRow from "./ProjectRow";
 
@@ -26,6 +26,7 @@ const NON_DRAGGABLE_TYPES = [
   ItemType.GridfinitySplit,
   ItemType.ContourShell,
   ItemType.Baseplate,
+  ItemType.FingerHoles,
 ];
 
 const isNotDraggable = (item: Item): boolean => {
@@ -99,7 +100,7 @@ const ItemTree = ({ dictionary }: Props) => {
     const parentId = findParentId(item.id);
     const parent = parentId ? findById(parentId) : undefined;
     if (item.type != ItemType.Text) return false;
-    if (target.type != ItemType.Contour && !(target.type == ItemType.Gridfinity && parent?.type == ItemType.Contour)) {
+    if (!holdsText(target) && !(target.type == ItemType.Gridfinity && parent && holdsText(parent))) {
       return false;
     }
     const moved = textMovedTo(item, parent, target);
@@ -116,7 +117,7 @@ const ItemTree = ({ dictionary }: Props) => {
     if (targetItem.type == ItemType.Drawer) return;
     if (moveText(item, targetItem)) return;
     // Only text goes inside a tool cutout.
-    if (targetItem.type == ItemType.Contour && item.type != ItemType.Text) return;
+    if (holdsText(targetItem) && item.type != ItemType.Text) return;
     if (targetItem.type == ItemType.Group || targetItem.type == ItemType.Gridfinity) {
       setModelData(
         moveToGroup(item, targetItem),
@@ -147,12 +148,12 @@ const ItemTree = ({ dictionary }: Props) => {
     const sourceParentId = findParentId(sourceItem.id);
     const sourceParent = sourceParentId ? getById(sourceParentId) : undefined;
     // Only text sits inside a tool cutout; moving text in or out keeps its place.
-    if (targetParent?.type == ItemType.Contour && sourceItem.type != ItemType.Text) return;
+    if (targetParent && holdsText(targetParent) && sourceItem.type != ItemType.Text) return;
     if (
       sourceItem.type == ItemType.Text &&
       targetParent &&
       sourceParentId != parentId &&
-      (targetParent.type == ItemType.Contour || sourceParent?.type == ItemType.Contour)
+      (holdsText(targetParent) || (sourceParent && holdsText(sourceParent)))
     ) {
       moveText(sourceItem, targetParent);
       return;

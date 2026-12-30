@@ -7,7 +7,7 @@ import PrimitiveType from "./item/PrimitiveType";
 import { textStyleOf } from "./item/TextItem";
 import { textSurfaceOf } from "./item/TextSurface";
 import { isFlatItem } from "./FlatItems";
-import { fromCutoutFrame } from "./item/PlacedText";
+import { fromCutoutFrame, settledTexts } from "./item/PlacedText";
 
 // Rules the editor keeps true after every change:
 // - nothing is added to an organizer by a cut/union switch (removed in fork
@@ -73,13 +73,18 @@ const normalizeChildren = (
       }
       if (organizer && parentIsOrganizer) next = pocketOnTop(next, organizer);
     }
+    // Text belongs to the pocket under its centre (shown under it in the tree).
+    if (next.type == ItemType.Gridfinity) {
+      const settled = settledTexts(next as Item & Gridfinity);
+      if (settled != next) next = settled;
+    }
     if ("items" in next && Array.isArray((next as any).items)) {
       const children = (next as any).items as Item[];
       const nested = normalizeChildren(
         children,
         next.type == ItemType.Gridfinity ? (next as Item & Gridfinity) : organizer,
         next.type == ItemType.Gridfinity,
-        next.type == ItemType.Contour ? next : undefined
+        (next.type as ItemType) == ItemType.Contour || (next.type as ItemType) == ItemType.Primitive ? next : undefined
       );
       if (nested != children) next = { ...next, items: nested } as Item;
     }

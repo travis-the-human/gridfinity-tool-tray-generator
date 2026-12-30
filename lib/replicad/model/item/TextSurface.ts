@@ -170,9 +170,17 @@ export type PocketArea = { minX: number; maxX: number; minY: number; maxY: numbe
 
 // Bounds (in the organizer's frame) of the deepest pocket under a point: a
 // tool cutout's outline with its clearance, or a box/cylinder pocket.
-export const pocketUnder = (organizer: Item & Gridfinity, point: Point): PocketArea | undefined => {
+export const pocketUnder = (organizer: Item & Gridfinity, point: Point): PocketArea | undefined =>
+  pocketItemUnder(organizer, point)?.area;
+
+// The deepest tool pocket or bonus pocket under a point, with its bounds.
+export const pocketItemUnder = (
+  organizer: Item & Gridfinity,
+  point: Point
+): { item: Item; area: PocketArea } | undefined => {
   const top = organizerTopOf(organizer);
-  let best: { z: number; area: PocketArea } | undefined;
+  let best: { z: number; area: PocketArea; item: Item } | undefined;
+  let current: Item;
   const consider = (z: number, corners: Point[]) => {
     const area = {
       minX: Math.min(...corners.map((p) => p.x)),
@@ -180,9 +188,10 @@ export const pocketUnder = (organizer: Item & Gridfinity, point: Point): PocketA
       minY: Math.min(...corners.map((p) => p.y)),
       maxY: Math.max(...corners.map((p) => p.y)),
     };
-    if (!best || z < best.z) best = { z, area };
+    if (!best || z < best.z) best = { z, area, item: current };
   };
   (organizer.items ?? []).forEach((child) => {
+    current = child;
     const t = child.translation ?? { x: 0, y: 0, z: top };
     const angle = ((child.rotation?.z ?? 0) * Math.PI) / 180;
     const toWorld = (p: Point) => ({
@@ -209,7 +218,7 @@ export const pocketUnder = (organizer: Item & Gridfinity, point: Point): PocketA
     if (!pointInPolygon(local, outer) || holes.some((hole) => pointInPolygon(local, hole))) return;
     consider(t.z - cutout.height, outer.map(toWorld));
   });
-  return best ? (best as { z: number; area: PocketArea }).area : undefined;
+  return best ? { item: (best as any).item, area: (best as any).area } : undefined;
 };
 
 // How far to move text so its middle is at the middle of the pocket under it.

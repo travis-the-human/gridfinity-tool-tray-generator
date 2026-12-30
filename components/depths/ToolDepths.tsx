@@ -240,7 +240,7 @@ const ToolDepths = ({ dictionary }: Props) => {
           <p className="text-sm opacity-80">
             Last step. Split the tool into zones across its length and give each zone its own pocket depth
             (for example a thick handle and a thin shaft). Depths are the pocket depth below the organizer top;
-            the clearance around the outline is set later per cutout.
+            the clearance around the outline is set later per tool pocket.
           </p>
         </div>
         <PocketPreview item={previewItem} zones={zones} onDepthChange={setDepth}></PocketPreview>

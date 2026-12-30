@@ -1,4 +1,4 @@
-import { makeBox, makeCompound, Shape3D } from "replicad";
+import { makeBox, Shape3D } from "replicad";
 import ItemType from "./model/ItemType";
 import ModelData from "./model/ModelData";
 import Item from "./model/Item";
@@ -320,9 +320,12 @@ const baseplatePartsOf = (drawer: Drawer): { parts: NamedPart[]; clips: number }
 // Loose joint pieces, laid out flat in a row in front of the drawer.
 const rowOf = (shapes: Shape3D[], y: number, pitch: number): Shape3D => {
   const start = (-(shapes.length - 1) * pitch) / 2;
-  return makeCompound(
-    shapes.map((it, index) => it.translate([start + index * pitch, y, 0]) as Shape3D)
-  ) as Shape3D;
+  // Fused rather than made a compound: makeCompound has gone missing from
+  // production builds of the worker (see Worker.ts). The pieces don't touch,
+  // so the result is the same separate solids.
+  return shapes
+    .map((it, index) => it.translate([start + index * pitch, y, 0]) as Shape3D)
+    .reduce((all, it) => all.fuse(it) as Shape3D);
 };
 
 // Every printable part of the first drawer of the data, named: the editor

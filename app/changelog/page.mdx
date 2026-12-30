@@ -4,6 +4,15 @@
 
 # Changelog
 
+## 0.19.0 - Beta (2026.12.30)
+
+- **New names**: tool cutouts are now **Tool Pockets**, pockets made with Create pocket are **Bonus Pockets** (the action is **Create bonus pocket**), and finger holes are **Finger Pockets**. The tree's icon tooltips, panel titles and the Actions menu all use the same names (Drawer, Baseplate, Organizer, Tool Pocket, Bonus Pocket, Text, Split, Finger Pockets…). Spheres and capsules are left out of the shape choices for now.
+- **Properties on the right**: on wide screens the selected item's properties are in a column to the right of the 3D view (below it on narrow screens).
+- **Finger Pockets in the tree**: added from the tool pocket's Actions, they show as their own row under it; select it to edit or remove them. The tool pocket's properties no longer list them.
+- **Text follows its pocket**: text whose middle is over a tool pocket's or bonus pocket's floor is shown (and kept) under that pocket in the tree, and moves back to the organizer when moved off it.
+- **Text from a pocket's Actions**: **Add → Text** on a tool pocket or bonus pocket puts the text on its floor, centred on its widest part, turned along its longest axis and sized to fit.
+- Fixed: **Render** failed with "makeCompound is not a function" for split organizers with biscuits on the live site.
+
 ## 0.18.0 - Beta (2026.12.30)
 
 - **Tool height and cutout depth**: a tool's height (how tall it stands lying as traced or measured) is now separate from its pocket. A tool cutout's **Cutout depth** starts at the tool height and can be set shallower (zones keep their proportions); its **Tool height** is shown as a faint orange ghost standing in the pocket, the panel says how far it sticks up above the organizer, and a warning (panel, ⚠ in the tree, drawer issues) appears when the tool would stand above the drawer's top, with how much deeper the pocket needs to be.

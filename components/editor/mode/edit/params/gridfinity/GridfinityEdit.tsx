@@ -300,7 +300,7 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
           )}
           {hasCutouts && (
             <p id="hollow-cutouts-note" className="text-xs text-orange-700 dark:text-orange-400">
-              This bin is hollow, so its tool cutouts have no material to cut into.
+              This bin is hollow, so its tool pockets have no material to cut into.
               Choose Solid to pocket tools.
             </p>
           )}
@@ -318,7 +318,7 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
         label={"Wall Thickness (mm)"}
         name={"wallThickness"}
         numberRange={{ min: 0.00001, max: 99999, step: 0.01 }}
-        tooltip="Also the thinnest the floor can get: pockets and finger holes stop this far above the bottom."
+        tooltip="Also the thinnest the floor can get: pockets and finger pockets stop this far above the bottom."
       ></EditField>
       <CheckboxField
         value={params.withMagnet}

@@ -83,7 +83,7 @@ const CutoutPlacementActions = ({ item }: Props) => {
         </div>
       </div>
       <div className="flex flex-col gap-1">
-        <span className="font-semibold">Align with cutout</span>
+        <span className="font-semibold">Align with tool pocket</span>
         <div className="flex flex-row gap-1">
           {SIDES.map((it) => (
             <button
@@ -92,7 +92,7 @@ const CutoutPlacementActions = ({ item }: Props) => {
               id={`align-cutout-${it.side}`}
               className={smallButton}
               disabled={siblings.length == 0}
-              title={`Line up the ${it.title.toLowerCase()} edge with the cutout you click next`}
+              title={`Line up the ${it.title.toLowerCase()} edge with the tool pocket you click next`}
               onClick={() => setCutoutPick({ sourceId: item.id, mode: "align-edge", side: it.side })}
             >
               {it.label}
@@ -101,7 +101,7 @@ const CutoutPlacementActions = ({ item }: Props) => {
         </div>
       </div>
       <div className="flex flex-col gap-1">
-        <span className="font-semibold">Offset cutout</span>
+        <span className="font-semibold">Offset tool pocket</span>
         <div className="flex flex-row items-center gap-1">
           <input
             id="offset-cutout-gap"
@@ -122,14 +122,14 @@ const CutoutPlacementActions = ({ item }: Props) => {
             id="offset-cutout-pick"
             className={smallButton}
             disabled={siblings.length == 0}
-            title="Then click the other cutout. Slides left/right if the two sit side by side, front/back if one is in front of the other."
+            title="Then click the other tool pocket. Slides left/right if the two sit side by side, front/back if one is in front of the other."
             onClick={() => {
               const value = Math.max(gap, wall);
               setGap(value);
               setCutoutPick({ sourceId: item.id, mode: "offset", gap: value });
             }}
           >
-            Pick cutout…
+            Pick tool pocket…
           </button>
         </div>
         <span className="text-xs opacity-70">
@@ -138,7 +138,7 @@ const CutoutPlacementActions = ({ item }: Props) => {
         </span>
       </div>
       {siblings.length == 0 && (
-        <span className="text-xs opacity-70">Add another tool cutout to this organizer to align or offset.</span>
+        <span className="text-xs opacity-70">Add another tool pocket to this organizer to align or offset.</span>
       )}
     </div>
   );

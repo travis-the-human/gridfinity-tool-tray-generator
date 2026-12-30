@@ -58,8 +58,8 @@ const AddPrimitive = ({ dictionary, selectedItem }: Props) => {
         id={"add-primitive-button"}
         onClick={addPrimitive}
         icon={getItemTypeIconFor(ItemType.Primitive)}
-        label="Primitive"
-        tooltip="Add Primitive"
+        label="Bonus Pocket"
+        tooltip="Add a box-shaped bonus pocket (set its size, corners and depth in its properties)"
       ></ActionButton>
     </>
   );

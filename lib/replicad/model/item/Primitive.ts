@@ -17,7 +17,7 @@ export const primitiveOf = (type: PrimitiveType): Item & Primitive => {
   return {
     id: randomUUID(),
     type: ItemType.Primitive,
-    name: "Primitive",
+    name: "Bonus Pocket",
     params: defaultParamsFor(type),
     translation: zeroPoint(),
     rotation: zeroPoint(),

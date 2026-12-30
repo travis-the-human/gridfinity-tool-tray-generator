@@ -5,7 +5,7 @@ import React, { useEffect, useState } from "react";
 import ActionGroup from "@/components/editor/ui/action/ActionGroup";
 import ActionButton from "@/components/editor/ui/action/ActionButton";
 import Item from "@/lib/replicad/model/Item";
-import ItemType from "@/lib/replicad/model/ItemType";
+import ItemType, { nameItemTypeOf } from "@/lib/replicad/model/ItemType";
 import Drawer from "@/lib/replicad/model/item/drawer/Drawer";
 import Gridfinity from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import Contour from "@/lib/replicad/model/item/contour/Contour";
@@ -30,6 +30,7 @@ import AddContour from "./add/AddContour";
 import AddPrimitive from "./add/AddPrimitive";
 import AddGroup from "./add/AddGroup";
 import AddText from "./add/AddText";
+import { holdsText } from "@/lib/replicad/model/Children";
 import SplitGridfinityBox from "./gridfinity/SplitGridfinityBox";
 import CreatePocket from "./CreatePocket";
 import CenterInPocket from "./CenterInPocket";
@@ -129,7 +130,7 @@ const ItemActions = ({ dictionary, item, label }: Props & { label: string }) => 
           label="Export…"
           tooltip={
             item.type == ItemType.Contour
-              ? "Export the organizer holding this tool cutout (STL or STEP)"
+              ? "Export the organizer holding this tool pocket (STL or STEP)"
               : `Export this ${label.toLowerCase()} and everything in it (STL or STEP)`
           }
         />
@@ -254,7 +255,7 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
           }
         ></ColorSwatches>
       </ActionGroup>
-      <ActionGroup dictionary={dictionary} name="Organizer">
+      <ActionGroup dictionary={dictionary} name={nameItemTypeOf(ItemType.Gridfinity)}>
         {!hasSplit && <SplitGridfinityBox dictionary={dictionary} item={organizer}></SplitGridfinityBox>}
         <ItemActions dictionary={dictionary} item={organizer} label="Organizer" />
       </ActionGroup>
@@ -272,26 +273,48 @@ const ContourActions = ({ dictionary, contour }: Props & { contour: Item & Conto
     <ActionGroup dictionary={dictionary} name="Add">
       <AddText dictionary={dictionary} selectedItem={contour}></AddText>
     </ActionGroup>
-    <ActionGroup dictionary={dictionary} name="Tool Cutout">
+    <ActionGroup dictionary={dictionary} name={nameItemTypeOf(ItemType.Contour)}>
       <EditContour dictionary={dictionary}></EditContour>
       {canAddShell && <FingerHolesAction dictionary={dictionary} item={contour} />}
       <StraightenContour dictionary={dictionary} item={contour} />
       <SplitContour dictionary={dictionary}></SplitContour>
       {canAddShell && <CreateContourShell dictionary={dictionary} item={contour}></CreateContourShell>}
-      <ItemActions dictionary={dictionary} item={contour} label="Tool cutout" />
+      <ItemActions dictionary={dictionary} item={contour} label="Tool Pocket" />
     </ActionGroup>
     </>
   );
 };
 
-const NAMES: { [key: string]: string } = {
-  [ItemType.Group]: "Group",
-  [ItemType.Primitive]: "Shape",
-  [ItemType.Text]: "Text",
-  [ItemType.GridfinitySplit]: "Split",
-  [ItemType.ContourShell]: "Shell",
-  [ItemType.Baseplate]: "Baseplate",
+// Actions for a tool pocket's finger pockets row: place/edit them, or remove them.
+const FingerPocketsActions = ({ dictionary, row }: { dictionary: Dictionary; row: Item }) => {
+  const { modelData, setModelData } = useModelDataContext();
+  const { setSelectedId } = useEditorContext();
+  const contour = forModelData(modelData).findById((row as any).contourId) as (Item & Contour) | undefined;
+  if (!contour) return null;
+  return (
+    <ActionGroup dictionary={dictionary} name={nameItemTypeOf(ItemType.FingerHoles)}>
+      <FingerHolesAction dictionary={dictionary} item={contour} />
+      <ActionButton
+        dictionary={dictionary}
+        id="remove-finger-pockets-action"
+        onClick={() => {
+          setModelData(
+            forModelData(modelData).updateItem({ ...contour, cutout: { ...contour.cutout!, fingerHoles: [] } } as Item),
+            EditorHistoryType.OBJ_UPDATED,
+            contour.id
+          );
+          setSelectedId(contour.id);
+        }}
+        label="Remove finger pockets"
+        tooltip="Remove all finger pockets of this tool pocket"
+      />
+    </ActionGroup>
+  );
 };
+
+const NAMES: { [key: string]: string } = Object.fromEntries(
+  Object.values(ItemType).map((type) => [type, nameItemTypeOf(type as ItemType)])
+);
 
 const BaseplateColorAction = ({ item }: { item: Item }) => {
   const { modelData, setModelData } = useModelDataContext();
@@ -378,9 +401,17 @@ const ContextActions = ({ dictionary, item, project }: Props & { project?: boole
         </ActionGroup>
       );
     default: {
+      if ((target.type as ItemType) == ItemType.FingerHoles) {
+        return <FingerPocketsActions dictionary={dictionary} row={target} />;
+      }
       const name = NAMES[target.type] ?? "Item";
       return (
         <>
+        {holdsText(target) && (
+          <ActionGroup dictionary={dictionary} name="Add">
+            <AddText dictionary={dictionary} selectedItem={target}></AddText>
+          </ActionGroup>
+        )}
         {target.type == ItemType.Text && (
           <ActionGroup dictionary={dictionary} name="Center in pocket">
             <CenterInPocket dictionary={dictionary} text={target}></CenterInPocket>

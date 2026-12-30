@@ -157,7 +157,7 @@ const ContourImportDialog = ({
           </p>
         ) : (
           <NumberField
-            label={"Tool cutout depth (mm)"}
+            label={"Tool Pocket depth (mm)"}
             name={"shadow-height"}
             value={shadowHeight}
             onChange={onHeightChange}
@@ -177,7 +177,7 @@ const ContourImportDialog = ({
           onClick={onImport}
           style={detailsContext ? "primary" : "disabled"}
         >
-          <span>Add tool cutout</span>
+          <span>Add tool pocket</span>
         </Button>
       </Modal>
     </>

@@ -65,3 +65,17 @@ describe("centre in pocket", () => {
     expect(centreInPocketShift(org, { ...text, translation: { x: 40, y: 40, z: 0 } }, "both")).toBeUndefined();
   });
 });
+
+describe("text on a pocket floor", () => {
+  it("lies along a bonus pocket's long side, centred, sized to fit", async () => {
+    const { textOnPocketFloor } = await import("./PlacedText");
+    const { textCentreOf } = await import("./TextSurface");
+    const pocket: any = { id: "p", type: ItemType.Primitive, params: { type: "box", width: 20, length: 60, height: 10 } };
+    const text: any = textOnPocketFloor(pocket, { id: "t", type: ItemType.Text, text: "Text", fontSize: 10 } as any);
+    expect(text.rotation.z).toBe(90);
+    expect(text.fontSize).toBeLessThanOrEqual(10);
+    const c = textCentreOf(text);
+    expect(c.x).toBeCloseTo(0);
+    expect(c.y).toBeCloseTo(0);
+  });
+});

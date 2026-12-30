@@ -82,8 +82,8 @@ const AddOrganizer = ({ dictionary, drawer, empty }: Props) => {
       label={empty ? "Add empty bin" : "Add organizer"}
       tooltip={
         empty
-          ? "Add a hollow Gridfinity bin (no tool cutouts); you can split it into compartments"
-          : "Add a solid organizer for tool cutouts"
+          ? "Add a hollow Gridfinity bin (no tool pockets); you can split it into compartments"
+          : "Add a solid organizer for tool pockets"
       }
       disabled={!drawer}
     ></ActionButton>

@@ -32,20 +32,7 @@ export const EditSidebar = ({ dictionary }: Props) => {
   return <ItemTree dictionary={dictionary}></ItemTree>;
 };
 
-const typeLabelOf = (item: Item) => {
-  switch (item.type) {
-    case ItemType.Gridfinity:
-      return "Organizer";
-    case ItemType.Contour:
-      return "Tool Cutout";
-    case ItemType.GridfinitySplit:
-      return "Split";
-    case ItemType.Baseplate:
-      return "Baseplate";
-    default:
-      return nameItemTypeOf(item.type);
-  }
-};
+const typeLabelOf = (item: Item) => nameItemTypeOf(item.type);
 
 const DrawerIssues = () => {
   const { drawer } = useActiveDrawer();

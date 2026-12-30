@@ -13,8 +13,8 @@ import "./page.css";
 
 Two steps take you from a tool on your bench to a printed organizer:
 
-1. [**Trace your tools**](#process-1): trace each tool on paper, take a photo, and turn it into a cutout outline.
-2. [**Lay out your drawer**](#process-2): build a baseplate and organizers for your drawer, add the cutouts, and print.
+1. [**Trace your tools**](#process-1): trace each tool on paper, take a photo, and turn it into a tool pocket outline.
+2. [**Lay out your drawer**](#process-2): build a baseplate and organizers for your drawer, add the tool pockets, and print.
 
 **Just want to try it?** On the <Link href="/contours">Tools</Link> page, click *Try a sample photo of traced pliers*, or add a ready-made sample tool on the <Link href="/contours">Tools</Link> page and go straight to step 2. <a href={withBasePath("/samples/sample-traced-pliers.jpg")} download>Download the sample photo</a> to see what a good photo looks like.
 
@@ -52,7 +52,7 @@ Put the paper on a darker, plain surface (a wooden table works well), so all fou
 
 <Figure small src="/guide-images/p1-take-photo.svg" alt="Taking a photo of the traced paper from above with a phone" />
 
-### 1.6 Create a cutout from the photo
+### 1.6 Create a tool pocket from the photo
 
 **Choose the photo.** On the <Link href="/contours">Tools</Link> page (or **Step 1: Trace Your Tools** on the home page), click **Add tool from image** and pick the photo.
 
@@ -77,7 +77,7 @@ Put the paper on a darker, plain surface (a wooden table works well), so all fou
 A tool can have a different pocket depth along its length, for example a deep pocket for a screwdriver's thick handle and a shallow one for its thin shaft. The page shows the pocket in 3D and the tool from above.
 
 - **Split lines** run straight across the tool, at right angles to its long axis. A split is suggested where the outline narrows most; drag it in the top view or type its distance from the end. **Add another split** for more zones, **Remove** to merge two zones, or **Use one depth** for a single pocket depth.
-- **Depths** are entered directly, in mm below the organizer top (no extra clearance is added; the clearance around the outline is set per tool cutout). Change them in the list or with the − / + chips in the 3D view.
+- **Depths** are entered directly, in mm below the organizer top (no extra clearance is added; the clearance around the outline is set per tool pocket). Change them in the list or with the − / + chips in the 3D view.
 - **Tool axis.** The axis is found from the outline, and works for lopsided tools such as a claw hammer. For odd shapes nudge it by **±1°** or **±0.1°**, **Turn 90°**, or **Find again**. **Flip direction** shows the tool from the other end.
 - The hint below says how tall an organizer the deepest pocket needs.
 
@@ -117,49 +117,51 @@ Split pieces are held together by **dovetail clips**: small bowtie-shaped clips 
 
 ### 2.4 Create your organizer
 
+The editor shows the tree of your project on the left, the 3D view in the middle and the selected item's properties on the right (below the view on narrow screens).
+
 With the drawer selected, choose **Actions → Add organizer**. Set its size in cells and its height. Name it with **Actions → Rename** (or F2). Drag it in the view to move it on the grid.
 
 <Figure src="/guide-images/p2-organizer.jpg" alt="A 2 × 5 organizer on the drawer grid" />
 
 If an organizer is too big for your printer, choose **Actions → Split** and click the lines where it should be cut (or let the printer bed decide). The **green lines** run through the middle of the cells: a split there cuts the Gridfinity feet in half, and each halved foot gets a flat **foot biscuit** (16 × 10 × 1.6 mm, with a crush rib) in a slot below the floor, so the pieces line up without losing any storage space. This works for empty (hollow) bins too, and **Auto split for bed** uses these lines when the pieces fit as well. The **grey lines** are the cell boundaries: on a solid organizer, a split there gets two upright biscuits where no tool pocket comes within 1 mm (a crowded seam may get fewer); a hollow bin split there has nothing to hold a biscuit, so use the green lines. All biscuits export as one extra part, *ORGANIZER-biscuits*.
 
-Need a plain bin for loose parts instead? Choose **Actions → Add empty bin**. It's a traditional hollow Gridfinity bin with no cutouts. Set **Compartments X** and **Y** to split it with dividers. You can switch any organizer between *Solid* and *Hollow* with its **Type** setting.
+Need a plain bin for loose parts instead? Choose **Actions → Add empty bin**. It's a traditional hollow Gridfinity bin with no tool pockets. Set **Compartments X** and **Y** to split it with dividers. You can switch any organizer between *Solid* and *Hollow* with its **Type** setting.
 
 <Figure src="/guide-images/p2-empty-bin.jpg" alt="An empty bin split into 3 × 2 compartments next to the pliers organizer" />
 
-### 2.5 Add your tool cutout(s)
+### 2.5 Add your tool pocket(s)
 
-Select the organizer and choose **Actions → Tool cutout**. Pick a tool you saved in step 1 (or add the sample tool right there). The dialog shows the outline's size, how many cells it needs, and whether it fits this organizer. If it's too big, make the organizer larger first. The tool cutout is straightened automatically along X or Y.
+Select the organizer and choose **Actions → Tool Pocket**. Pick a tool you saved in step 1 (or add the sample tool right there). The dialog shows the outline's size, how many cells it needs, and whether it fits this organizer. If it's too big, make the organizer larger first. The tool pocket is straightened automatically along X or Y.
 
-<Figure src="/guide-images/p2-add-cutout.jpg" alt="The Add tool cutout dialog: the pliers need 5 × 2 cells and fit the organizer" />
+<Figure src="/guide-images/p2-add-cutout.jpg" alt="The Add tool pocket dialog: the pliers need 5 × 2 cells and fit the organizer" />
 
-Move the tool cutout and turn it flat with the handles in the view or the fields below it (cutouts lie flat; they don't tilt). Its **Cutout depth** starts at the tool's height (or the depths saved with the tool, step 1.7) and can be set shallower here: a tool only needs to sink part of the way in to be held. Its **Tool height** shows as a faint orange ghost standing in the pocket, the panel says how far it sticks up above the organizer, and you get a warning if it would stand above the drawer's top. Clearance and the lead-in chamfer are under *Tool cutout options*.
+Move the tool pocket and turn it flat with the handles in the view or the fields below it (tool pockets lie flat; they don't tilt). Its **Tool Pocket depth** starts at the tool's height (or the depths saved with the tool, step 1.7) and can be set shallower here: a tool only needs to sink part of the way in to be held. Its **Tool height** shows as a faint orange ghost standing in the pocket, the panel says how far it sticks up above the organizer, and you get a warning if it would stand above the drawer's top. Clearance and the lead-in chamfer are under *Tool Pocket options*.
 
-<Figure src="/guide-images/p2-cutout.jpg" alt="The pliers tool cutout placed in its organizer" />
+<Figure src="/guide-images/p2-cutout.jpg" alt="The pliers tool pocket placed in its organizer" />
 
-A tool cutout's **Actions → Position** places it exactly:
+A tool pocket's **Actions → Position** places it exactly:
 
 - **Align with organizer edge**: the arrows move the pocket (with its clearance and lead-in chamfer) against the left, right, front or back side: on a solid organizer with a stacking lip, against the lip's inner edge (2.6 mm in), so the chamfer doesn't notch the lip; otherwise against the wall.
-- **Align with cutout**: pick an arrow (left, right, front or back), then click another tool cutout in the same organizer; the first one moves so that edge lines up with the same edge of the other.
-- **Offset cutout**: enter the wall you want between two pockets (at least the organizer's wall thickness), click **Pick cutout…**, then click the other tool cutout. The first one slides left/right if the two sit side by side, or front/back if one is in front of the other, until the closest points of the two pockets (chamfers included) are exactly that far apart, so tools can tuck into each other's spare corners.
+- **Align with tool pocket**: pick an arrow (left, right, front or back), then click another tool pocket in the same organizer; the first one moves so that edge lines up with the same edge of the other.
+- **Offset tool pocket**: enter the wall you want between two pockets (at least the organizer's wall thickness), click **Pick tool pocket…**, then click the other tool pocket. The first one slides left/right if the two sit side by side, or front/back if one is in front of the other, until the closest points of the two pockets (chamfers included) are exactly that far apart, so tools can tuck into each other's spare corners.
 
-**Several at once:** hold **Ctrl** (Cmd on a Mac) and click tool cutouts in the same organizer, in the tree or the view. **Actions** then offers **Align** (the arrows line up that edge of all of them with the furthest one), **Distribute evenly** (across X or along Y: equal gaps, the two outermost stay put), **Duplicate** and **Delete**.
+**Several at once:** hold **Ctrl** (Cmd on a Mac) and click tool pockets in the same organizer, in the tree or the view. **Actions** then offers **Align** (the arrows line up that edge of all of them with the furthest one), **Distribute evenly** (across X or along Y: equal gaps, the two outermost stay put), **Duplicate** and **Delete**.
 
-**Text in a cutout:** choose the cutout's **Actions → Add → Text**, or drag a text item onto the cutout in the tree. It then moves, turns and is copied with the cutout, and sits on its floor. Drag it onto the organizer to take it out again. **Center in pocket** (the text's **Actions**) centres a text in the pocket under it, in **X**, **Y** or **Both**.
+**Text in a pocket:** choose a tool pocket's or bonus pocket's **Actions → Add → Text**: the text goes on its floor, centred on its widest part, turned along its longest axis and sized to fit. Any text whose middle is over a pocket's floor belongs to that pocket: it shows under it in the tree, and moves, turns and is copied with it; move it off the pocket and it goes back to the organizer. **Center in pocket** (the text's **Actions**) centres a text in the pocket under it, in **X**, **Y** or **Both**.
 
-**Create pocket** (organizer **Actions → Add**) fills the largest free rectangle with a pocket: always square to the organizer, the wall thickness away from the walls, tool cutouts, shapes and text, with 2 mm rounded corners, the lead-in chamfer and the deepest depth allowed. It's a box shape named *Pocket*; change its size, depth (Height), corner radius or position afterwards like any shape. Box and cylinder shapes always open on the organizer's top face, and if you change the organizer's height, its cutouts and shapes move with the top face. If there's no room for at least 10 × 10 mm, it says so.
+**Create bonus pocket** (organizer **Actions → Add**) fills the largest free rectangle with a pocket: always square to the organizer, the wall thickness away from the walls, tool pockets, shapes and text, with 2 mm rounded corners, the lead-in chamfer and the deepest depth allowed. It's a box shape named *Bonus Pocket*; change its size, depth (Height), corner radius or position afterwards like any shape. Box and cylinder shapes always open on the organizer's top face, and if you change the organizer's height, its tool pockets and shapes move with the top face. If there's no room for at least 10 × 10 mm, it says so.
 
 Esc cancels a pick. If you make an organizer bigger or smaller, it grows or shrinks toward the back and right; its front-left corner and everything in it stay where they are.
 
-### 2.6 Add finger grab holes
+### 2.6 Add finger pockets
 
-Select the tool cutout and click **Place finger holes…**. Click beside the tool, where your fingers should go, to add a round hole there; click a hole to remove it. Set the hole diameter and how far it goes below the pocket floor.
+Select the tool pocket and choose **Actions → Finger Pockets…**. Click beside the tool, where your fingers should go, to add a round hole there; click a hole to remove it. Set the hole diameter and how far it goes below the pocket floor. Once placed, the finger pockets show as their own row under the tool pocket in the tree; select it to edit them again or remove them.
 
-<Figure src="/guide-images/p2-finger-holes.jpg" alt="The finger holes dialog with a hole on each side of the pliers" />
+<Figure src="/guide-images/p2-finger-holes.jpg" alt="The finger pockets dialog with a hole on each side of the pliers" />
 
 ### 2.7 Labels and colours
 
-Select an organizer and choose **Actions → Add → Text** to put a label on it. Text lies flat on the organizer's top face, or on the floor of a tool cutout when its middle is over one (it snaps to the lowest surface there, depth zones included); move it in X and Y and turn it. If part of the text crosses onto another height (a pocket edge), the text panel warns you and the tree shows ⚠. Tool cutouts are drawn see-through in the editor, so you can see text on their floors. Pick a style:
+Select an organizer and choose **Actions → Add → Text** to put a label on it. Text lies flat on the organizer's top face, or on the floor of a tool pocket when its middle is over one (it snaps to the lowest surface there, depth zones included); move it in X and Y and turn it. If part of the text crosses onto another height (a pocket edge), the text panel warns you and the tree shows ⚠. Tool Pockets are drawn see-through in the editor, so you can see text on their floors. Pick a style:
 
 - **Raised**: added on top of the organizer.
 - **Cut in**: engraved into the top.

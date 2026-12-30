@@ -158,7 +158,7 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
           For tools that are hard to trace but easy to measure, such as ones that
           stand on edge in their pocket. Enter the size of the pocket&apos;s
           outline: a rectangle with rounded corners. Clearance is added later
-          for each tool cutout, as for a traced tool. The pocket depths come next.
+          for each cutout, as for a traced tool. The pocket depths come next.
         </p>
       </div>
       <div className="flex flex-col md:flex-row gap-4">

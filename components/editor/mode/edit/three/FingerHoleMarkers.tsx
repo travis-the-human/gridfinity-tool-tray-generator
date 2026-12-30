@@ -8,6 +8,8 @@ import Contour from "@/lib/replicad/model/item/contour/Contour";
 import { fingerHoleSettingsOf } from "@/lib/replicad/model/item/contour/CutoutParams";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
+import { useEditorContext } from "@/components/editor/EditorContext";
+import { fingerHolesRowOf } from "@/lib/replicad/model/Children";
 import Gridfinity, { maxCutoutDepthOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 
 type Props = {
@@ -19,6 +21,9 @@ type Props = {
 // are only cut when rendering.
 const FingerHoleMarkers = ({ item }: Props) => {
   const { modelData } = useModelDataContext();
+  const { selectedId } = useEditorContext();
+  // Highlighted while their row in the tree is selected.
+  const rowSelected = selectedId == fingerHolesRowOf(item)?.id;
   if (item.type != ItemType.Contour) return null;
   const contour = item as Item & Contour;
   if (!contour.cutout) return null;
@@ -42,7 +47,7 @@ const FingerHoleMarkers = ({ item }: Props) => {
           renderOrder={10}
         >
           <cylinderGeometry args={[radius, radius, depth, 40]} />
-          <meshBasicMaterial color="#d9480f" transparent opacity={0.6} depthWrite={false} depthTest={false} />
+          <meshBasicMaterial color={rowSelected ? "#DA4167" : "#d9480f"} transparent opacity={rowSelected ? 0.9 : 0.6} depthWrite={false} depthTest={false} />
         </mesh>
       ))}
     </group>

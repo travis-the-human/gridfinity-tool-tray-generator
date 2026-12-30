@@ -24,14 +24,14 @@ const CreatePocket = ({ dictionary, organizer }: Props) => {
     const plan = planPocket(organizer);
     if (!plan) {
       setNotice(
-        `No room for a pocket of at least ${MIN_POCKET_SIZE} × ${MIN_POCKET_SIZE} mm with ${organizer.params.wallThickness} mm walls around it.`
+        `No room for a bonus pocket of at least ${MIN_POCKET_SIZE} × ${MIN_POCKET_SIZE} mm with ${organizer.params.wallThickness} mm walls around it.`
       );
       return;
     }
     const base = primitiveOf(PrimitiveType.BOX);
     const pocket = {
       ...base,
-      name: "Pocket",
+      name: "Bonus Pocket",
       params: {
         type: PrimitiveType.BOX,
         width: plan.width,
@@ -44,7 +44,7 @@ const CreatePocket = ({ dictionary, organizer }: Props) => {
     } as Item;
     setModelData(forModelData(modelData).addItem(pocket, organizer.id), EditorHistoryType.OBJ_ADDED, pocket.id);
     setSelectedId(pocket.id);
-    setNotice(`Added a ${plan.width} × ${plan.length} mm pocket, ${plan.depth.toFixed(1)} mm deep.`);
+    setNotice(`Added a ${plan.width} × ${plan.length} mm bonus pocket, ${plan.depth.toFixed(1)} mm deep.`);
   };
 
   return (
@@ -53,8 +53,8 @@ const CreatePocket = ({ dictionary, organizer }: Props) => {
       id="create-pocket-button"
       onClick={create}
       icon={getItemTypeIconFor(ItemType.Primitive)}
-      label="Create pocket"
-      tooltip="Add the largest rectangular pocket that fits in the free space, keeping the wall thickness from the walls, cutouts and text"
+      label="Create bonus pocket"
+      tooltip="Add the largest rectangular pocket that fits in the free space, keeping the wall thickness from the walls, tool pockets and text"
     ></ActionButton>
   );
 };

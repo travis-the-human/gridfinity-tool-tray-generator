@@ -67,7 +67,7 @@ const MultiCutoutActions = ({ dictionary }: { dictionary: Dictionary }) => {
     applyShifts(result.shifts);
     setNotice(
       result.gap < wall - 1e-6
-        ? `Gaps are now ${units.toUnit(result.gap)} ${units.unit}, thinner than the wall thickness (${units.toUnit(wall)} ${units.unit}). Move the outer cutouts apart for more room.`
+        ? `Gaps are now ${units.toUnit(result.gap)} ${units.unit}, thinner than the wall thickness (${units.toUnit(wall)} ${units.unit}). Move the outer tool pockets apart for more room.`
         : `Gaps are now ${units.toUnit(result.gap)} ${units.unit}.`
     );
   };

@@ -96,7 +96,7 @@ export const contourItemOf = (
   return {
     id: randomUUID(),
     type: ItemType.Contour,
-    name: name ? name : "Tool cutout",
+    name: name ? name : "Tool Pocket",
     points: points,
     height: height,
     offset: offset,

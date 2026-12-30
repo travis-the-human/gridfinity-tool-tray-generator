@@ -16,7 +16,7 @@ import {
 import Item from "@/lib/replicad/model/Item";
 import Contour from "@/lib/replicad/model/item/contour/Contour";
 
-// While an "Align with cutout" or "Offset cutout" is waiting, the next
+// While an "Align with tool pocket" or "Offset tool pocket" is waiting, the next
 // cutout the user selects is the one to line up with; then the first cutout
 // is selected again. Esc cancels.
 const CutoutPickHandler = () => {
@@ -47,7 +47,7 @@ const CutoutPickHandler = () => {
     const target = findById(selectedId) as (Item & Contour) | undefined;
     const sameOrganizer = findParentId(selectedId) == findParentId(cutoutPick.sourceId);
     if (!source || !target || target.type != ItemType.Contour || !sameOrganizer) {
-      setNotice("Pick another tool cutout in the same organizer, or press Esc.");
+      setNotice("Pick another tool pocket in the same organizer, or press Esc.");
       return;
     }
     if (cutoutPick.mode == "offset") {

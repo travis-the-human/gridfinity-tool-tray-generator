@@ -166,7 +166,7 @@ const TextItemEdit = ({ item, onItemChange }: Props) => {
       <p id="text-surface-note" className="span-all text-xs opacity-70">
         Text lies flat on the organizer&apos;s top face, or on the floor of a tool
         cutout when its middle is over one.{" "}
-        {surface?.onFloor ? "It is on a cutout's floor now." : ""}
+        {surface?.onFloor ? "It is on a tool pocket's floor now." : ""}
       </p>
       {surface?.spans && (
         <p id="text-spans-warning" className="span-all text-xs text-orange-700 dark:text-orange-400">

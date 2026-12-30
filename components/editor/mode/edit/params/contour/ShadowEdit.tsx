@@ -111,7 +111,7 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
             onItemChange({ ...item, height: value });
           }
         }}
-        label={isPocket ? "Cutout depth (mm)" : "Height (mm)"}
+        label={isPocket ? "Pocket depth (mm)" : "Height (mm)"}
         name={"height"}
         numberRange={{ min: 0.1, max: 1000, step: 0.1 }}
         tooltip="How deep the pocket is. It starts at the tool's height (full depth); a shallower pocket still holds most tools."
@@ -157,7 +157,7 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
           <CheckboxField
             value={!!cutout}
             onChange={onCutoutToggle}
-            label={"Tool cutout options"}
+            label={"Tool Pocket options"}
             name={"cutoutEnabled"}
           ></CheckboxField>
           {cutout && (
@@ -226,26 +226,6 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
                 </>
               )}
               </>
-              )}
-              <h4 className="span-all mt-1 opacity-70">Finger holes</h4>
-              <div className="span-all text-sm" style={{ display: "flex", flexDirection: "row", gap: "0.75rem", alignItems: "center" }}>
-                <span id="finger-hole-summary">
-                  {holes && holes.positions.length > 0
-                    ? `${holes.positions.length} hole${holes.positions.length == 1 ? "" : "s"}, ${holes.diameter} mm across, ${holeDepthText}`
-                    : "None"}
-                </span>
-                <Button
-                  id="place-finger-holes"
-                  size="medium"
-                  style="secondary"
-                  type="button"
-                  onClick={() => setHolesOpen(true)}
-                >
-                  Place finger holes…
-                </Button>
-              </div>
-              {holesOpen && (
-                <FingerHoleDialog itemId={item.id} onClose={() => setHolesOpen(false)} />
               )}
             </>
           )}

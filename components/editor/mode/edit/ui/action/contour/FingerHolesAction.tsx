@@ -30,8 +30,8 @@ const FingerHolesAction = ({ dictionary, item }: Props) => {
         id={"finger-holes"}
         onClick={() => setOpen(true)}
         icon={icon}
-        label="Finger holes…"
-        tooltip="Place finger holes in the organizer"
+        label="Finger Pockets…"
+        tooltip="Place finger pockets in the organizer"
       ></ActionButton>
       {open && <FingerHoleDialog itemId={item.id} onClose={() => setOpen(false)} />}
     </>

@@ -8,13 +8,26 @@ enum ItemType {
   GridfinitySplit = "gridfinity-split",
   ContourShell = "contour-shell",
   Baseplate = "baseplate",
+  // A tool pocket's finger pockets, shown as their own row in the tree; not
+  // saved as an item (the holes live on the tool pocket).
+  FingerHoles = "finger-holes",
 }
 
-export const nameItemTypeOf = (item: ItemType): string => {
-  const nameParts = item.valueOf().split("-");
-  return nameParts.map(it => {
-    return it.charAt(0).toUpperCase() + it.slice(1);
-  }).join(" ");
-}
+// The names the app uses for each kind of item: tree tooltips, panel titles
+// and the Actions menu all read them from here.
+const NAMES: { [type in ItemType]: string } = {
+  [ItemType.Drawer]: "Drawer",
+  [ItemType.Primitive]: "Bonus Pocket",
+  [ItemType.Contour]: "Tool Pocket",
+  [ItemType.Gridfinity]: "Organizer",
+  [ItemType.Group]: "Group",
+  [ItemType.Text]: "Text",
+  [ItemType.GridfinitySplit]: "Split",
+  [ItemType.ContourShell]: "Shell",
+  [ItemType.Baseplate]: "Baseplate",
+  [ItemType.FingerHoles]: "Finger Pockets",
+};
+
+export const nameItemTypeOf = (item: ItemType): string => NAMES[item] ?? item.valueOf();
 
 export default ItemType;

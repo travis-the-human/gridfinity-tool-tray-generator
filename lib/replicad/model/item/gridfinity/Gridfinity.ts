@@ -63,7 +63,7 @@ export const maxCutoutDepthOf = (item: Gridfinity) =>
 export const depthLimitTextOf = (item: Gridfinity, name?: string) => {
   const tall = Math.round(item.params.height * HEIGHT_UNIT * 10) / 10;
   const max = Math.round(maxCutoutDepthOf(item) * 10) / 10;
-  return `${name ?? "The organizer"} is ${tall} mm tall; keeping a ${item.params.wallThickness} mm floor (its wall thickness), tool cutouts can be up to ${max} mm deep.`;
+  return `${name ?? "The organizer"} is ${tall} mm tall; keeping a ${item.params.wallThickness} mm floor (its wall thickness), tool pockets can be up to ${max} mm deep.`;
 };
 
 // Total printed height of the bin including feet and lip, in mm.
