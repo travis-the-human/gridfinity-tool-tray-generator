@@ -93,7 +93,7 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
       {isEditing ? (
         <input
           id="item-name-input"
-          className="ml-2 mr-auto px-1 border border-black dark:border-white rounded bg-white dark:bg-black text-black dark:text-white min-w-0"
+          className="field-input min-h-0 ml-2 mr-auto px-1 min-w-0"
           type="text"
           value={item.name}
           onChange={handleNameChange}
@@ -127,7 +127,7 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
         >
           {item.name}
           {spans && (
-            <span className="ml-1 text-orange-600" title={
+            <span className="ml-1 text-warning" title={
                 item.type == ItemType.Text
                   ? "Part of this text is over a different height"
                   : item.type == ItemType.Contour

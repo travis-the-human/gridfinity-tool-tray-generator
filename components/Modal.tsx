@@ -16,13 +16,13 @@ const Modal = ({ isOpen, onClose, children, wide }: Props) => {
     <div className="visible pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
       <div
         className={
-          "bg-white dark:bg-black rounded-lg shadow-lg w-full mx-auto relative " +
+          "popup w-full mx-auto relative " +
           (wide ? "max-w-[min(95vw,1100px)]" : "max-w-lg")
         }
       >
         <div>
           <button
-            className="absolute top-2 right-2.5 text-gray-600 w-8 h-8 text-3xl"
+            className="absolute top-2 right-2.5 text-muted w-8 h-8 text-2xl"
             onClick={onClose}
           >
             &#x2715; {/* Close Icon */}

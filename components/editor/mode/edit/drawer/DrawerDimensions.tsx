@@ -7,6 +7,7 @@ import Item from "@/lib/replicad/model/Item";
 import Drawer, { drawerMarginOf } from "@/lib/replicad/model/item/drawer/Drawer";
 import { ORGANIZER_FLOOR } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { POINT_SCALE_THREEJS } from "@/lib/data/Point";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   drawer: Item & Drawer;
@@ -26,6 +27,7 @@ const labelClass =
 // Dimension lines along the front and left edges with the cell counts, and
 // the grid size and height beside the drawer.
 const DrawerDimensions = ({ drawer }: Props) => {
+  const theme = useThemeColors();
   const { gridSize, xCount, yCount, depth, drawerWidth, drawerLength } = drawer.params;
   const width = xCount * gridSize;
   const length = yCount * gridSize;
@@ -56,7 +58,7 @@ const DrawerDimensions = ({ drawer }: Props) => {
   return (
     <group scale={[POINT_SCALE_THREEJS, POINT_SCALE_THREEJS, POINT_SCALE_THREEJS]}>
       <lineSegments geometry={lines} raycast={() => null}>
-        <lineBasicMaterial color="#555555" />
+        <lineBasicMaterial color={theme.viewEdge} />
       </lineSegments>
       <Html
         position={[0, -halfL - offset, z]}

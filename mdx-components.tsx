@@ -3,7 +3,7 @@ import type { MDXComponents } from "mdx/types";
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     h1: ({ children }) => (
-      <h1 className="text-center p-2 mt-2 mb-6">{children}</h1>
+      <h1 className="page-title mt-2">{children}</h1>
     ),
     h2: ({ children }) => <h2 className="mt-8 mb-2"> {children}</h2>,
     h3: ({ children }) => <h3 className="mt-2 mb-1"> {children}</h3>,

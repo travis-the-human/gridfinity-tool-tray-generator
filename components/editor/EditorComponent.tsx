@@ -54,6 +54,7 @@ const EditorComponent = ({ dictionary }: Props) => {
 
   const currentEditorMode = editorModes[editorMode];
   const { sidebar, actions, properties } = currentEditorMode;
+  const panel = properties ? properties() : currentEditorMode.toolbar?.();
 
   const content = (
     <div className="flex flex-col gap-2 h-[calc(100vh-4rem)] min-h-[36rem]">
@@ -76,8 +77,10 @@ const EditorComponent = ({ dictionary }: Props) => {
       {/* Tree | 3D view | properties on wide screens; below the view on narrow ones. */}
       <div
         className={
-          "grid gap-2 flex-1 min-h-0 " +
-          (sidebar
+          "grid editor-grid flex-1 min-h-0 " +
+          (!panel
+            ? "grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]"
+            : sidebar
             ? "grid-cols-[16rem_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] xl:grid-cols-[16rem_minmax(0,1fr)_24rem] xl:grid-rows-[minmax(0,1fr)]"
             : "grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_24rem] xl:grid-rows-[minmax(0,1fr)]")
         }
@@ -85,7 +88,7 @@ const EditorComponent = ({ dictionary }: Props) => {
         {sidebar && (
           <aside
             id="editor-sidebar"
-            className="row-span-2 xl:row-span-1 overflow-auto border border-black/20 dark:border-white/30 rounded-md"
+            className="panel row-span-2 xl:row-span-1 overflow-auto"
           >
             {sidebar()}
           </aside>
@@ -94,7 +97,7 @@ const EditorComponent = ({ dictionary }: Props) => {
         <section className="flex flex-col gap-2 min-w-0 min-h-0">
           <div
             id="editor-viewport"
-            className="relative flex-1 min-h-[45vh] border border-black/20 dark:border-white/30 rounded-md overflow-hidden"
+            className="view relative flex-1 min-h-[45vh]"
           >
             <div className="absolute z-10 top-0 left-0 flex flex-col gap-1">
               <div className="flex flex-row">
@@ -117,15 +120,17 @@ const EditorComponent = ({ dictionary }: Props) => {
           )}
         </section>
 
-        <div
-          id="editor-properties"
-          className={
-            "min-w-0 max-h-[34vh] overflow-auto empty:hidden xl:max-h-none xl:border xl:border-black/20 xl:dark:border-white/30 xl:rounded-md xl:p-2 " +
-            (sidebar ? "col-start-2 row-start-2 xl:col-start-3 xl:row-start-1" : "col-start-1 row-start-2 xl:col-start-2 xl:row-start-1")
-          }
-        >
-          {properties ? properties() : currentEditorMode.toolbar()}
-        </div>
+        {panel && (
+          <div
+            id="editor-properties"
+            className={
+              "panel min-w-0 max-h-[34vh] overflow-auto empty:hidden xl:max-h-none " +
+              (sidebar ? "col-start-2 row-start-2 xl:col-start-3 xl:row-start-1" : "col-start-1 row-start-2 xl:col-start-2 xl:row-start-1")
+            }
+          >
+            {panel}
+          </div>
+        )}
       </div>
     </div>
   );

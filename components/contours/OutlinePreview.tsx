@@ -46,7 +46,7 @@ const OutlinePreview = ({ contours, className }: Props) => {
       <path
         d={d}
         fillRule="evenodd"
-        fill="#cbd5e1"
+        style={{ fill: "var(--tool-fill)" }}
         stroke="currentColor"
         strokeWidth={Math.max(width, height) / 120}
         strokeLinejoin="round"

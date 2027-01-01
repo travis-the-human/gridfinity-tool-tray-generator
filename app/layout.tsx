@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/inter";
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/500.css";
+import "@fontsource/barlow/600.css";
+import "@fontsource/barlow/700.css";
+import "@fontsource/barlow-condensed/600.css";
 import "./globals.css";
+import "./theme.css";
 import { LoadingProvider } from "@/context/LoadingContext";
 import { getDictionary } from "./dictionaries";
 import dynamic from "next/dynamic";
@@ -30,7 +37,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <body>
+      <body className="app">
         <Navbar dictionary={dictionary} />
         <MainContainer>
           <LoadingProvider dictionary={dictionary}>

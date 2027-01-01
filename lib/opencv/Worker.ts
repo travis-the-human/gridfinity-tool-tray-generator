@@ -2,6 +2,7 @@ import * as cv from "@techstark/opencv-js";
 import { ProcessStep } from "./processor/ProcessStep";
 import processImage, { ProcessAll } from "./processor/ProcessAll";
 import * as Comlink from "comlink";
+import { setDrawingColors } from "./util/contours/DrawingColors";
 import { processingResultHandlerFor } from "./HandleProcessing";
 import { WorkerResultCallback } from "./WorkerContext";
 import {
@@ -51,4 +52,4 @@ const processOutlineStep = async (
   await processQueuedJob();
 };
 
-Comlink.expose({ processOutlineImage, processOutlineStep });
+Comlink.expose({ processOutlineImage, processOutlineStep, setDrawingColors });

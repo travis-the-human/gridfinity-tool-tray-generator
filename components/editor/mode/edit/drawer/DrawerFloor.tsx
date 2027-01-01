@@ -7,6 +7,7 @@ import { ORGANIZER_FLOOR } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, DoubleSide, Float32BufferAttribute } from "three";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   drawer: Item & Drawer;
@@ -25,6 +26,7 @@ const linesGeometry = (segments: number[][]) => {
 // The drawer: its floor with the grid cells, and the walls up to the
 // usable depth drawn as an outline. Clicking the floor selects the drawer.
 const DrawerFloor = ({ drawer, selected }: Props) => {
+  const theme = useThemeColors();
   const { invalidate } = useThree();
   const { gridSize, xCount, yCount, depth } = drawer.params;
   const width = xCount * gridSize;
@@ -88,20 +90,20 @@ const DrawerFloor = ({ drawer, selected }: Props) => {
       <mesh position={[0, 0, z - 0.05]} userData={{ id: drawer.id }}>
         <planeGeometry args={[width, length]} />
         <meshBasicMaterial
-          color={selected ? "#e3f3f7" : "#ffffff"}
+          color={selected ? theme.partTop : theme.viewFloor}
           side={DoubleSide}
         />
       </mesh>
       <lineSegments geometry={grid}>
-        <lineBasicMaterial color="#8a8a8a" />
+        <lineBasicMaterial color={theme.viewGrid} />
       </lineSegments>
       {drawerOutline && (
         <lineSegments geometry={drawerOutline}>
-          <lineBasicMaterial color="#a0a0a0" />
+          <lineBasicMaterial color={theme.viewEdge} />
         </lineSegments>
       )}
       <lineSegments geometry={outline}>
-        <lineBasicMaterial color={selected ? "#DA4167" : "#0D0D0E"} />
+        <lineBasicMaterial color={selected ? theme.viewSelected : theme.viewText} />
       </lineSegments>
     </group>
   );

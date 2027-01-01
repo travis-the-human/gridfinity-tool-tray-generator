@@ -358,7 +358,7 @@ const ReferencePointPicker = ({ blob, dots, points, onChange, snapToPaper }: Pro
     "px-2 py-0.5 text-xs rounded-md border " +
     (active
       ? "bg-black text-white dark:bg-white dark:text-black border-black dark:border-white"
-      : "border-gray");
+      : "border-black/30");
 
   return (
     <div
@@ -568,7 +568,7 @@ const ReferencePointPicker = ({ blob, dots, points, onChange, snapToPaper }: Pro
               <button type="button" aria-label="Nudge down" className={arrowButton} disabled={selected == undefined} onClick={() => nudge(0, 1)}>↓</button>
               <button type="button" aria-label="Nudge right" className={arrowButton} disabled={selected == undefined} onClick={() => nudge(1, 0)}>→</button>
             </div>
-            <p className="text-xs text-gray-500 grow">
+            <p className="text-xs text-muted grow">
               Click a corner to select it, then use the arrow buttons or the
               keyboard arrow keys (Shift = 10× step). Keys 1–4 or Tab switch
               corners. Dragging moves the marker at the chosen drag speed; hold

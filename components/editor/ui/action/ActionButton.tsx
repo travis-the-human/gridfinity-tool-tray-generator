@@ -53,8 +53,7 @@ const ActionButton = ({
         onClick={onClick}
         disabled={disabled}
         className={
-          "flex flex-row items-center gap-1 h-8 px-2 rounded-md border border-black/20 dark:border-white/30 " +
-          "text-sm whitespace-nowrap hover:bg-gray/30 disabled:opacity-40 " +
+          "btn btn-small gap-1 px-2 " +
           (className ?? "")
         }
       >

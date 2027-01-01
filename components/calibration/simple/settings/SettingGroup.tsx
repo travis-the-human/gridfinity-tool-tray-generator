@@ -66,7 +66,7 @@ const SettingGroup = ({
           (!expanded && !isDisabled()
             ? " hover:bg-gray hover:text-black cursor-pointer"
             : "mb-1") +
-          (isDisabled() ? " text-gray " : "")
+          (isDisabled() ? " text-muted " : "")
         }
         onClick={!isDisabled() ? onStepSelected : () => {}}
       >

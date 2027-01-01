@@ -60,10 +60,10 @@ const Entry = ({ dictionary, model, onDelete }: Props) => {
   };
 
   const dateString = model.addDate?.toLocaleDateString();
-  const buttonClass = "h-8 px-3 py-0 text-sm font-semibold w-auto";
+  const buttonClass = "w-auto";
   const drawers = (model.modelData?.items ?? []).filter((it: any) => it.type == "drawer").length;
   return (
-    <div className="project-entry flex flex-row items-center gap-3 border border-black/40 dark:border-white/40 rounded-xl px-3 py-2 w-full">
+    <div className="project-entry row w-full">
       <div className="w-16 h-16 shrink-0 overflow-hidden rounded">
         <LazyLoadImage imageId={model.imageFile}></LazyLoadImage>
       </div>

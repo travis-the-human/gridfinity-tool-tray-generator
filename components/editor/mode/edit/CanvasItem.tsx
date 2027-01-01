@@ -18,6 +18,7 @@ import { forModelData } from "@/lib/replicad/model/ForModelData";
 import ThreejsPrimitive from "./three/ThreejsPrimitive";
 import FingerHoleMarkers from "./three/FingerHoleMarkers";
 import { useErrorModal } from "@/components/error/ErrorContext";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   dictionary: Dictionary;
@@ -33,6 +34,7 @@ const CanvasItem = memo(function CanvasItem({
   onItemChange,
   children,
 }: Props) {
+  const theme = useThemeColors();
   const { modelData } = useModelDataContext();
   const { wireframe, selectedId, selectedIds } = useEditorContext();
   const { getModel } = useModelCache();
@@ -99,11 +101,11 @@ const CanvasItem = memo(function CanvasItem({
     } else if (item.type == ItemType.Baseplate) {
       return item.params.color ?? DEFAULT_PART_COLOR;
     } else if (item.type == ItemType.Text) {
-      return item.style == "cut" ? "#BDBDBD" : item.color ?? DEFAULT_TEXT_COLOR;
+      return item.style == "cut" ? theme.partPocket : item.color ?? DEFAULT_TEXT_COLOR;
     } else if (item.type == ItemType.Contour) {
-      return "#1296b6";
+      return theme.partPocket;
     } else {
-      return "#BDBDBD";
+      return theme.partDark;
     }
   };
 

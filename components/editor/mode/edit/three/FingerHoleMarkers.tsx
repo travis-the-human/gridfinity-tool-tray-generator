@@ -11,6 +11,7 @@ import { forModelData } from "@/lib/replicad/model/ForModelData";
 import { useEditorContext } from "@/components/editor/EditorContext";
 import { fingerHolesRowOf } from "@/lib/replicad/model/Children";
 import Gridfinity, { maxCutoutDepthOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   item: Item;
@@ -20,6 +21,7 @@ type Props = {
 // and depth), in the cutout's own frame so they move with it. The real holes
 // are only cut when rendering.
 const FingerHoleMarkers = ({ item }: Props) => {
+  const theme = useThemeColors();
   const { modelData } = useModelDataContext();
   const { selectedId } = useEditorContext();
   // Highlighted while their row in the tree is selected.
@@ -47,7 +49,7 @@ const FingerHoleMarkers = ({ item }: Props) => {
           renderOrder={10}
         >
           <cylinderGeometry args={[radius, radius, depth, 40]} />
-          <meshBasicMaterial color={rowSelected ? "#DA4167" : "#d9480f"} transparent opacity={rowSelected ? 0.9 : 0.6} depthWrite={false} depthTest={false} />
+          <meshBasicMaterial color={rowSelected ? theme.viewSelected : theme.warning} transparent opacity={rowSelected ? 0.9 : 0.6} depthWrite={false} depthTest={false} />
         </mesh>
       ))}
     </group>

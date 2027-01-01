@@ -45,7 +45,7 @@ const TreeElement = ({
   };
 
   const selectedStyle = () => {
-    return item.id == selectedId || selectedIds.includes(item.id) ? " bg-gray " : "";
+    return item.id == selectedId || selectedIds.includes(item.id) ? "tree-row selected" : "tree-row";
   };
 
   const groupLevelMargin = () => `${groupLevel * 0.9}rem`;
@@ -79,12 +79,7 @@ const TreeElement = ({
         )}
 
         <ItemTypeIcon
-          className={
-            "my-auto mr-1 " +
-            (item.id == selectedId
-              ? "dark:text-black "
-              : "text-black dark:text-white")
-          }
+          className="my-auto mr-1"
           itemType={item.type}
         ></ItemTypeIcon>
 

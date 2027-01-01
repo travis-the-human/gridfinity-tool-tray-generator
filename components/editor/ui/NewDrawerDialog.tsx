@@ -183,7 +183,7 @@ const NewDrawerDialog = () => {
       <form
         id="new-drawer-dialog"
         onSubmit={onSubmit}
-        className="bg-white dark:bg-black rounded-lg shadow-lg p-5 w-[34rem] max-w-[95vw] flex flex-col gap-3 text-sm"
+        className="popup p-5 w-[34rem] max-w-[95vw] flex flex-col gap-3 text-sm"
       >
         <h2 className="text-lg">What are the dimensions of your drawer?</h2>
         <p className="opacity-70">

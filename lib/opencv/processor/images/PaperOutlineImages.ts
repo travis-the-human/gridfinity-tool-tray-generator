@@ -6,6 +6,7 @@ import imageDataOf, {
 } from "../../util/ImageData";
 import { contourShapeOf } from "../../util/contours/Drawing";
 import StepName from "../steps/StepName";
+import { paperOutlineColor } from "../../util/contours/DrawingColors";
 import ContourPoints from "@/lib/data/contour/ContourPoints";
 import { decodePngToImageData, encodeImageDataToPngBuffer } from "@/lib/utils/ImagePng";
 
@@ -33,14 +34,13 @@ const paperOutlineImagesOf = async (
   return Promise.all(result.map(async (it) => encodeImageDataToPngBuffer(it)));
 };
 
-const blue = new cv.Scalar(18, 150, 182);
 
 const contourImageOf = (
   contour: ContourPoints,
   imageSize: cv.Size
 ): ImageData => {
   const paperContourImageRGB = contourShapeOf([contour])
-    .withColour(blue)
+    .withColour(paperOutlineColor())
     .withStrokeWidth(15)
     .drawImageOfSize(imageSize);
   const paperContourImage = convertToRGBA(paperContourImageRGB);

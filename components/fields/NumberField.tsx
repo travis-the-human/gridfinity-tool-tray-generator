@@ -77,7 +77,7 @@ const NumberField = ({
   return (
     <div className={"flex flex-col " + className}>
       {label && (
-        <label className="ml-1 mb-0.5" htmlFor={name}>
+        <label className="field-label mb-1" htmlFor={name}>
           {label}
         </label>
       )}
@@ -98,8 +98,7 @@ const NumberField = ({
 
         <input
           className={
-            `border rounded-md bg-white dark:bg-black border-black dark:border-white 
-          px-2 py-0.5 text-sm ` + inputClass
+            "field-input " + inputClass
           }
           id={name}
           type="number"

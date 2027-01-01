@@ -8,6 +8,7 @@ import SplitCut, {
 } from "@/lib/replicad/model/item/gridfinity/SplitCut";
 import deepEqual from "@/lib/utils/Objects";
 import { useGridfinitySplitContext } from "../../../GridfinitySplitContext";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   xCount: number;
@@ -30,6 +31,7 @@ const asGrid = (xCount: number, yCount: number) => {
 };
 
 const GridfinityGrid = ({ xCount, yCount }: Props) => {
+  const theme = useThemeColors();
   const width = CELL_SIZE * xCount;
   const height = CELL_SIZE * yCount;
 
@@ -175,23 +177,21 @@ const GridfinityGrid = ({ xCount, yCount }: Props) => {
     ]
   );
 
-  const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-
   const baseGrid = useMemo(() => {
     {
       return drawGrid(
-        isDark ? "#F4F7F5" : "#0D0D0E",
+        theme.text,
         () => true,
         () => true
       );
     }
-  }, [drawGrid, isDark]);
+  }, [drawGrid, theme.text]);
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="border scale-y-[-1]">
       {baseGrid}
       {drawGrid(
-        "#1296b6",
+        theme.viewSelected,
         (x, y) => {
           return (
             selected.find((it) => forSplitCut(it).containsVerticalLine(x, y)) !=
@@ -207,7 +207,7 @@ const GridfinityGrid = ({ xCount, yCount }: Props) => {
         }
       )}
       {drawGrid(
-        "#DA4167",
+        theme.warning,
         forSplitCut(highlighted).containsVerticalLine,
         forSplitCut(highlighted).containsHorizontalLine
       )}

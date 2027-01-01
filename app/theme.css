@@ -1,0 +1,122 @@
+/* theme.css: FLAT
+   The look of the whole site lives in this file. Replace the values below
+   (or the whole file, keeping the same names) to change the design.
+
+   White, black and two greys. Color appears only where it carries meaning:
+   blue = selected or a link, red = a problem or a delete, zone colors = depth.
+
+   Fonts already bundled with the app: Inter, Barlow, Barlow Condensed.
+   Organizer and baseplate filament colors are chosen by the user, not here.
+   The structure that uses these values is in app/globals.css (themes don't
+   change it). */
+.app {
+  /* Page and text */
+  --page: #ffffff;
+  --text: #111111;
+  --text-muted: #5c5c5c;
+  --link: #0b57d0;
+  --accent: #111111;
+  --danger: #b3261e;
+  --focus: #0b57d0;
+
+  /* Type */
+  --font-body: 'Inter Variable', Inter, Arial, sans-serif;
+  --font-heading: 'Inter Variable', Inter, Arial, sans-serif;
+  --text-size: 16px;
+  --small-size: 14px;
+  --label-size: 13px;
+  --label-weight: 400;
+  --label-color: #5c5c5c;
+  --h1-size: 24px;
+  --h2-size: 18px;
+  --h3-size: 15px;
+  --heading-weight: 600;
+  --heading-case: none;
+  --heading-spacing: 0;
+
+  /* Menu bar */
+  --nav-bg: #ffffff;
+  --nav-text: #111111;
+  --nav-border: 1px solid #d9d9d9;
+  --nav-height: 48px;
+  --nav-font: 'Inter Variable', Inter, Arial, sans-serif;
+  --nav-weight: 400;
+  --nav-marker: 2px;
+  --nav-current: #111111;
+
+  /* Spacing and page width */
+  --page-width: 960px;
+  --page-pad: 36px;
+  --title-align: left;
+  --gap: 12px;
+  --gap-large: 24px;
+  --editor-gap: 20px;
+
+  /* Buttons */
+  --control-height: 36px;
+  --control-pad: 14px;
+  --big-height: 48px;
+  --radius: 0;
+  --btn-bg: #efefef;
+  --btn-text: #111111;
+  --btn-border: 0;
+  --btn-shadow: none;
+  --btn-weight: 500;
+  --primary-bg: #111111;
+  --primary-text: #ffffff;
+  --primary-border: 0;
+  --hover: 0.92;
+  --disabled: 0.45;
+
+  /* Fields */
+  --field-bg: #ffffff;
+  --field-border: 1px solid #8a8a8a;
+
+  /* Panels, lists and the project tree */
+  --panel-bg: transparent;
+  --panel-border: 0;
+  --panel-pad: 0;
+  --radius-panel: 0;
+  --shadow: none;
+  --step-pad: 0;
+  --divider: 1px solid #d9d9d9;
+  --list-columns: 1;
+  --list-gap: 0;
+  --row-wrap: nowrap;
+  --row-border: 0;
+  --row-divider: 1px solid #d9d9d9;
+  --row-pad: 12px 0;
+  --popup-bg: #ffffff;
+  --popup-border: 1px solid #8a8a8a;
+  --popup-shadow: none;
+  --selected-bg: #e6e6e6;
+  --selected-text: #111111;
+
+  /* Drawings and the 3D view */
+  --view-bg: #f5f5f5;
+  --view-border: 0;
+  --view-floor: #ffffff;
+  --view-grid: #cfcfcf;
+  --view-edge: #6b6b6b;
+  --view-selected: #0b57d0;
+  --view-text: #111111;
+  --part-top: #e4e4e4;
+  --part-side: #cccccc;
+  --part-dark: #b5b5b5;
+  --part-pocket: #a3a3a3;
+  --part-wall: #7d7d7d;
+  --tool-fill: #dedede;
+  --paper-outline: #0b57d0;
+  --trace-outline: #b3261e;
+  --zone-1: #8fb4f2;
+  --zone-2: #f2c063;
+  --zone-3: #7fcfa8;
+  --zone-4: #f0a0a0;
+  --zone-5: #bda6f0;
+  --zone-6: #82c9da;
+  --zone-text: #111111;
+
+  /* App values not in the designer brief */
+  --warning: #9a4a00;      /* notes and warnings, and the tool height ghost */
+  --ok: #1e7a46;           /* "fits" / success */
+}

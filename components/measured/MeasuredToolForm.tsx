@@ -153,7 +153,7 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
   return (
     <div id="measured-tool" className="p-4 max-w-3xl mx-auto w-full flex flex-col gap-4">
       <div>
-        <h1 className="text-xl font-semibold">{record ? "Change measured tool" : "Measured tool"}</h1>
+        <h1 className="">{record ? "Change measured tool" : "Measured tool"}</h1>
         <p className="text-sm opacity-80">
           For tools that are hard to trace but easy to measure, such as ones that
           stand on edge in their pocket. Enter the size of the pocket&apos;s

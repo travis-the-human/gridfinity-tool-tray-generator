@@ -58,7 +58,7 @@ const ExportDropdown = ({ context, dictionary }: Props) => {
     };
   }, []);
 
-  const buttonClass = "h-8 px-3 py-0 text-sm font-semibold w-auto";
+  const buttonClass = "w-auto";
   return (
     <div className="relative" ref={dropdownRef}>
       <Button
@@ -72,8 +72,7 @@ const ExportDropdown = ({ context, dictionary }: Props) => {
       {isOpen && (
         <div
           className="absolute z-10 w-72 right-0 top-9
-                     origin-top-right bg-white border border-gray-300
-                     rounded-md shadow-lg"
+                     origin-top-right popup"
         >
           <div className="mx-auto py-4 pl-5 pr-0 flex flex-row gap-2">
             <label className="my-auto">File Type</label>

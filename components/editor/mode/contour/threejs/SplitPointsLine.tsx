@@ -7,6 +7,7 @@ import ContourPoints from "@/lib/data/contour/ContourPoints";
 import { ThreeEvent } from "@react-three/fiber";
 import { usePointClickContext } from "../selection/PointClickContext";
 import deepEqual from "@/lib/utils/Objects";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   contour: ContourPoints[];
@@ -19,6 +20,7 @@ type SplitSegment = {
 };
 
 const SplitPointsLine = ({ contour, splitPoints }: Props) => {
+  const theme = useThemeColors();
   const { setSplitPoints } = usePointClickContext();
 
   const segments: SplitSegment[] = useMemo(() => {
@@ -54,7 +56,7 @@ const SplitPointsLine = ({ contour, splitPoints }: Props) => {
             <group key={index}>
               <Line
                 points={it.points}
-                color={"#DA4167"}
+                color={theme.viewSelected}
                 lineWidth={3.5}
                 onDoubleClick={onDoubleClick(it.indexes)}
               ></Line>

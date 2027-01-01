@@ -17,6 +17,7 @@ import { useEditorContext } from "@/components/editor/EditorContext";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   drawer: Item & Drawer;
@@ -36,6 +37,7 @@ type HoverLine = { vertical: boolean; index: number };
 // With manual splitting, hovering a grid line previews a cut and clicking
 // adds or removes it.
 const BaseplatePreview = ({ drawer, baseplate }: Props) => {
+  const theme = useThemeColors();
   const { modelData, setModelData } = useModelDataContext();
   const { selectedId } = useEditorContext();
   const { invalidate } = useThree();
@@ -181,18 +183,18 @@ const BaseplatePreview = ({ drawer, baseplate }: Props) => {
       {marginStrips.map((strip, index) => (
         <mesh key={`margin-${index}`} position={[strip.x, strip.y, top + 0.02]} raycast={() => null}>
           <planeGeometry args={[strip.w, strip.h]} />
-          <meshBasicMaterial color={selected ? "#9fc3cf" : "#bdbdbd"} />
+          <meshBasicMaterial color={selected ? theme.partDark : theme.partSide} />
         </mesh>
       ))}
       <lineSegments geometry={gridLines} raycast={() => null}>
-        <lineBasicMaterial color="#7a7a7a" />
+        <lineBasicMaterial color={theme.viewEdge} />
       </lineSegments>
       <lineSegments geometry={cutLines} raycast={() => null}>
-        <lineBasicMaterial color="#DA4167" linewidth={2} />
+        <lineBasicMaterial color={theme.viewSelected} linewidth={2} />
       </lineSegments>
       {hoverLine && (
         <lineSegments geometry={hoverLine} raycast={() => null}>
-          <lineBasicMaterial color="#f59e0b" />
+          <lineBasicMaterial color={theme.warning} />
         </lineSegments>
       )}
       {manual && (

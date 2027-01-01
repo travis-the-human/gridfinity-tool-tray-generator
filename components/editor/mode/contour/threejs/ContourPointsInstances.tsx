@@ -7,6 +7,7 @@ import Draggable from "./Draggable";
 import libPoint from "@/lib/data/Point";
 import { useEditorContext } from "@/components/editor/EditorContext";
 import pointShaderMaterialOf from "./PointShader";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   points: libPoint[];
@@ -23,6 +24,7 @@ const ContourPointsInstances = ({
   onModelEditEnd,
   pointSize,
 }: Props) => {
+  const theme = useThemeColors();
   const { selectedPoint } = useEditorContext();
 
   const isPointSelected = useCallback(
@@ -55,7 +57,7 @@ const ContourPointsInstances = ({
               <ContourPoint
                 contourIndex={contourIndex}
                 index={index}
-                color={isPointSelected(index) ? "#DA4167" : "#2c7d94"} //"#0D0D0E"}
+                color={isPointSelected(index) ? theme.viewSelected : theme.viewEdge}
                 size={pointSize}
               />
             </Draggable>

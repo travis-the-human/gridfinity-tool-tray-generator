@@ -19,7 +19,7 @@ const MainContainer = ({ children }: { children: ReactNode }) => {
       <div
         className={
           "z-10 w-full items-center justify-between " +
-          (wide ? "max-w-none" : "max-w-5xl")
+          (wide ? "max-w-none" : "page-narrow")
         }
       >
         {children}

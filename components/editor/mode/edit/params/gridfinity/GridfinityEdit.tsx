@@ -299,7 +299,7 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
             ></EditField>
           )}
           {hasCutouts && (
-            <p id="hollow-cutouts-note" className="text-xs text-orange-700 dark:text-orange-400">
+            <p id="hollow-cutouts-note" className="text-xs text-warning">
               This bin is hollow, so its tool pockets have no material to cut into.
               Choose Solid to pocket tools.
             </p>

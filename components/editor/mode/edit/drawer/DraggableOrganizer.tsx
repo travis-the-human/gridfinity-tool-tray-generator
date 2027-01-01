@@ -18,6 +18,7 @@ import { useEditorContext } from "@/components/editor/EditorContext";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Organizer = Item & Gridfinity;
 
@@ -48,6 +49,7 @@ const clamp = (value: number, min: number, max: number) =>
 // snaps to whole grid cells; a spot that is taken or off the drawer shows
 // red and the organizer springs back when released there.
 const DraggableOrganizer = ({ drawer, organizer, children }: Props) => {
+  const theme = useThemeColors();
   const { modelData, setModelData } = useModelDataContext();
   const { selectedId, setSelectedId, setDisableCamera } = useEditorContext();
   const { invalidate, gl } = useThree();
@@ -142,7 +144,7 @@ const DraggableOrganizer = ({ drawer, organizer, children }: Props) => {
         ]}
       />
       <meshBasicMaterial
-        color={free ? "#22a06b" : "#DA4167"}
+        color={free ? theme.ok : theme.danger}
         transparent
         opacity={0.4}
         side={DoubleSide}

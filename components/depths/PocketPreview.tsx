@@ -11,7 +11,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Object3D, Vector3 } from "three";
 import ReplicadMesh from "../editor/scene/ReplicadMesh";
 import newWorkerInstance from "../editor/ReplicadWorker";
-import { ZONE_COLORS } from "./ZoneColors";
+import { useZoneColors } from "./ZoneColors";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   item?: Item & Contour;
@@ -68,6 +69,8 @@ const FitCamera = ({ item, flipped }: { item: Item & Contour; flipped: boolean }
 };
 
 const PocketPreview = ({ item, zones, onDepthChange }: Props) => {
+  const zoneColors = useZoneColors();
+  const theme = useThemeColors();
   const [model, setModel] = useState<ReplicadMeshData>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -106,7 +109,7 @@ const PocketPreview = ({ item, zones, onDepthChange }: Props) => {
   const flipped = !!zones.flipped;
 
   return (
-    <div id="pocket-preview" className="relative w-full h-[22rem] rounded-xl overflow-hidden border border-black/30 dark:border-white/30 bg-[#eef2f6] dark:bg-[#1c2330]">
+    <div id="pocket-preview" className="view relative w-full h-[22rem]">
       <Canvas orthographic frameloop="demand" camera={{ position: [0, -10, 10], zoom: 100, near: -1000, far: 1000 }}>
         <FitCamera item={item} flipped={flipped}></FitCamera>
         <OrbitControls makeDefault enableDamping={false}></OrbitControls>
@@ -119,7 +122,7 @@ const PocketPreview = ({ item, zones, onDepthChange }: Props) => {
         >
           <group position={[-center.x * POINT_SCALE_THREEJS, -center.y * POINT_SCALE_THREEJS, 0]}>
             {model && (
-              <ReplicadMesh faces={model.faces} edges={model.edges} opacity={1} wireframe={false} color="#d7dde6"></ReplicadMesh>
+              <ReplicadMesh faces={model.faces} edges={model.edges} opacity={1} wireframe={false} color={theme.partTop}></ReplicadMesh>
             )}
             {chips.map((chip, index) => (
               <Html
@@ -129,14 +132,14 @@ const PocketPreview = ({ item, zones, onDepthChange }: Props) => {
                 zIndexRange={[20, 0]}
               >
                 <div
-                  className="depth-chip flex flex-row items-center gap-1 rounded-full px-1 py-0.5 text-white text-xs font-semibold shadow whitespace-nowrap"
-                  style={{ background: ZONE_COLORS[index % ZONE_COLORS.length] }}
+                  className="depth-chip flex flex-row items-center gap-1 rounded-full px-1 py-0.5 zone-tag text-xs font-semibold shadow whitespace-nowrap"
+                  style={{ background: zoneColors[index % zoneColors.length] }}
                 >
-                  <button type="button" className="w-5 h-5 rounded-full bg-white/25" onClick={() => onDepthChange(index, zones.depths[index] - 1)}>
+                  <button type="button" className="w-5 h-5 rounded-full bg-black/10" onClick={() => onDepthChange(index, zones.depths[index] - 1)}>
                     −
                   </button>
                   <span className="px-1">{zones.depths[index]} mm</span>
-                  <button type="button" className="w-5 h-5 rounded-full bg-white/25" onClick={() => onDepthChange(index, zones.depths[index] + 1)}>
+                  <button type="button" className="w-5 h-5 rounded-full bg-black/10" onClick={() => onDepthChange(index, zones.depths[index] + 1)}>
                     +
                   </button>
                 </div>

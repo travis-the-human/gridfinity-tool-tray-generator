@@ -123,18 +123,6 @@ const processModelData = async (modelData: ModelData) => {
   return { ...asResult(shown), colors: result.map((it) => it.color) };
 };
 
-const downloadStl = async (modelData: ModelData) => {
-  await waitForInitialization();
-  const result = await replicadModelDataOf(modelData);
-  return result.map((it) => ({ name: it.name, blob: it.model.blobSTL({ binary: true }) }));
-};
-
-const downloadStep = async (modelData: ModelData) => {
-  await waitForInitialization();
-  const result = await replicadModelDataOf(modelData);
-  return result.map((it) => ({ name: it.name, blob: it.model.blobSTEP() }));
-};
-
 export type ExportedFile = { name: string; blob: Blob };
 
 // Gap between drawers when several are put in one STEP file.
@@ -222,4 +210,4 @@ const exportParts = async (
 // whole namespace here keeps every export.
 (self as unknown as { replicadExports: number }).replicadExports = Object.keys(Replicad).length;
 
-Comlink.expose({ processModelData, processItem, processPocketPreview, downloadStl, downloadStep, exportParts });
+Comlink.expose({ processModelData, processItem, processPocketPreview, exportParts });

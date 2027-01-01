@@ -6,6 +6,7 @@ import { convertGridfinityHeightUnits, LIP_HEIGHT } from "@/lib/replicad/model/i
 import { ThreeEvent, useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import useSplitCutInteraction from "./useSplitCutInteraction";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   params: GridfinityParams;
@@ -18,6 +19,7 @@ type Segment = { vertical: boolean; x: number; y: number; middle: boolean };
 // Clickable grid-line segments floating just above the organizer, used to
 // place split lines directly in the 3D view.
 const SplitCutPicker = ({ params }: Props) => {
+  const theme = useThemeColors();
   const { invalidate } = useThree();
   const { xSize, ySize, gridSize } = params;
   const { highlight, clearHighlight, toggle, isSelected, isHighlighted } =
@@ -66,12 +68,12 @@ const SplitCutPicker = ({ params }: Props) => {
           ? [middle ? BAR_WIDTH * 0.75 : BAR_WIDTH, length * 0.94, 1]
           : [length * 0.94, middle ? BAR_WIDTH * 0.75 : BAR_WIDTH, 1];
         const color = isHighlighted(vertical, x, y)
-          ? "#DA4167"
+          ? theme.warning
           : isSelected(vertical, x, y)
-            ? "#1296b6"
+            ? theme.viewSelected
             : middle
-              ? "#3fa46a"
-              : "#7d7d7d";
+              ? theme.ok
+              : theme.viewEdge;
         return (
           <mesh
             key={`${vertical ? "v" : "h"}-${x}-${y}`}

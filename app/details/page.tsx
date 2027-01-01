@@ -6,7 +6,7 @@ export default async function Details() {
 
   return (
     <>
-      <h1 className="text-center p-2">{dictionary.details.title}</h1>
+      <h1 className="page-title">{dictionary.details.title}</h1>
       <DetailsForm dictionary={dictionary}></DetailsForm>
     </>
   );

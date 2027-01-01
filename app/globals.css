@@ -2,23 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Every colour, size and corner comes from a value in app/theme.css. */
 :root {
-  --foreground: theme(colors.black);
-  --background: theme(colors.white);
-  --red-highlight: theme(colors.red);
+  --foreground: var(--text);
+  --background: var(--page);
+  --red-highlight: var(--danger);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground: theme(colors.white);
-    --background: theme(colors.black);
-  }
+body {
+  color: var(--text);
+  background: var(--page);
+  font: var(--text-size) / 1.5 var(--font-body);
+  min-height: 100vh;
 }
 
-body,
 select {
-  color: var(--foreground);
-  background: var(--background);
+  color: var(--text);
+  background: var(--field-bg);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 @layer utilities {
@@ -27,46 +32,40 @@ select {
   }
 }
 
-h1 {
-  font-size: 1.25rem;
-  font-weight: bold;
-  line-height: 1.25;
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  text-transform: var(--heading-case);
+  letter-spacing: var(--heading-spacing);
+  line-height: 1.2;
 }
-
-h2 {
-  font-size: 1rem;
-  font-weight: bold;
-  line-height: 1.25;
-}
-
-h3 {
-  font-size: 0.95rem;
-  font-weight: bold;
-  line-height: 1.25;
-}
+h1 { font-size: var(--h1-size); }
+h2 { font-size: var(--h2-size); }
+h3 { font-size: var(--h3-size); }
 
 h4 {
   font-size: 0.875rem;
-  font-weight: bold;
+  font-weight: 600;
   line-height: 1.25;
 }
 
 label {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--label-size);
+  font-weight: max(var(--label-weight), 500);
   line-height: 1.2;
 }
 
 main a {
-    color: theme(colors.blue);
-    text-decoration: underline;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 main a:visited {
-    color: theme(colors.dark-blue);
+  color: var(--link);
 }
 
 p {
-  font-size: 1rem;
+  font-size: inherit;
 }
 
 .loader path {
@@ -75,7 +74,7 @@ p {
 
 .image-loader svg {
   margin-left: auto;
-  stroke: var(--red-highlight);
+  stroke: var(--view-selected);
   filter: drop-shadow(0 0 1px #fff);
 }
 
@@ -102,8 +101,7 @@ input[type="range"]:focus {
 /******** Chrome, Safari, Opera and Edge Chromium styles ********/
 /* slider track */
 input[type="range"]::-webkit-slider-runnable-track {
-  background-color: #bdbdbd;
-  /* border-radius: 0.75rem; */
+  background-color: color-mix(in srgb, var(--text) 20%, transparent);
   height: 0.75rem;
 }
 
@@ -118,33 +116,31 @@ input[type="range"]::-webkit-slider-thumb {
   height: 1.5rem;
   width: 1.5rem;
 
-  box-shadow: -100000rem 0 0 100000rem #da4167;
+  box-shadow: -100000rem 0 0 100000rem var(--accent);
 }
 
 input[type="range"]:focus::-webkit-slider-thumb {
-  outline: 3px solid var(--background);
+  outline: 3px solid var(--focus);
   /* outline-offset: 0.125rem; */
 }
 
 /*********** Firefox styles ***********/
 /* slider track */
 input[type="range"]::-moz-range-track {
-  background-color: #bdbdbd;
-  border-radius: 0.5rem;
+  background-color: color-mix(in srgb, var(--text) 20%, transparent);
   height: 0.5rem;
 }
 
 /* slider thumb */
 input[type="range"]::-moz-range-thumb {
-  background-color: #da4167;
+  background-color: var(--accent);
   border: none; /*Removes extra border that FF applies*/
-  border-radius: 1rem;
   height: 1.5rem;
   width: 1.5rem;
 }
 
 input[type="range"]:focus::-moz-range-thumb {
-  outline: 3px solid #da4167;
+  outline: 3px solid var(--focus);
   outline-offset: 0.125rem;
 }
 
@@ -206,4 +202,223 @@ button:disabled * {
 /* Below this width the page scrolls sideways instead of reflowing. */
 body {
   min-width: 900px;
+}
+
+/* Inputs that don't use the shared field components still follow the theme. */
+@layer base {
+  input[type="text"], input[type="number"], input[type="search"], input:not([type]), textarea {
+    background: var(--field-bg);
+    color: var(--text);
+  }
+  input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--accent);
+  }
+  hr {
+    border: 0;
+    border-top: var(--divider);
+  }
+}
+
+/* The shared parts of every screen. Values come from app/theme.css. */
+@layer components {
+  .nav {
+    background: var(--nav-bg);
+    color: var(--nav-text);
+    border-bottom: var(--nav-border);
+    min-height: var(--nav-height);
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    padding: 0 20px;
+    white-space: nowrap;
+  }
+  .nav a {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font-family: var(--nav-font);
+    font-weight: var(--nav-weight);
+    text-transform: var(--heading-case);
+    letter-spacing: var(--heading-spacing);
+  }
+  .nav a[aria-current="page"] {
+    box-shadow: inset 0 calc(-1 * var(--nav-marker)) 0 var(--nav-current);
+    font-weight: 700;
+  }
+  .nav .version {
+    margin-left: auto;
+    padding-right: 0;
+    font-size: var(--small-size);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .page-narrow {
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding-top: var(--page-pad);
+  }
+  .page-title {
+    text-align: var(--title-align);
+    margin-bottom: var(--gap-large);
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .muted {
+    color: var(--text-muted);
+    font-size: var(--small-size);
+  }
+  .warn {
+    color: var(--danger);
+    font-size: var(--small-size);
+  }
+  .divider {
+    border-top: var(--divider);
+  }
+
+  .btn {
+    min-height: var(--control-height);
+    padding: 0 var(--control-pad);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: var(--btn-border);
+    border-radius: var(--radius);
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    box-shadow: var(--btn-shadow);
+    font: var(--btn-weight) var(--small-size) / 1.2 var(--font-body);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .btn label {
+    font: inherit;
+    color: inherit;
+  }
+  .btn:hover {
+    filter: brightness(var(--hover));
+  }
+  .btn-primary, .btn[aria-pressed="true"] {
+    background: var(--primary-bg);
+    color: var(--primary-text);
+    border: var(--primary-border);
+  }
+  .btn-big {
+    min-height: var(--big-height);
+    font-size: var(--text-size);
+    width: 100%;
+  }
+  .btn-small {
+    min-height: 32px;
+    padding: 0 10px;
+  }
+  .btn-icon {
+    width: var(--control-height);
+    padding: 0;
+  }
+  .btn-danger {
+    color: var(--danger);
+  }
+  .btn:disabled, .btn-disabled {
+    opacity: var(--disabled);
+    filter: none;
+  }
+
+  .field-label {
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
+    color: var(--label-color);
+  }
+  .field-input {
+    min-height: var(--control-height);
+    padding: 0 10px;
+    border: var(--field-border);
+    border-radius: var(--radius);
+    background: var(--field-bg);
+    color: var(--text);
+    font: 400 var(--small-size) var(--font-body);
+  }
+
+  .panel {
+    background: var(--panel-bg);
+    border: var(--panel-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow);
+    padding: var(--panel-pad);
+  }
+  .view {
+    background: var(--view-bg);
+    border: var(--view-border);
+    border-radius: var(--radius-panel);
+    overflow: hidden;
+  }
+  .popup {
+    background: var(--popup-bg);
+    color: var(--text);
+    border: var(--popup-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--popup-shadow);
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(var(--list-columns), minmax(0, 1fr));
+    gap: var(--list-gap);
+  }
+  .row {
+    display: flex;
+    flex-wrap: var(--row-wrap);
+    align-items: center;
+    gap: 12px 16px;
+    background: var(--panel-bg);
+    border: var(--row-border);
+    border-bottom: var(--row-divider);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow);
+    padding: var(--row-pad);
+  }
+
+  .home {
+    max-width: 460px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+    background: var(--panel-bg);
+    border: var(--panel-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow);
+    padding: var(--step-pad);
+  }
+
+  .editor-grid {
+    gap: var(--editor-gap);
+  }
+
+  .tree-row {
+    border-radius: var(--radius);
+  }
+  .tree-row.selected {
+    background: var(--selected-bg);
+    color: var(--selected-text);
+    font-weight: 600;
+  }
+
+  .zone-tag {
+    color: var(--zone-text);
+  }
 }

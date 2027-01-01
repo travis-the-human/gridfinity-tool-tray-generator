@@ -16,29 +16,18 @@ const NavbarMenu = ({ dictionary }: Props) => {
   const paths = navbarPaths(dictionary);
 
   return (
-    <div className="border-b border-black dark:border-white bg-white dark:bg-black">
-      <ul className="list-image-none flex flex-row items-center px-4 whitespace-nowrap">
-        {paths.map((it) => {
-          return (
-            <li
-              key={it.path}
-              className={`mx-1 ${pathname == it.path ? "underline" : ""}`}
-            >
-              {/* Link adds the site's base path (GitHub Pages subfolder). */}
-              <Link
-                className="block cursor-pointer px-3 py-2"
-                href={it.path}
-                aria-current={pathname == it.path ? "page" : "false"}
-              >
-                {it.name}
-              </Link>
-            </li>
-          );
-        })}
-
-        <Version></Version>
-      </ul>
-    </div>
+    <nav className="nav">
+      {paths.map((it) => (
+        <Link
+          key={it.path}
+          href={it.path}
+          aria-current={pathname == it.path ? "page" : undefined}
+        >
+          {it.name}
+        </Link>
+      ))}
+      <Version></Version>
+    </nav>
   );
 };
 

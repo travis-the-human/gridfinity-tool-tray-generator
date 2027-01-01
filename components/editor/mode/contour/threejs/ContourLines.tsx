@@ -7,6 +7,7 @@ import Point from "@/lib/data/Point";
 import { ThreeEvent } from "@react-three/fiber";
 import { usePointClickContext } from "../selection/PointClickContext";
 import PointClickMode from "../selection/PointClickMode";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   points: Point[];
@@ -25,6 +26,7 @@ const ContourLines = memo(function SvgLineMesh({
   points,
   onLineDoubleClick,
 }: Props) {
+  const theme = useThemeColors();
   const { clickMode } = usePointClickContext();
   const vertices = points.map((it) => new Vector3(it.x, it.y, 0));
 
@@ -45,13 +47,13 @@ const ContourLines = memo(function SvgLineMesh({
     <>
       <Line
         points={[...vertices, vertices[0]]}
-        color="#1296b6"
+        color={theme.viewEdge}
         lineWidth={3.5}
         onDoubleClick={onDoubleClick}
       ></Line>
       <Line
         points={[...vertices, vertices[0]]}
-        color="#1296b6"
+        color={theme.viewEdge}
         visible={false}
         lineWidth={12}
         onDoubleClick={onDoubleClick}

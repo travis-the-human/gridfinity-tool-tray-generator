@@ -32,7 +32,7 @@ const SplitGridfinityBoxEdit = ({ item, onItemChange }: Props) => {
         storage space is lost. Grey lines are the cell boundaries.
       </p>
       {hollow && boundaryCuts > 0 && (
-        <p id="hollow-split-note" className="span-all text-xs text-orange-700 dark:text-orange-400">
+        <p id="hollow-split-note" className="span-all text-xs text-warning">
           This bin is hollow: a split on a grey cell boundary has no material to
           hold a biscuit, so those pieces aren&apos;t joined. Use the green lines
           through the middle of the cells instead.

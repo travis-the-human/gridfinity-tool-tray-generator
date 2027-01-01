@@ -11,7 +11,7 @@ const UnitToggle = ({ className = "" }: { className?: string }) => {
       type="button"
       className={
         "unit-toggle-" + value + " px-2 py-0.5 " +
-        (unit == value ? "bg-black text-white dark:bg-white dark:text-black" : "")
+        (unit == value ? "btn-primary" : "")
       }
       aria-pressed={unit == value}
       onClick={() => setUnit(value)}
@@ -21,7 +21,7 @@ const UnitToggle = ({ className = "" }: { className?: string }) => {
   );
   return (
     <div
-      className={"unit-toggle inline-flex text-xs rounded border border-black dark:border-white overflow-hidden " + className}
+      className={"unit-toggle field-input min-h-0 inline-flex justify-self-start self-center w-fit p-0 text-xs overflow-hidden " + className}
       title="Enter lengths in millimetres or inches"
     >
       {option("mm")}

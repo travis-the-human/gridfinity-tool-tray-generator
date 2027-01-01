@@ -14,17 +14,17 @@ type Props = {
   hotkeyCtrl?: boolean;
 };
 
+// Looks come from the .btn classes in app/globals.css (values in theme.css).
 const STYLES = {
-  primary: "bg-black dark:bg-white text-white dark:text-black",
-  secondary:
-    "bg-white dark:bg-black text-black dark:text-white border-2 border-black dark:border-white",
-  red: "bg-white dark:bg-black text-red border-2 border-red",
-  disabled: "bg-white dark:bg-black text-gray border-2 border-gray",
+  primary: "btn btn-primary",
+  secondary: "btn",
+  red: "btn btn-danger",
+  disabled: "btn btn-disabled",
 };
 
 const SIZES = {
-  big: "w-full rounded-lg px-4 py-2 font-semibold",
-  medium: "rounded-md px-2 py-1 text-sm",
+  big: "btn-big",
+  medium: "btn-small",
   none: "",
 };
 
@@ -66,7 +66,7 @@ const Button = ({
     <button
       id={id}
       type={type ? type : "submit"}
-      className={" " + buttonStyle + " " + sizeStyle + " " + className}
+      className={buttonStyle + " " + sizeStyle + (className ? " " + className : "")}
       onClick={(event) => onClick && onClick(event)}
     >
       {children}

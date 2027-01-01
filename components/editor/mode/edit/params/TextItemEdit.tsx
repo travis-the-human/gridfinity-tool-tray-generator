@@ -169,20 +169,20 @@ const TextItemEdit = ({ item, onItemChange }: Props) => {
         {surface?.onFloor ? "It is on a tool pocket's floor now." : ""}
       </p>
       {surface?.spans && (
-        <p id="text-spans-warning" className="span-all text-xs text-orange-700 dark:text-orange-400">
+        <p id="text-spans-warning" className="span-all text-xs text-warning">
           Part of this text is over a different height (a pocket edge or another
           depth zone), so it will be cut off or hang over a step. Move it fully
           onto one surface.
         </p>
       )}
       {surface?.onFloor && style != TextStyle.RAISED && item.height > surface.z - floor + 1e-6 && (
-        <p id="text-depth-note" className="span-all text-xs text-orange-700 dark:text-orange-400">
+        <p id="text-depth-note" className="span-all text-xs text-warning">
           Only {(surface.z - floor).toFixed(1)} mm of floor is above the floor limit here, so
           the text is cut that deep instead of {item.height} mm.
         </p>
       )}
       {surface?.onFloor && style == TextStyle.RAISED && surface.z + item.height > top + 1e-6 && (
-        <p id="text-height-note" className="span-all text-xs text-orange-700 dark:text-orange-400">
+        <p id="text-height-note" className="span-all text-xs text-warning">
           This raised text sticks up above the organizer&apos;s top.
         </p>
       )}

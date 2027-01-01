@@ -7,7 +7,7 @@ const ProjectsListPage = async () => {
 
   return (
     <>
-      <h1 className="text-center p-2 mb-2">{dictionary.models.title}</h1>
+      <h1 className="page-title">{dictionary.models.title}</h1>
       <ModelsList dictionary={dictionary}></ModelsList>{" "}
     </>
   );

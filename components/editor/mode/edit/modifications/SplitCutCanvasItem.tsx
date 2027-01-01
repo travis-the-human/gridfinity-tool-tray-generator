@@ -12,10 +12,12 @@ import Drawer from "@/lib/replicad/model/item/drawer/Drawer";
 import { organizerOffsetOf } from "@/lib/replicad/model/item/drawer/DrawerLayout";
 import { POINT_SCALE_THREEJS } from "@/lib/data/Point";
 import SplitCutPicker from "./SplitCutPicker";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 // Cut planes and the clickable split grid for the organizer whose split
 // is selected, drawn where that organizer sits on the canvas.
 const SplitCutCanvasItem = () => {
+  const theme = useThemeColors();
   const { modelData } = useModelDataContext();
   const { selectedId } = useEditorContext();
   const { selected, highlighted } = useGridfinitySplitContext();
@@ -50,7 +52,7 @@ const SplitCutCanvasItem = () => {
           <ThreejsPlane
             key={"cut-plane-" + index}
             opacity={1}
-            color={isSelected ? "#DA4167" : "#1296b6"}
+            color={isSelected ? theme.viewSelected : theme.viewEdge}
             splitCut={it}
             gridfinityParams={gridfinity.params}
           ></ThreejsPlane>
@@ -60,7 +62,7 @@ const SplitCutCanvasItem = () => {
         <ThreejsPlane
           key={"cut-plane-highlight"}
           opacity={1}
-          color={"#DA4167"}
+          color={theme.viewSelected}
           splitCut={highlighted}
           gridfinityParams={gridfinity.params}
         ></ThreejsPlane>

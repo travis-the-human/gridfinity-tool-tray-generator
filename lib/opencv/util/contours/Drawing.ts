@@ -5,7 +5,7 @@ import ContourPoints, {
   ContourOutline,
 } from "@/lib/data/contour/ContourPoints";
 
-const PRIMARY_COLOR = new cv.Scalar(218, 65, 103);
+import { traceOutlineColor } from "./DrawingColors";
 
 export const drawContourOutlines = (
   outlines: ContourOutline[],
@@ -29,7 +29,7 @@ export const drawContourOutlines = (
 };
 
 export const contourShapeOf = (contours: ContourPoints[]) => {
-  let color = PRIMARY_COLOR;
+  let color = traceOutlineColor();
   let strokeWidth = 8;
   const drawImage = {
     withColour: (newColour: cv.Scalar) => {
@@ -86,7 +86,7 @@ export const drawLargestContour = (
   let contourImg = cv.Mat.zeros(imageSize.height, imageSize.width, cv.CV_8UC3);
   for (let i = 0; i < contours.size(); ++i) {
     if (largestContourIndex != i) continue;
-    let color = new cv.Scalar(218, 65, 103); // Primary colour
+    let color = traceOutlineColor();
     cv.drawContours(
       contourImg,
       contours,

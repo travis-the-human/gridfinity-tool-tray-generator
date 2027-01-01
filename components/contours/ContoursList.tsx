@@ -61,7 +61,7 @@ const ContoursList = ({ dictionary }: Props) => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-2">
+    <div className="w-full">
       <div className="flex flex-row flex-wrap items-end gap-3">
         <div className="grow">
           <InputField
@@ -75,7 +75,7 @@ const ContoursList = ({ dictionary }: Props) => {
         <button
           id="add-measured-tool"
           type="button"
-          className="h-9 px-3 rounded-md border-2 border-black dark:border-white text-sm font-semibold whitespace-nowrap"
+          className="btn"
           onClick={() => {
             addHistory("/contours");
             router.push("/measured-tool");
@@ -87,7 +87,7 @@ const ContoursList = ({ dictionary }: Props) => {
         <button
           id="add-sample-tool"
           type="button"
-          className="h-9 px-3 rounded-md border-2 border-black dark:border-white text-sm font-semibold whitespace-nowrap disabled:opacity-50"
+          className="btn disabled:opacity-50"
           onClick={addSample}
           disabled={addingSample}
           title="Add a ready-made outline of a pair of pliers, to try the organizer editor"
@@ -103,7 +103,7 @@ const ContoursList = ({ dictionary }: Props) => {
           to try the organizer editor.
         </p>
       )}
-      <div className="mt-4 flex flex-col gap-2">
+      <div className="mt-4 list">
         {filter(items).map((it) => {
           return (
             <div key={it.id}>

@@ -21,7 +21,7 @@ const ItemTypeIcon = ({ itemType, className }: Props) => {
       className={
         iconClassOf(itemType) + "" + className
       }
-      style={{ color: getColorFor(itemType) }}
+      style={{ color: getColorFor(itemType) ?? "inherit" }}
     >
       <div className="size-4">{getItemTypeIconFor(itemType)}</div>
 

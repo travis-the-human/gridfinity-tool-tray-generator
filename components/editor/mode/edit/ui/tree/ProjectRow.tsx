@@ -33,14 +33,14 @@ const ProjectRow = ({ dictionary }: { dictionary: Dictionary }) => {
   return (
     <div
       id="project-row"
-      className={"flex flex-row items-center gap-1 px-1 py-0.5 text-sm font-semibold cursor-pointer " + (selected ? "bg-gray" : "")}
+      className={"flex flex-row items-center gap-1 px-1 py-0.5 text-sm font-semibold cursor-pointer " + (selected ? "tree-row selected" : "tree-row")}
       onClick={() => setSelectedId(PROJECT_ROW_ID)}
     >
       <span className="size-4 shrink-0">{PROJECT_ICON}</span>
       {editing ? (
         <input
           id="project-name-input"
-          className="ml-1 mr-auto px-1 border border-black dark:border-white rounded bg-white dark:bg-black text-black dark:text-white min-w-0 font-normal"
+          className="field-input min-h-0 ml-1 mr-auto px-1 min-w-0 font-normal"
           value={model.name ?? ""}
           autoFocus
           onFocus={(event) => {

@@ -83,9 +83,9 @@ const Entry = ({ context, dictionary, onDelete }: Props) => {
   ]
     .filter(Boolean)
     .join(" · ");
-  const buttonClass = "h-8 px-3 py-0 text-sm font-semibold w-auto";
+  const buttonClass = "w-auto";
   return (
-    <div className="tool-entry flex flex-row items-center gap-3 border border-black/40 dark:border-white/40 rounded-xl px-3 py-2 w-full">
+    <div className="tool-entry row w-full">
       <OutlinePreview
         contours={context.contours ?? []}
         className="w-16 h-16 shrink-0"

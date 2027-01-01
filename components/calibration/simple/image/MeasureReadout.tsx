@@ -15,7 +15,7 @@ const MeasureReadout = ({ dictionary, hint, measurement }: Props) => {
   return (
     <p
       data-testid="measure-readout"
-      className="select-text rounded-md bg-white/85 px-3 py-1.5 text-sm font-medium text-neutral-900 shadow dark:bg-neutral-900/85 dark:text-neutral-100"
+      className="select-text rounded-md bg-white/85 px-3 py-1.5 text-sm font-medium text-black shadow dark:bg-neutral-900/85"
     >
       {hint && !measurement && <span>{hint}</span>}
       {measurement && (

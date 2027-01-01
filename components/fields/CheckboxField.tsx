@@ -21,7 +21,7 @@ const CheckboxField = ({
   return (
     <div className={"flex items-center gap-2 py-1 " + className}>
       <input
-        className="w-4 h-4 accent-black dark:accent-white"
+        className="w-[18px] h-[18px]"
         id={name}
         type={"checkbox"}
         checked={value}

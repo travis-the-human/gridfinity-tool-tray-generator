@@ -30,7 +30,8 @@ import { useIndexedDB } from "react-indexed-db-hook";
 import Button from "../Button";
 import PocketPreview from "./PocketPreview";
 import Link from "next/link";
-import { ZONE_COLORS } from "./ZoneColors";
+import { useZoneColors } from "./ZoneColors";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   dictionary: Dictionary;
@@ -83,6 +84,7 @@ const initialZonesOf = (context: Context): ToolZones => {
 };
 
 const ToolDepths = ({ dictionary }: Props) => {
+  const zoneColors = useZoneColors();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { getByID, update } = useIndexedDB("details");
@@ -236,7 +238,7 @@ const ToolDepths = ({ dictionary }: Props) => {
     <div id="tool-depths" className="flex flex-col lg:flex-row gap-4 p-4 max-w-7xl mx-auto w-full">
       <div className="flex flex-col gap-3 lg:w-3/5 min-w-0">
         <div>
-          <h1 className="text-xl font-semibold">Pocket depths: {record.details?.name || "tool"}</h1>
+          <h1 className="">Pocket depths: {record.details?.name || "tool"}</h1>
           <p className="text-sm opacity-80">
             Last step. Split the tool into zones across its length and give each zone its own pocket depth
             (for example a thick handle and a thin shaft). Depths are the pocket depth below the organizer top;
@@ -248,7 +250,7 @@ const ToolDepths = ({ dictionary }: Props) => {
       </div>
 
       <div className="flex flex-col gap-4 lg:w-2/5">
-        <section className="border border-black/30 dark:border-white/30 rounded-xl p-3">
+        <section className="panel">
           <h2 className="font-semibold mb-1">Tool axis</h2>
           <p className="text-sm opacity-80 mb-2">
             Split lines run straight across, at right angles to this axis. It is the axis you set while
@@ -291,7 +293,7 @@ const ToolDepths = ({ dictionary }: Props) => {
           </div>
         </section>
 
-        <section className="border border-black/30 dark:border-white/30 rounded-xl p-3">
+        <section className="panel">
           <h2 className="font-semibold mb-2 flex flex-row items-center gap-2">
             Zones <UnitToggle className="font-normal"></UnitToggle>
           </h2>
@@ -300,14 +302,14 @@ const ToolDepths = ({ dictionary }: Props) => {
               <li key={index} className="zone-row flex flex-row items-center gap-2">
                 <span
                   className="inline-block w-3 h-3 rounded-sm shrink-0"
-                  style={{ background: ZONE_COLORS[index % ZONE_COLORS.length] }}
+                  style={{ background: zoneColors[index % zoneColors.length] }}
                 ></span>
                 <span className="w-16 text-sm">Zone {index + 1}</span>
                 <Button className="h-8 w-8 py-0" size="medium" style="secondary" onClick={() => setDepth(index, Math.round((depth - depthNudge) * 1000) / 1000)}>
                   −
                 </Button>
                 <CommitNumberInput
-                  className="zone-depth-input w-20 h-8 rounded-md border border-black/40 dark:border-white/40 bg-transparent px-2 text-right"
+                  className="zone-depth-input field-input w-20 min-h-8 h-8 px-2 text-right"
                   step={length.step(0.1)}
                   min={0}
                   value={length.toUnit(depth)}
@@ -330,7 +332,7 @@ const ToolDepths = ({ dictionary }: Props) => {
                     <li key={index} className="split-row flex flex-row items-center gap-2 text-sm">
                       <span className="w-28 whitespace-nowrap">Between {index + 1} and {index + 2}</span>
                       <CommitNumberInput
-                        className="split-input w-20 h-8 rounded-md border border-black/40 dark:border-white/40 bg-transparent px-2 text-right"
+                        className="split-input field-input w-20 min-h-8 h-8 px-2 text-right"
                         step={length.step(0.5)}
                         value={length.unit == "in" ? length.toUnit(fromEnd) : round1(fromEnd)}
                         onCommit={(typed) => {
@@ -396,6 +398,8 @@ type TopViewProps = {
 // The outline from above, turned so the axis runs left to right, with the
 // zones coloured and the split lines draggable.
 const TopView = ({ rings, zones, onSplitChange }: TopViewProps) => {
+  const zoneColors = useZoneColors();
+  const theme = useThemeColors();
   const svgRef = useRef<SVGSVGElement>(null);
   const [dragging, setDragging] = useState<number>();
   const sign = zones.flipped ? -1 : 1;
@@ -426,7 +430,7 @@ const TopView = ({ rings, zones, onSplitChange }: TopViewProps) => {
   };
 
   return (
-    <div className="border border-black/30 dark:border-white/30 rounded-xl p-2">
+    <div className="view p-2">
       <div className="text-sm opacity-80 mb-1">Top view: drag a split line to move it.</div>
       <svg
         id="tool-depths-top-view"
@@ -461,7 +465,7 @@ const TopView = ({ rings, zones, onSplitChange }: TopViewProps) => {
                 y={box.y}
                 width={Math.max(0, right - left)}
                 height={box.h}
-                fill={ZONE_COLORS[index % ZONE_COLORS.length]}
+                fill={zoneColors[index % zoneColors.length]}
                 opacity={0.45}
               ></rect>
             );
@@ -487,11 +491,11 @@ const TopView = ({ rings, zones, onSplitChange }: TopViewProps) => {
               x2={sign * split}
               y1={box.y}
               y2={box.y + box.h}
-              stroke="#DA4167"
+              stroke={theme.viewSelected}
               strokeWidth={stroke * 2}
               strokeDasharray={`${stroke * 6} ${stroke * 3}`}
             ></line>
-            <circle cx={sign * split} cy={box.y + stroke * 8} r={stroke * 6} fill="#DA4167"></circle>
+            <circle cx={sign * split} cy={box.y + stroke * 8} r={stroke * 6} fill={theme.viewSelected}></circle>
           </g>
         ))}
       </svg>

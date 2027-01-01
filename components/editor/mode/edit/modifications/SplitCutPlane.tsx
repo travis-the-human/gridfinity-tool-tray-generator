@@ -12,6 +12,7 @@ import {
   EdgesGeometry,
   PlaneGeometry,
 } from "three";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 const planeOf = (splitCut: SplitCut, params: GridfinityParams) => {
   const { gridSize, height, xSize, ySize } = params;
@@ -63,6 +64,7 @@ const ThreejsPlane = ({
   splitCut,
   gridfinityParams,
 }: Props) => {
+  const theme = useThemeColors();
   const { invalidate } = useThree();
   const [isReady, setIsReady] = useState(false);
   const body = useRef<BufferGeometry>();
@@ -90,7 +92,7 @@ const ThreejsPlane = ({
       requestAnimationFrame(() => invalidate());
     }
   }, [invalidate, isReady]);
-  const outlineColor = selected ? "#DA4167" : "#1296b6";
+  const outlineColor = selected ? theme.viewSelected : theme.viewEdge;
 
   return (
     <group

@@ -1,9 +1,9 @@
 {
-  "description": "Make an SVG path and Gridfinity box for any tool using only a picture!",
+  "description": "Organize Your Tools",
   "capturePhoto": "Use camera",
   "uploadPicture": "From images",
   "createModel": "Create project",
-  "learnMore": "Learn more about this application",
+  "learnMore": "Detailed Instructions",
   "pictureAlt": "Picture of a wrench",
   "processing": "Processing...",
   "details": {

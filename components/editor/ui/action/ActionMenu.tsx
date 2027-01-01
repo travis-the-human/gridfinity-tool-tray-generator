@@ -13,7 +13,7 @@ const ActionMenu = ({ options, onChange, selected }: Props) => {
     if (value == selected) {
       return "";
     } else {
-      return "text-gray";
+      return "text-muted";
     }
   };
   return (

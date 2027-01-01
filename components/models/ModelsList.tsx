@@ -42,7 +42,7 @@ const ModelsList = ({ dictionary }: Props) => {
   }, [refreshData]);
 
   return (
-    <div className="max-w-4xl mx-auto px-2">
+    <div className="w-full">
       <div className="flex flex-row items-end gap-3">
         <div className="grow">
       <InputField
@@ -55,12 +55,12 @@ const ModelsList = ({ dictionary }: Props) => {
         <a
           id="new-project"
           href={withBasePath("/editor")}
-          className="h-9 px-3 rounded-md border-2 border-black dark:border-white text-sm font-semibold whitespace-nowrap flex items-center"
+          className="btn flex items-center"
         >
           New project
         </a>
       </div>
-      <div className="mt-4 flex flex-col gap-2">
+      <div className="mt-4 list">
         {filter(items).map((it) => (
           <Entry key={it.id} model={it} dictionary={dictionary} onDelete={refreshData} />
         ))}

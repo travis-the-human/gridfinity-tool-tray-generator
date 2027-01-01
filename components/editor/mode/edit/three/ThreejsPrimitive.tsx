@@ -19,6 +19,7 @@ import {
   EdgesGeometry,
   SphereGeometry,
 } from "three";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 const boxOf = (params: BoxParams) => {
   return new BoxGeometry(params.width, params.height, params.length)
@@ -82,6 +83,7 @@ const ThreejsPrimitive = function ThreejsPrimitive({
   selected,
   wireframe,
 }: Props) {
+  const theme = useThemeColors();
   const { invalidate } = useThree();
   const body = useRef<BufferGeometry>();
   const lines = useRef<BufferGeometry>();
@@ -94,7 +96,7 @@ const ThreejsPrimitive = function ThreejsPrimitive({
     invalidate();
   }, [invalidate, item]);
 
-  const outlineColor = selected ? "#DA4167" : "#1296b6";
+  const outlineColor = selected ? theme.viewSelected : theme.viewEdge;
 
   return (
     <group

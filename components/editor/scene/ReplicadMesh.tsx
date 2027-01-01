@@ -10,6 +10,7 @@ import {
 import { ShapeMesh } from "replicad";
 import { Outlines } from "@react-three/drei";
 import { POINT_SCALE_THREEJS } from "@/lib/data/Point";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = {
   faces: ShapeMesh;
@@ -31,6 +32,7 @@ const ReplicadMesh = React.memo(function ShapeMeshes({
   selected,
   color,
 }: Props) {
+  const theme = useThemeColors();
   const { invalidate } = useThree();
 
   const body = useRef(new BufferGeometry());
@@ -54,7 +56,7 @@ const ReplicadMesh = React.memo(function ShapeMeshes({
     [invalidate]
   );
 
-  const outlineColor = selected ? "#DA4167" : "#1296b6";
+  const outlineColor = selected ? theme.viewSelected : theme.viewEdge;
 
   return (
     <group

@@ -52,7 +52,7 @@ const HelpTip = ({ id, children }: Props) => {
       {(pinned || hover) && (
         <span
           role="tooltip"
-          className="help-tip absolute right-0 top-6 z-30 w-72 p-2 rounded-md shadow-lg text-xs leading-snug bg-white dark:bg-black border border-black/20 dark:border-white/30"
+          className="help-tip absolute right-0 top-6 z-30 w-72 p-2 rounded-md text-xs leading-snug popup"
         >
           {children}
         </span>

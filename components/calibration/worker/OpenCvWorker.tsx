@@ -14,6 +14,8 @@ import { useResultContext } from "../ResultContext";
 import useAutoRerun from "./AutoRerun";
 import { WorkerResultCallback } from "@/lib/opencv/WorkerContext";
 import Steps from "@/lib/opencv/processor/Steps";
+import { DrawingColors } from "@/lib/opencv/util/contours/DrawingColors";
+import { rgbOf, themeColors } from "@/lib/theme/ThemeColors";
 
 export interface WorkerApi {
   processOutlineImage: (
@@ -24,6 +26,7 @@ export interface WorkerApi {
     data: ProcessStep,
     callback: WorkerResultCallback
   ) => void;
+  setDrawingColors: (colors: DrawingColors) => void;
   [Comlink.releaseProxy]: () => void;
 }
 
@@ -176,5 +179,7 @@ export const newWorkerInstance = (): { api: WorkerApi; worker: Worker } => {
     new URL("@/lib/opencv/Worker.ts", import.meta.url)
   );
   const api = Comlink.wrap<WorkerApi>(workerInstance);
+  const theme = themeColors();
+  api.setDrawingColors({ paper: rgbOf(theme.paperOutline), trace: rgbOf(theme.traceOutline) });
   return { api, worker: workerInstance };
 };

@@ -6,7 +6,7 @@ import { Canvas } from "@react-three/fiber";
 import { useEditorContext } from "../EditorContext";
 import EditorMode from "../mode/EditorMode";
 
-import { Sky } from "@react-three/drei";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 import { Object3D, Vector3 } from "three";
 import CameraControls from "./CameraControls";
 
@@ -19,10 +19,11 @@ type Props = {
 // drawer floor shows the grid instead.
 const SceneGrid = () => {
   const { editorMode } = useEditorContext();
+  const theme = useThemeColors();
   if (editorMode != EditorMode.CONTOUR_EDIT) return null;
   return (
     <gridHelper
-      args={[100, 200]}
+      args={[100, 200, theme.viewEdge, theme.viewGrid]}
       scale={[0.1, 0.1, 0.1]}
       rotation={[Math.PI / 2, 0, 0]}
     ></gridHelper>
@@ -36,6 +37,7 @@ const ThreeJsEnvironment = forwardRef(function ThreeJsEnvironment(
   Object3D.DEFAULT_UP = new Vector3(0, 0, 1);
 
   const dpr = Math.min(window.devicePixelRatio, 2);
+  const theme = useThemeColors();
   return (
     <>
       <Canvas
@@ -56,7 +58,7 @@ const ThreeJsEnvironment = forwardRef(function ThreeJsEnvironment(
         <directionalLight position={[-6, -8, 4]} intensity={0.25 * Math.PI} />
         {children}
 
-        <Sky />
+        <color attach="background" args={[theme.viewBg]} />
         <SceneGrid></SceneGrid>
       </Canvas>
     </>

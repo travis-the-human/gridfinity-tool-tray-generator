@@ -138,7 +138,7 @@ const ContourImportDialog = ({
               clearance and chamfer.
             </p>
             {fitInfo.fit && organizer && (
-              <p className={fitInfo.fit.fits ? "text-green-700 dark:text-green-400" : "text-red"}>
+              <p className={fitInfo.fit.fits ? "text-ok" : "text-red"}>
                 {fitInfo.fit.fits
                   ? fitInfo.fit.rotated
                     ? `Fits ${organizer.name} (${organizer.params.xSize} × ${organizer.params.ySize}); it will be placed along Y.`

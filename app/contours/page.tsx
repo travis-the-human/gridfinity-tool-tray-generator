@@ -6,7 +6,7 @@ const ContoursListPage = async () => {
 
   return (
     <>
-      <h1 className="text-center p-2 mb-2">{dictionary.contours.title}</h1>
+      <h1 className="page-title">{dictionary.contours.title}</h1>
       <ContoursList dictionary={dictionary}></ContoursList>{" "}
     </>
   );

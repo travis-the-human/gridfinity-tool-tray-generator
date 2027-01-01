@@ -10,6 +10,7 @@ import { queryContourList } from "@/lib/data/contour/ContourPoints";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
 import Gridfinity, { maxCutoutDepthOf } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import { useThemeColors } from "@/lib/theme/ThemeColors";
 
 type Props = { item: Item };
 
@@ -17,6 +18,7 @@ type Props = { item: Item };
 // from the pocket floor up to the tool's height, so you can see how far it
 // sticks up above the organizer. In the cutout's frame (z = 0 at the top).
 const ToolHeightGhost = ({ item }: Props) => {
+  const theme = useThemeColors();
   const { modelData } = useModelDataContext();
   const contour = item.type == ItemType.Contour ? (item as Item & Contour) : undefined;
   const toolHeight = contour?.toolHeight;
@@ -41,13 +43,13 @@ const ToolHeightGhost = ({ item }: Props) => {
   return (
     <group scale={[POINT_SCALE_THREEJS, POINT_SCALE_THREEJS, POINT_SCALE_THREEJS]} position={[0, 0, -depth * POINT_SCALE_THREEJS]}>
       <mesh geometry={geometry.body} raycast={() => null}>
-        <meshBasicMaterial color="#f2a541" transparent opacity={0.12} depthWrite={false} />
+        <meshBasicMaterial color={theme.warning} transparent opacity={0.12} depthWrite={false} />
       </mesh>
       <lineLoop geometry={geometry.top} raycast={() => null}>
-        <lineBasicMaterial color="#d9480f" />
+        <lineBasicMaterial color={theme.warning} />
       </lineLoop>
       <lineLoop geometry={geometry.bottom} raycast={() => null}>
-        <lineBasicMaterial color="#d9480f" transparent opacity={0.5} />
+        <lineBasicMaterial color={theme.warning} transparent opacity={0.5} />
       </lineLoop>
     </group>
   );

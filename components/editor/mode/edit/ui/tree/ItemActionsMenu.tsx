@@ -72,7 +72,7 @@ const ItemActionsMenu = ({ dictionary, item, project }: Props) => {
       id="item-actions-menu"
       role="menu"
       className={
-        "action-menu fixed z-40 flex flex-col gap-2 p-2 rounded-lg shadow-lg border border-black/20 dark:border-white/30 bg-white dark:bg-black text-black dark:text-white " +
+        "action-menu popup fixed z-40 flex flex-col gap-2 p-2 " +
         (open ? "visible" : "invisible pointer-events-none")
       }
       style={{ left: position.left, top: position.top, width: MENU_WIDTH }}
@@ -98,7 +98,7 @@ const ItemActionsMenu = ({ dictionary, item, project }: Props) => {
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex flex-row items-center gap-0.5 px-1.5 h-6 rounded border border-current text-xs whitespace-nowrap"
+        className="btn min-h-[26px] gap-0.5 px-2 text-xs"
         onClick={(event) => {
           event.stopPropagation();
           setOpen((current) => !current);

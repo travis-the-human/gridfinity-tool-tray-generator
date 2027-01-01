@@ -18,6 +18,10 @@ See the in-app [changelog](app/changelog/page.mdx) for every release and [FORK-C
 
 This fork was developed with [Claude](https://claude.ai) (Anthropic), which wrote the code changes at the direction of the repository owner.
 
+## Changing the look
+
+The site's colours, fonts and sizes are named values in [`app/theme.css`](app/theme.css). Replace that file (keeping the same value names) to apply a different design; the structure that uses the values is in `app/globals.css`. Organizer and baseplate filament colours are chosen in the app, not in the theme.
+
 ## License
 
 AGPL-3.0, like the original. See [LICENSE](LICENSE).

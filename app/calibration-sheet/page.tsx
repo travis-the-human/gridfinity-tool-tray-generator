@@ -6,7 +6,7 @@ export default async function CalibrationSheet() {
 
   return (
     <>
-      <h1 className="text-center p-2">{dictionary.calibrationSheet.title}</h1>
+      <h1 className="page-title">{dictionary.calibrationSheet.title}</h1>
       <CalibrationSheetGenerator dictionary={dictionary}></CalibrationSheetGenerator>
     </>
   );

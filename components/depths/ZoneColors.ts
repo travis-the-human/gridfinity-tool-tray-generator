@@ -1,1 +1,4 @@
-export const ZONE_COLORS = ["#2563eb", "#f59e0b", "#10b981", "#ef4444", "#8b5cf6", "#0891b2"];
+import { useThemeColors } from "@/lib/theme/ThemeColors";
+
+// Zone colours are --zone-1 … --zone-6 in app/theme.css.
+export const useZoneColors = (): string[] => useThemeColors().zones;

@@ -107,7 +107,7 @@ const Upload = ({ dictionary, variant = "full", returnTo = "/" }: Props) => {
     return (
       <label
         id="add-tool-from-image"
-        className="h-9 px-3 rounded-md border-2 border-black dark:border-white text-sm font-semibold whitespace-nowrap flex items-center cursor-pointer"
+        className="btn flex items-center cursor-pointer"
         title="Trace a tool from a photo of its outline on paper"
       >
         <input
@@ -127,7 +127,7 @@ const Upload = ({ dictionary, variant = "full", returnTo = "/" }: Props) => {
       <button
         id="try-sample-photo"
         type="button"
-        className="underline"
+        className="underline text-blue underline-offset-[3px]"
         onClick={loadSample}
       >
         No photo yet? Try a sample photo of traced pliers

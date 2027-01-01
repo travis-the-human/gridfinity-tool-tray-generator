@@ -33,14 +33,13 @@ const InputField = ({
   return (
     <div className={"flex flex-col " + className}>
       {label && (
-        <label className="ml-1 mb-0.5" htmlFor={name}>
+        <label className="field-label mb-1" htmlFor={name}>
           {label}
         </label>
       )}
       <div className="flex flex-row">
         <input
-          className={`border rounded-md bg-white dark:bg-black 
-          border-black dark:border-white ${padding} px-2 text-sm w-full`}
+          className={`field-input ${padding} w-full`}
           id={name}
           type={type ? type : "text"}
           value={value ? value : ""}
