@@ -1,0 +1,32 @@
+name: Build for self-hosting
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: self-hosted-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /gridfinity-organizer
+      - name: Publish build branch
+        run: |
+          TARGET=server-build
+          [ "$GITHUB_REF_NAME" = "develop" ] && TARGET=server-build-test
+          cd out
+          git init -q -b "$TARGET"
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build ${GITHUB_SHA::7} from $GITHUB_REF_NAME"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "$TARGET"
