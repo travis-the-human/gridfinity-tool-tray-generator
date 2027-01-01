@@ -29,5 +29,5 @@ Next.js 14 (App Router) static-export PWA that detects contours in images with O
 
 ## Workflow
 
-- PRs target `develop`, not `master`. Merging to `master` redeploys the live app (see `CONTRIBUTING.md`).
+- PRs target `develop`, which builds the test site (`server-build-test` branch). Releases are a PR from `develop` into `main`; merging rebuilds the live site (`server-build` branch, via `.github/workflows/self-hosted.yml`). See `CONTRIBUTING.md`.
 - Releases: bump `version` in `package.json` and add a matching entry at the top of `app/changelog/page.mdx` (the in-app version badge reads `package.json`).

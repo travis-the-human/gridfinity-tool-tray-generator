@@ -6,6 +6,6 @@ Feel free to create a new GitHub issue or fix it yourself by creating a Pull Req
 
 ### Creating Pull Requests
 
-Pull requests should target `develop` instead of `master`. Any changes merged into master redeploys the application. Before deploying the application, I would like to run the single UI test and create the changelog after testing the changes.
+Pull requests should target `develop`. `develop` builds the test site (`server-build-test`); a release is a pull request from `develop` into `main`, and merging it rebuilds the live site (`server-build`). Before releasing, run the single UI test and add the changelog entry after testing the changes.
 
 This might be automated when there are more contributions to this repository.
