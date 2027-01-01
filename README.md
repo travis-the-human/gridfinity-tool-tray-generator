@@ -2,7 +2,7 @@
 
 Photograph or trace your tools, and get 3D-printable [Gridfinity](https://gridfinity.xyz/) organizers with a pocket for each tool.
 
-**Live site:** https://travis-the-human.github.io/gridfinity-tool-tray-generator/
+**Live site:** https://oddments.10mmsocket.duckdns.org/drawer
 
 This is a fork of [Outline App](https://github.com/georgslazdans/outline-app) by Georgs Lazdans ([outline.georgs.lv](https://outline.georgs.lv/)). Everything runs in your browser: photos, outlines and projects are stored locally in your browser and never uploaded.
 
@@ -33,7 +33,7 @@ npm run dev
 
 Then open http://localhost:3000. `npm run build` creates the static site in `out/`.
 
-The live site is built and published to GitHub Pages by `.github/workflows/pages.yml` on every push to `develop`.
+The live site is self-hosted. `.github/workflows/self-hosted.yml` builds it on every push: `main` goes to the `server-build` branch (the live site) and `develop` to `server-build-test` (the test site), which the server pulls from. Releases go from `develop` to `main` by pull request.
 
 ---
 
