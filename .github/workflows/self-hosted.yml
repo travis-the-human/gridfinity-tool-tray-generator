@@ -20,7 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          NEXT_PUBLIC_BASE_PATH: /gridfinity-organizer
+          NEXT_PUBLIC_BASE_PATH: /drawer
       - name: Publish build branch
         run: |
           TARGET=server-build
