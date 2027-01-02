@@ -25,7 +25,7 @@ test("E2E flow: upload image from home page", async ({ page }) => {
     const filePath = path.resolve(__dirname, "tool.jpg");
     await page.setInputFiles("#upload", filePath);
 
-    await expect(page).toHaveURL(/\/details$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/from-image$/, { timeout: 30_000 });
   });
 
   await test.step("Add name and submit", async () => {
@@ -33,7 +33,7 @@ test("E2E flow: upload image from home page", async ({ page }) => {
     await page.getByRole("textbox", { name: "Name" }).fill("Paper Knife");
     await page.click("text=Find Outline");
 
-    await expect(page).toHaveURL(/\/calibration\?id=1$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/tool-details\?id=1$/, { timeout: 30_000 });
   });
 
   await test.step("Await image processing and change threshold", async () => {
@@ -117,7 +117,7 @@ test("E2E flow: upload image from home page", async ({ page }) => {
 
   await test.step("Open model editor", async () => {
     await page.click("text=Create model");
-    await expect(page).toHaveURL(/\/editor$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/project$/, { timeout: 30_000 });
   });
 
   await test.step("Import contour", async () => {

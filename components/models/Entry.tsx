@@ -29,7 +29,7 @@ const Entry = ({ dictionary, model, onDelete }: Props) => {
 
   const openModelEditor = () => {
     addHistory("/projects");
-    router.push("/editor" + "?" + idQuery(model.id!.toString()));
+    router.push("/project" + "?" + idQuery(model.id!.toString()));
   };
 
   const duplicateEntry = async () => {
@@ -49,7 +49,7 @@ const Entry = ({ dictionary, model, onDelete }: Props) => {
     delete newEntry.id;
     const newEntryId = await add(newEntry);
     addHistory("/projects");
-    router.push("/editor" + "?" + idQuery(newEntryId.toString()));
+    router.push("/project" + "?" + idQuery(newEntryId.toString()));
   };
 
   const deleteEntry = () => {

@@ -59,7 +59,7 @@ const AddPrimitive = ({ dictionary, selectedItem }: Props) => {
         onClick={addPrimitive}
         icon={getItemTypeIconFor(ItemType.Primitive)}
         label="Bonus Pocket"
-        tooltip="Add a box-shaped bonus pocket (set its size, corners and depth in its properties)"
+        tooltip="Add a box-shaped bonus pocket: set its size, corners and depth in its properties, or use Fit largest free rectangle there"
       ></ActionButton>
     </>
   );

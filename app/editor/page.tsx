@@ -1,12 +1,5 @@
-import Editor from "@/components/editor/Editor";
-import { getDictionary } from "../dictionaries";
+import MovedPage from "@/components/MovedPage";
 
-export default async function Details() {
-  const dictionary = await getDictionary("en");
-
-  return (
-    <>
-      <Editor dictionary={dictionary}></Editor>
-    </>
-  );
+export default function Page() {
+  return <MovedPage to="/project"></MovedPage>;
 }

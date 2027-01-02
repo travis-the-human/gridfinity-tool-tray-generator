@@ -148,18 +148,30 @@ input[type="range"]:focus::-moz-range-thumb {
   margin-left: 2rem;
 }
 
-/* Editor properties: fields flow into as many columns as fit, so the
-   viewport above keeps most of the height. */
+/* Editor properties: one setting per row, its name on the left and its
+   field on the right; buttons, notes and lists take the whole row. */
 .editor-properties {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 0.25rem 0.75rem;
-  align-items: end;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
-.editor-properties > .flex-row {
+.editor-properties > .flex-row:not(.span-all) {
   display: contents;
 }
-.editor-properties .span-all {
+.editor-properties .field {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 42%) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+}
+.editor-properties .field > label,
+.editor-properties .field > .field-label {
+  margin: 0;
+}
+.editor-properties .field > :nth-child(n + 3) {
+  grid-column: 2;
+}
+.editor-properties .field > :only-child {
   grid-column: 1 / -1;
 }
 

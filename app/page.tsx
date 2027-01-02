@@ -21,7 +21,7 @@ export default async function Home() {
       {step(
         "home-step-tools",
         "Step 1: Trace Your Tools",
-        "/contours",
+        "/tools",
         "Tools",
         "Add a tool from a photo of its traced outline, or from its measured size."
       )}

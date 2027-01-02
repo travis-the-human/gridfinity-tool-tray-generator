@@ -4,6 +4,17 @@
 
 # Changelog
 
+## 0.21.0 - Beta (2027.01.01)
+
+- **New page addresses**: Tools is now `/tools`, adding a tool from a photo `/from-image`, its calibration `/tool-details`, and the project editor `/project`. The old addresses (and the unused `/models` list) send you on to the new ones, so bookmarks keep working.
+- **Pocket depth next to tool height**: the Details page and the measured-tool form ask for the tool's **height** (how tall it is drawn standing in its pocket) and, if you like, its ideal **pocket depth** (where the pocket depth starts; left blank, it starts at the tool height). The Tools page shows each tool's length × width × height.
+- **Properties panel**: one setting per row, name on the left and field on the right. The drawer's settings run mm/in, length, width, height, grid size, cells X and Y, then Fill drawer with cells, with each note right under what it explains.
+- **Project tree**: the folder icon and the repeated project name above the tree are gone. New icons: a drawer front for drawers, a single tray for organizers, a plain tool outline for tool pockets (no shadow) and ABC for text.
+- **Bonus pockets**: *Create bonus pocket* is now **Fit largest free rectangle** in a box bonus pocket's properties. It resizes and moves that pocket to fill the largest free rectangle (the pocket itself doesn't count), at the deepest depth.
+- **Groups** no longer tilt (flat like tool pockets and bonus pockets), and work with the newer tools: items moved into or out of a group stay where they were; Align with organizer edge / tool pocket, Offset, multi-select Align and Distribute, finger pockets, the tool height check against the drawer, pocket tops on the organizer's top, text landing on pocket floors and Fit largest free rectangle all see items inside groups. Not yet: text doesn't move into or out of pockets inside a group (it stays where it is in the tree), and Center in pocket isn't offered for text inside a group.
+- **Theme**: every button and link now takes its look from `app/theme.css` (the New drawer pop-up's buttons and others still had fixed colours), and the old dark-mode colour classes are removed.
+- **Self-hosted themes**: files a server adds under `/shared/` (such as `/shared/theme.css`) are always fetched fresh, so a server-side theme no longer reverts on reload.
+
 ## 0.20.0 - Beta (2027.01.01)
 
 - **New look ("Flat")**: white, black and greys, with colour only where it means something (blue for selected and links, red for problems and delete, the zone colours for depths). Menu bar, buttons, fields, panels, tool and project rows, the project tree, pop-ups, the 3D views and drawings all follow it.

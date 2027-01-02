@@ -40,7 +40,7 @@ const MeasureButton = ({ active, onClick, tooltip }: Props) => {
         id={MEASURE_BUTTON}
         dataTestId="measure-button"
         className={`${
-          active ? "!bg-selected !border-selected !text-white" : ""
+          active ? "!bg-selected !border-selected !text-page" : ""
         }`}
         onClick={onClick}
         hotkey="m"

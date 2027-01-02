@@ -20,9 +20,10 @@ import {
   shiftedCutout,
 } from "@/lib/replicad/model/item/contour/CutoutPlacement";
 import { useLengthUnit } from "@/lib/units/LengthUnit";
+import { organizerFrameOf } from "@/lib/replicad/model/item/GroupFrames";
 
 const smallButton =
-  "px-2 py-0.5 rounded border border-black/40 dark:border-white/40 text-sm hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-40";
+  "btn btn-small";
 
 const SIDES: { side: EdgeSide; label: string; title: string }[] = [
   { side: "left", label: "←", title: "Line up the left edges (with the leftmost)" },
@@ -41,8 +42,8 @@ const MultiCutoutActions = ({ dictionary }: { dictionary: Dictionary }) => {
     .map((id) => findById(id))
     .filter((it): it is Item & Contour => it?.type == ItemType.Contour);
   const parentId = items.length > 0 ? findParentId(items[0].id) : undefined;
-  const parent = parentId ? findById(parentId) : undefined;
-  const wall = parent?.type == ItemType.Gridfinity ? (parent as Item & Gridfinity).params.wallThickness : 1.2;
+  const placed = items.length > 0 ? organizerFrameOf(items[0].id, findParentId, (id) => findById(id)) : undefined;
+  const wall = placed?.organizer.params.wallThickness ?? 1.2;
   const bounds = items.map((it) => pocketBoundsOf(it)).filter((it): it is Bounds => !!it);
   const usable = bounds.length == items.length;
 

@@ -13,7 +13,7 @@ const Modal = ({ isOpen, onClose, children, wide }: Props) => {
 
   return (
     // "visible": the modal may be opened from a hidden pull-down menu.
-    <div className="visible pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+    <div className="visible pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.5)]">
       <div
         className={
           "popup w-full mx-auto relative " +

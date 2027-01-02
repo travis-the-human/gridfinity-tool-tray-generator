@@ -48,7 +48,7 @@ const initialFields = (index: number): Fields => ({
 });
 
 const fieldClass =
-  "w-full px-2 py-1 rounded-md border border-black/40 dark:border-white/40 bg-white dark:bg-black text-sm";
+  "field-input min-h-0 w-full px-2 py-1";
 
 // Asks for the size of a new drawer. Shown when a new project opens (it has
 // no drawer yet) and when another drawer is added.
@@ -179,7 +179,7 @@ const NewDrawerDialog = () => {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.5)]">
       <form
         id="new-drawer-dialog"
         onSubmit={onSubmit}
@@ -208,7 +208,7 @@ const NewDrawerDialog = () => {
               type="button"
               disabled={!fill}
               onClick={fillWithCells}
-              className="shrink-0 px-2 py-1 rounded-md border border-black dark:border-white disabled:opacity-40"
+              className="btn btn-small shrink-0"
               title="Set the cells along X and Y to as many as fit in the drawer"
             >
               Fill with cells
@@ -257,13 +257,13 @@ const NewDrawerDialog = () => {
           {drawerCount > 0 ? (
             <button
               type="button"
-              className="px-3 py-1 rounded-md border border-black dark:border-white"
+              className="btn"
               onClick={() => setNewDrawerDialogOpen(false)}
             >
               Cancel
             </button>
           ) : (
-            <a href={withBasePath("/projects")} className="px-3 py-1 rounded-md border border-black dark:border-white">
+            <a href={withBasePath("/projects")} className="btn">
               Back to projects
             </a>
           )}
@@ -271,7 +271,7 @@ const NewDrawerDialog = () => {
             id="create-drawer-button"
             type="submit"
             disabled={!valid}
-            className="px-3 py-1 rounded-md bg-black text-white dark:bg-white dark:text-black disabled:opacity-40"
+            className="btn btn-primary"
           >
             Create drawer
           </button>

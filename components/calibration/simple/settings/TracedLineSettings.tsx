@@ -190,8 +190,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
       type="button"
       title={title}
       className={
-        "px-2 py-0.5 rounded-md border text-xs " +
-        (tool == which ? "bg-black text-white dark:bg-white dark:text-black" : "border-black dark:border-white")
+        "btn btn-small text-xs " + (tool == which ? "btn-primary" : "")
       }
       onClick={() => chooseTool(which)}
     >
@@ -234,8 +233,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
           id="marker-eyedropper"
           type="button"
           className={
-            "ml-auto px-2 py-0.5 rounded-md border text-xs whitespace-nowrap " +
-            (imagePicker ? "bg-black text-white dark:bg-white dark:text-black" : "border-black dark:border-white")
+            "btn btn-small text-xs ml-auto " + (imagePicker ? "btn-primary" : "")
           }
           disabled={!page}
           onClick={() => {
@@ -267,7 +265,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
           </div>
         );
       })}
-      <div id="draw-on-outline" className="mx-4 mt-3 pt-2 border-t border-black/20 dark:border-white/30 text-sm flex flex-col gap-2">
+      <div id="draw-on-outline" className="mx-4 mt-3 pt-2 border-t border-black/20 text-sm flex flex-col gap-2">
         <div className="flex flex-row items-center gap-1">
           <b className="grow">Draw on the outline</b>
           <HelpTip id="help-draw">
@@ -288,7 +286,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
           <button
             id="draw-undo"
             type="button"
-            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            className="btn btn-small text-xs"
             disabled={strokes.length == 0}
             onClick={() => {
               setSelectedStroke(undefined);
@@ -300,7 +298,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
           <button
             id="draw-delete"
             type="button"
-            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            className="btn btn-small text-xs"
             disabled={selected == undefined}
             onClick={() => {
               onStrokesChange(strokes.filter((_, i) => i != selected));
@@ -312,7 +310,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
           <button
             id="draw-clear"
             type="button"
-            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            className="btn btn-small text-xs"
             disabled={strokes.length == 0}
             onClick={() => {
               setSelectedStroke(undefined);
@@ -336,7 +334,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
                 Number(e.target.value) > 0 &&
                 setWidths({ ...widths, [tool ?? InkTool.LINE]: Number(e.target.value) })
               }
-              className="w-16 border rounded px-1 bg-white dark:bg-black"
+              className="field-input min-h-0 w-16 px-1"
             />
           </label>
           <span id="draw-count" className="opacity-70">
@@ -355,7 +353,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
             : "Choose a tool, then draw on the image. Panning is paused while a tool is chosen; the mouse wheel still zooms."}
         </p>
       </div>
-      <div id="tool-axis" className="flex flex-col gap-2 text-sm mx-4 mt-2 mb-1 border-t border-black/20 dark:border-white/20 pt-2">
+      <div id="tool-axis" className="flex flex-col gap-2 text-sm mx-4 mt-2 mb-1 border-t border-black/20 pt-2">
         <div className="font-semibold">Tool axis</div>
         <p className="text-xs opacity-70">
           The dashed grey line on the image. It is found from the outline the same way as on the pocket
@@ -374,7 +372,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
               key={delta}
               id={`tool-axis-${delta > 0 ? "plus" : "minus"}-${Math.abs(delta) == 1 ? "1" : "01"}`}
               type="button"
-              className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+              className="btn btn-small text-xs"
               onClick={() => update({ axisAngle: Math.round(((stepSettings.axisAngle ?? autoAngle ?? 0) + delta + 180) * 10) / 10 % 180 })}
             >
               {delta > 0 ? "+" : "−"}
@@ -384,7 +382,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
           <button
             id="tool-axis-0"
             type="button"
-            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            className="btn btn-small text-xs"
             onClick={() => update({ axisAngle: 0 })}
           >
             Along X
@@ -392,7 +390,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
           <button
             id="tool-axis-turn-90"
             type="button"
-            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            className="btn btn-small text-xs"
             onClick={() => update({ axisAngle: ((stepSettings.axisAngle ?? autoAngle ?? 0) + 90) % 180 })}
           >
             Turn 90°
@@ -400,7 +398,7 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
           <button
             id="tool-axis-auto"
             type="button"
-            className="px-2 py-0.5 rounded-md border border-black dark:border-white text-xs"
+            className="btn btn-small text-xs"
             onClick={() => update({ axisAngle: undefined })}
           >
             Find again
@@ -423,10 +421,8 @@ const TracedLineSettings = ({ dictionary, settings, onSettingsChange }: Props) =
               id={`symmetry-${value}`}
               type="button"
               className={
-                "px-2 py-0.5 rounded-md border text-xs " +
-                ((stepSettings.symmetry ?? "none") == value
-                  ? "bg-black text-white dark:bg-white dark:text-black"
-                  : "border-black dark:border-white")
+                "btn btn-small text-xs " +
+                ((stepSettings.symmetry ?? "none") == value ? "btn-primary" : "")
               }
               // The mirror uses the axis on screen: an automatic one is kept as set.
               onClick={() =>

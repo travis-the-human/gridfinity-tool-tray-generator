@@ -170,7 +170,7 @@ const BaseplatePreview = ({ drawer, baseplate }: Props) => {
                 <div
                   className={
                     "baseplate-piece-label px-1 rounded text-[11px] leading-tight whitespace-nowrap " +
-                    (piece.fits ? "bg-white/85 text-black" : "bg-red text-white")
+                    (piece.fits ? "bg-white/85 text-black" : "bg-red text-page")
                   }
                 >
                   #{piece.index + 1} · {piece.widthMm.toFixed(0)}×{piece.depthMm.toFixed(0)} mm

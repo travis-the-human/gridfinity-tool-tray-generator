@@ -4,11 +4,11 @@ import { usePathname } from "next/navigation";
 import React, { ReactNode } from "react";
 
 // Screens that show a 3D view or a photo use the full window width.
-const WIDE_PATHS = ["/editor", "/calibration"];
+const WIDE_PATHS = ["/project", "/tool-details"];
 
 const MainContainer = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
-  const wide = WIDE_PATHS.some((it) => pathname?.startsWith(it));
+  const wide = WIDE_PATHS.some((it) => pathname == it || pathname?.startsWith(it + "/"));
   return (
     <main
       className={

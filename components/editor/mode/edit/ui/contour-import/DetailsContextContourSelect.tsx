@@ -91,7 +91,7 @@ const DetailsContextContourSelect = ({ dictionary, onSelect }: Props) => {
         <button
           id="add-sample-tool-dialog"
           type="button"
-          className="mt-2 h-9 px-3 rounded-md border-2 border-black dark:border-white font-semibold disabled:opacity-50"
+          className="btn mt-2"
           onClick={addSample}
           disabled={addingSample}
         >

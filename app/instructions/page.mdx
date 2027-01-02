@@ -16,7 +16,7 @@ Two steps take you from a tool on your bench to a printed organizer:
 1. [**Trace your tools**](#process-1): trace each tool on paper, take a photo, and turn it into a tool pocket outline.
 2. [**Lay out your drawer**](#process-2): build a baseplate and organizers for your drawer, add the tool pockets, and print.
 
-**Just want to try it?** On the <Link href="/contours">Tools</Link> page, click *Try a sample photo of traced pliers*, or add a ready-made sample tool on the <Link href="/contours">Tools</Link> page and go straight to step 2. <a href={withBasePath("/samples/sample-traced-pliers.jpg")} download>Download the sample photo</a> to see what a good photo looks like.
+**Just want to try it?** On the <Link href="/tools">Tools</Link> page, click *Try a sample photo of traced pliers*, or add a ready-made sample tool on the <Link href="/tools">Tools</Link> page and go straight to step 2. <a href={withBasePath("/samples/sample-traced-pliers.jpg")} download>Download the sample photo</a> to see what a good photo looks like.
 
 Most settings in the app have a short explanation when you hover over them. The <Link href="/settings-guide">Settings guide</Link> explains every calibration setting in detail, and how to photograph a tool directly instead of tracing it.
 
@@ -54,11 +54,11 @@ Put the paper on a darker, plain surface (a wooden table works well), so all fou
 
 ### 1.6 Create a tool pocket from the photo
 
-**Choose the photo.** On the <Link href="/contours">Tools</Link> page (or **Step 1: Trace Your Tools** on the home page), click **Add tool from image** and pick the photo.
+**Choose the photo.** On the <Link href="/tools">Tools</Link> page (or **Step 1: Trace Your Tools** on the home page), click **Add tool from image** and pick the photo.
 
 <Figure src="/guide-images/p1-add-image.jpg" alt="The Tools page with the Add tool from image button" />
 
-**Describe it.** On the Details page enter a name and the tool's **height** (how tall it stands lying as traced; the pocket depth starts at it). Under *What the image shows* choose **A hand-traced marker line around the part**, under *Reference* choose **Paper sheet**, and set the paper size and orientation. Then click **Find Outline**.
+**Describe it.** On the Details page enter a name, the tool's **height** (how tall it stands lying as traced: how tall it's drawn standing in its pocket) and, if you like, its ideal **pocket depth** (where the pocket depth starts; left blank, it starts at the tool height). Under *What the image shows* choose **A hand-traced marker line around the part**, under *Reference* choose **Paper sheet**, and set the paper size and orientation. Then click **Find Outline**.
 
 <Figure src="/guide-images/p1-details.jpg" alt="The Details page filled in for the traced pliers" />
 
@@ -83,11 +83,11 @@ A tool can have a different pocket depth along its length, for example a deep po
 
 <Figure src="/guide-images/p1-depths.jpg" alt="Pocket depths: the pliers handles at 15 mm and the jaws at 6 mm, in 3D and from above" />
 
-Click **Save tool**. The tool is listed on the <Link href="/contours">Tools</Link> page, ready to use in any organizer; its **Depths** button brings this step back. Repeat for each tool.
+Click **Save tool**. The tool is listed on the <Link href="/tools">Tools</Link> page, ready to use in any organizer; its **Depths** button brings this step back. Repeat for each tool.
 
 ### Easier to measure than to trace?
 
-Some tools are hard to trace, for example ones that stand on edge in their pocket. On the <Link href="/contours">Tools</Link> page, click **Add measured tool** and enter the pocket's **length**, **width** and **corner radius** (0 for square corners) and its **depth**. **Next: pocket depths** takes you to step 1.7, as for a traced tool. The tool is then used like any other; **Open** on the Tools page changes its sizes.
+Some tools are hard to trace, for example ones that stand on edge in their pocket. On the <Link href="/tools">Tools</Link> page, click **Add measured tool** and enter the pocket's **length**, **width** and **corner radius** (0 for square corners) its **tool height** and, if you like, its ideal **pocket depth** (blank: the tool height). **Next: pocket depths** takes you to step 1.7, as for a traced tool. The tool is then used like any other; **Open** on the Tools page changes its sizes. Each row on the Tools page shows the tool's length × width × height, and its pocket depth when that differs.
 
 <Figure src="/guide-images/p1-tools.jpg" alt="The Tools page listing the saved pliers outline" />
 
@@ -135,7 +135,7 @@ Select the organizer and choose **Actions → Tool Pocket**. Pick a tool you sav
 
 <Figure src="/guide-images/p2-add-cutout.jpg" alt="The Add tool pocket dialog: the pliers need 5 × 2 cells and fit the organizer" />
 
-Move the tool pocket and turn it flat with the handles in the view or the fields below it (tool pockets lie flat; they don't tilt). Its **Tool Pocket depth** starts at the tool's height (or the depths saved with the tool, step 1.7) and can be set shallower here: a tool only needs to sink part of the way in to be held. Its **Tool height** shows as a faint orange ghost standing in the pocket, the panel says how far it sticks up above the organizer, and you get a warning if it would stand above the drawer's top. Clearance and the lead-in chamfer are under *Tool Pocket options*.
+Move the tool pocket and turn it flat with the handles in the view or the fields below it (tool pockets lie flat; they don't tilt). Its **Tool Pocket depth** starts at the tool's pocket depth, or its height if none was entered (or the depths saved with the tool, step 1.7), and can be set shallower here: a tool only needs to sink part of the way in to be held. Its **Tool height** shows as a faint orange ghost standing in the pocket, the panel says how far it sticks up above the organizer, and you get a warning if it would stand above the drawer's top. Clearance and the lead-in chamfer are under *Tool Pocket options*.
 
 <Figure src="/guide-images/p2-cutout.jpg" alt="The pliers tool pocket placed in its organizer" />
 
@@ -149,7 +149,7 @@ A tool pocket's **Actions → Position** places it exactly:
 
 **Text in a pocket:** choose a tool pocket's or bonus pocket's **Actions → Add → Text**: the text goes on its floor, centred on its widest part, turned along its longest axis and sized to fit. Any text whose middle is over a pocket's floor belongs to that pocket: it shows under it in the tree, and moves, turns and is copied with it; move it off the pocket and it goes back to the organizer. **Center in pocket** (the text's **Actions**) centres a text in the pocket under it, in **X**, **Y** or **Both**.
 
-**Create bonus pocket** (organizer **Actions → Add**) fills the largest free rectangle with a pocket: always square to the organizer, the wall thickness away from the walls, tool pockets, shapes and text, with 2 mm rounded corners, the lead-in chamfer and the deepest depth allowed. It's a box shape named *Bonus Pocket*; change its size, depth (Height), corner radius or position afterwards like any shape. Box and cylinder shapes always open on the organizer's top face, and if you change the organizer's height, its tool pockets and shapes move with the top face. If there's no room for at least 10 × 10 mm, it says so.
+**Bonus Pocket** (organizer **Actions → Add**) adds a box-shaped pocket you can size and place yourself. Its properties have **Fit largest free rectangle**, which resizes and moves it to fill the largest free rectangle: square to the organizer, the wall thickness away from the walls, tool pockets, other pockets and text (the pocket itself doesn't count), at the deepest depth allowed, keeping its corner radius and lead-in chamfer. Change its size, depth (Height), corner radius or position afterwards like any shape. Box and cylinder shapes always open on the organizer's top face, and if you change the organizer's height, its tool pockets and shapes move with the top face. If there's no room for at least 10 × 10 mm, it says so and leaves the pocket as it was.
 
 Esc cancels a pick. If you make an organizer bigger or smaller, it grows or shrinks toward the back and right; its front-left corner and everything in it stay where they are.
 

@@ -71,13 +71,13 @@ const ContoursList = ({ dictionary }: Props) => {
             onChange={handleSearch}
           ></InputField>
         </div>
-        <Upload dictionary={dictionary} variant="button" returnTo="/contours"></Upload>
+        <Upload dictionary={dictionary} variant="button" returnTo="/tools"></Upload>
         <button
           id="add-measured-tool"
           type="button"
           className="btn"
           onClick={() => {
-            addHistory("/contours");
+            addHistory("/tools");
             router.push("/measured-tool");
           }}
           title="Make a tool from its measured size: a rectangle with rounded corners"
@@ -95,7 +95,7 @@ const ContoursList = ({ dictionary }: Props) => {
           {addingSample ? "Adding…" : "Add sample tool"}
         </button>
       </div>
-      <Upload dictionary={dictionary} variant="links" returnTo="/contours"></Upload>
+      <Upload dictionary={dictionary} variant="links" returnTo="/tools"></Upload>
       {loaded && items.length == 0 && (
         <p id="no-tools" className="mt-6 text-center opacity-80">
           No tools yet. Trace one on paper and use <b>Add tool from image</b>, add a

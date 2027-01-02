@@ -19,7 +19,7 @@ const CheckboxField = ({
   onChange,
 }: Props) => {
   return (
-    <div className={"flex items-center gap-2 py-1 " + className}>
+    <div className={"field-checkbox flex items-center gap-2 py-1 " + (className ?? "")}>
       <input
         className="w-[18px] h-[18px]"
         id={name}

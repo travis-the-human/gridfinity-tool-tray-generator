@@ -7,6 +7,7 @@ import ItemType from "../ItemType";
 import Gridfinity, { isHollowOrganizer, organizerTopOf } from "./gridfinity/Gridfinity";
 import { defaultCutoutParams } from "./contour/CutoutParams";
 import PrimitiveType from "./PrimitiveType";
+import { worldChildrenOf } from "./GroupFrames";
 
 // Where text sits on an organizer: on its top face, or on the floor of a
 // tool cutout. It snaps to the lowest surface under its centre point.
@@ -91,7 +92,7 @@ export const surfaceHeightAt = (organizer: Item & Gridfinity, point: Point): num
   if (isHollowOrganizer(organizer)) return top;
   const floor = Math.max(0, organizer.params.wallThickness ?? 0);
   let lowest = top;
-  (organizer.items ?? []).forEach((child) => {
+  worldChildrenOf(organizer).forEach((child) => {
     if (child.type == ItemType.Primitive) {
       const shapeFloor = primitiveFloorAt(child as any, point, top);
       if (shapeFloor != undefined) lowest = Math.min(lowest, Math.max(floor, shapeFloor));
@@ -190,7 +191,7 @@ export const pocketItemUnder = (
     };
     if (!best || z < best.z) best = { z, area, item: current };
   };
-  (organizer.items ?? []).forEach((child) => {
+  worldChildrenOf(organizer).forEach((child) => {
     current = child;
     const t = child.translation ?? { x: 0, y: 0, z: top };
     const angle = ((child.rotation?.z ?? 0) * Math.PI) / 180;

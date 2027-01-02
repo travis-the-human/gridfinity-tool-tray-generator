@@ -97,7 +97,7 @@ const StepSettingField = ({
           id={name}
           name={name}
           type="color"
-          className="w-12 h-7 rounded border border-black dark:border-white bg-transparent"
+          className="field-input min-h-0 w-12 h-7 p-0"
           value={(value as string) ?? "#000000"}
           onChange={handleOnChangeEvent()}
         />

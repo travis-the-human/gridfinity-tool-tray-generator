@@ -75,7 +75,7 @@ const NumberField = ({
   };
 
   return (
-    <div className={"flex flex-col " + className}>
+    <div className={"field flex flex-col " + (className ?? "")}>
       {label && (
         <label className="field-label mb-1" htmlFor={name}>
           {label}

@@ -33,13 +33,13 @@ test("measure tool on the calibration contour viewer", async ({ page }) => {
     await uploadButton.click();
     await page.setInputFiles("#upload", path.resolve(__dirname, "tool.jpg"));
 
-    await expect(page).toHaveURL(/\/details$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/from-image$/, { timeout: 30_000 });
 
     await page.getByRole("textbox", { name: "Name" }).click();
     await page.getByRole("textbox", { name: "Name" }).fill("Measure Tool");
     await page.click("text=Find Outline");
 
-    await expect(page).toHaveURL(/\/calibration\?id=1$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/tool-details\?id=1$/, { timeout: 30_000 });
 
     await waitForImageProcessing();
   });

@@ -45,7 +45,8 @@
     "orientationLandscape": "Ainavas orientācija: {width} × {height} mm (pēc izvēlētajiem stūriem).",
     "orientationPortrait": "Portreta orientācija: {width} × {height} mm (pēc izvēlētajiem stūriem).",
     "orientationAfterCorners": "Orientācija tiks noteikta, kad būs izvēlēti visi 4 stūri.",
-    "thickness": "Instrumenta augstums (mm, neobligāti – cik augsts ir instruments guļus; kabatas dziļums sākas ar to)"
+    "thickness": "Instrumenta augstums (mm, neobligāti – cik augsts ir instruments guļus; tik augsts tas tiek zīmēts kabatā)",
+    "pocketDepth": "Kabatas dziļums (mm, neobligāti – ideālais kabatas dziļums, no kura sākt; tukšs: instrumenta augstums)"
   },
   "orientation": {
     "landscape": "Ainava",

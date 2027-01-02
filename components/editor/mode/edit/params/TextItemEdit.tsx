@@ -68,10 +68,7 @@ const TextItemEdit = ({ item, onItemChange }: Props) => {
               title={it.hint}
               aria-pressed={style == it.style}
               className={
-                "px-2 py-0.5 rounded border text-sm " +
-                (style == it.style
-                  ? "bg-black text-white dark:bg-white dark:text-black border-black dark:border-white"
-                  : "border-black/40 dark:border-white/40")
+                "btn btn-small " + (style == it.style ? "btn-primary" : "")
               }
               onClick={() => setStyle(it.style)}
             >
@@ -84,10 +81,7 @@ const TextItemEdit = ({ item, onItemChange }: Props) => {
             aria-pressed={!!item.bold}
             title="Bold"
             className={
-              "px-2 py-0.5 rounded border text-sm font-bold " +
-              (item.bold
-                ? "bg-black text-white dark:bg-white dark:text-black border-black dark:border-white"
-                : "border-black/40 dark:border-white/40")
+              "btn btn-small font-bold " + (item.bold ? "btn-primary" : "")
             }
             onClick={() => onItemChange({ ...item, bold: !item.bold } as Item)}
           >

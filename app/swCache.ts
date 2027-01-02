@@ -30,6 +30,22 @@ export const outlineAppCache: RuntimeCaching[] =
         },
       ]
     : [
+        // A self-hosted site can add its own files under /shared/ (a theme,
+        // a links bar) and change them at any time, so they always come from
+        // the server; the saved copy is only for when it's offline.
+        {
+          matcher: ({ url: { pathname }, sameOrigin }) =>
+            sameOrigin && pathname.startsWith("/shared/"),
+          handler: new NetworkFirst({
+            cacheName: "host-shared",
+            plugins: [
+              new ExpirationPlugin({
+                maxEntries: 16,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+              }),
+            ],
+          }),
+        },
         {
           matcher: /^https:\/\/fonts\.(?:gstatic)\.com\/.*/i,
           handler: new CacheFirst({

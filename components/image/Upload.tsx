@@ -59,7 +59,7 @@ const Upload = ({ dictionary, variant = "full", returnTo = "/" }: Props) => {
   const { setLoading } = useLoading();
   const { setDetailsContext, setContextImagePng } = useDetails();
   const router = useRouter();
-  router.prefetch("/details");
+  router.prefetch("/from-image");
 
   const onFileUpload = async (event: any) => {
     const file = event.target.files[0];
@@ -100,7 +100,7 @@ const Upload = ({ dictionary, variant = "full", returnTo = "/" }: Props) => {
     });
 
     addHistory(returnTo);
-    router.push("/details");
+    router.push("/from-image");
   };
 
   if (variant == "button") {

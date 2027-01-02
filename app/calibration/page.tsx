@@ -1,12 +1,5 @@
-import { getDictionary } from "../dictionaries";
-import Calibration from "@/components/calibration/Calibration";
+import MovedPage from "@/components/MovedPage";
 
-export default async function CalibrationPage() {
-  const dictionary = await getDictionary("en");
-
-  return (
-    <>
-      <Calibration dictionary={dictionary}></Calibration>
-    </>
-  );
+export default function Page() {
+  return <MovedPage to="/tool-details"></MovedPage>;
 }

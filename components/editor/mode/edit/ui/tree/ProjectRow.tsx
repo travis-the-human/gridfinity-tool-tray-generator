@@ -9,12 +9,6 @@ import ItemActionsMenu from "./ItemActionsMenu";
 // Selection id of the project row at the top of the tree (not a model item).
 export const PROJECT_ROW_ID = "__project__";
 
-const PROJECT_ICON = (
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-4">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
-  </svg>
-);
-
 // The project itself, first in the tree; its Actions add a drawer, rename
 // the project or export all of it.
 const ProjectRow = ({ dictionary }: { dictionary: Dictionary }) => {
@@ -36,7 +30,6 @@ const ProjectRow = ({ dictionary }: { dictionary: Dictionary }) => {
       className={"flex flex-row items-center gap-1 px-1 py-0.5 text-sm font-semibold cursor-pointer " + (selected ? "tree-row selected" : "tree-row")}
       onClick={() => setSelectedId(PROJECT_ROW_ID)}
     >
-      <span className="size-4 shrink-0">{PROJECT_ICON}</span>
       {editing ? (
         <input
           id="project-name-input"

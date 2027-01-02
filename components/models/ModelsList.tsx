@@ -54,7 +54,7 @@ const ModelsList = ({ dictionary }: Props) => {
         </div>
         <a
           id="new-project"
-          href={withBasePath("/editor")}
+          href={withBasePath("/project")}
           className="btn flex items-center"
         >
           New project

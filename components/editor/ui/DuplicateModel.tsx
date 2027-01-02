@@ -33,7 +33,7 @@ const DuplicateModel = ({ dictionary, canvasRef }: Props) => {
     add(newModel).then(
       (dbId) => {
         setModel({ ...newModel, id: dbId });
-        router.replace("/editor" + "?" + idQuery(dbId.toString()));
+        router.replace("/project" + "?" + idQuery(dbId.toString()));
 
         console.log("Duplicate model saved!", newModel.id);
       },

@@ -11,7 +11,6 @@ import ContourMode from "./mode/contour/ContourMode";
 import { useEditorContext } from "./EditorContext";
 import UndoButton from "./ui/canvas/UndoButton";
 import RedoButton from "./ui/canvas/RedoButton";
-import ModelName from "./ui/ModelName";
 import ExportDialog from "./export/ExportDialog";
 import CutoutPickHandler from "./mode/edit/ui/CutoutPickHandler";
 import SaveModel from "./ui/SaveModel";
@@ -62,7 +61,6 @@ const EditorComponent = ({ dictionary }: Props) => {
       <ExportDialog></ExportDialog>
       <CutoutPickHandler></CutoutPickHandler>
       <div className="flex flex-row items-center gap-2 shrink-0">
-        <ModelName dictionary={dictionary}></ModelName>
         <div className="ml-auto flex flex-row items-center gap-2">
           {model.id && (
             <DuplicateModel dictionary={dictionary} canvasRef={canvasRef} />

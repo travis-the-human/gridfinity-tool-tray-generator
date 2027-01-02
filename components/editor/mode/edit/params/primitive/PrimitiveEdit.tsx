@@ -22,6 +22,7 @@ import PrimitiveType, {
   primitiveTypeOptionsFor,
 } from "@/lib/replicad/model/item/PrimitiveType";
 import CapsuleEdit from "./CapsuleEdit";
+import FitFreeSpace from "./FitFreeSpace";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
 import { forModelData } from "@/lib/replicad/model/ForModelData";
@@ -142,6 +143,7 @@ const PrimitiveEdit = ({ dictionary, item }: Props) => {
           onParamsChange={handleParamsChange}
         ></BoxEdit>
       )}
+      {isCurrentType(PrimitiveType.BOX) && <FitFreeSpace item={item}></FitFreeSpace>}
       {isCurrentType(PrimitiveType.CYLINDER) && (
         <CylinderEdit
           dictionary={dictionary}

@@ -17,7 +17,7 @@ const ICONS = {
       <rect x="13" y="13" width="6.25" height="4.25" rx="0.8" strokeOpacity={0.7} />
     </svg>
   ),
-  // Drawer / toolbox outline with a grid inside.
+  // A drawer front with a pull.
   [ItemType.Drawer]: (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -25,15 +25,14 @@ const ICONS = {
       viewBox="0 0 24 24"
       strokeWidth={1.5}
       stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <rect x="2.75" y="4.75" width="18.5" height="14.5" rx="1.5" />
-      <path
-        strokeLinecap="round"
-        d="M8.9 4.75v14.5M15.1 4.75v14.5M2.75 12h18.5"
-        strokeOpacity={0.6}
-      />
+      <rect x="2.75" y="7" width="18.5" height="10" rx="1.5" />
+      <path d="M9.5 12h5" strokeWidth={2} />
     </svg>
   ),
+  // One organizer tray, open at the top.
   [ItemType.Gridfinity]: (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -41,12 +40,11 @@ const ICONS = {
       viewBox="0 0 24 24"
       strokeWidth={1.5}
       stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="m7.875 14.25 1.214 1.942a2.25 2.25 0 0 0 1.908 1.058h2.006c.776 0 1.497-.4 1.908-1.058l1.214-1.942M2.41 9h4.636a2.25 2.25 0 0 1 1.872 1.002l.164.246a2.25 2.25 0 0 0 1.872 1.002h2.092a2.25 2.25 0 0 0 1.872-1.002l.164-.246A2.25 2.25 0 0 1 16.954 9h4.636M2.41 9a2.25 2.25 0 0 0-.16.832V12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 12V9.832c0-.287-.055-.57-.16-.832M2.41 9a2.25 2.25 0 0 1 .382-.632l3.285-3.832a2.25 2.25 0 0 1 1.708-.786h8.43c.657 0 1.281.287 1.709.786l3.284 3.832c.163.19.291.404.382.632M4.5 20.25h15A2.25 2.25 0 0 0 21.75 18v-2.625c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125V18a2.25 2.25 0 0 0 2.25 2.25Z"
-      />
+      <path d="M3 10h18v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z" />
+      <path d="M3 10l2.25-3.5h13.5L21 10" />
     </svg>
   ),
   [ItemType.Primitive]: (
@@ -80,13 +78,6 @@ const ICONS = {
         d="M 5.0508545,0.70279948 C 4.7936781,0.70292329 4.5474534,0.84594624 4.365625,1.100708 4.1867423,1.352698 4.2454181,1.3224972 4.0400635,1.7394287 H 1.7492472 C 1.6326091,1.653235 1.5023333,1.6081791 1.370459,1.6081706 0.92250942,1.6081411 0.55963464,2.1170659 0.55965576,2.7445353 0.55963458,3.3720049 0.92250944,3.8804129 1.370459,3.8803833 1.5681931,3.8800416 1.7593287,3.7787329 1.9073771,3.5951294 h 2.201416 c 0.045938,0.2137581 0.1289289,0.4086368 0.241329,0.5668905 0.378654,0.5308129 0.9930722,0.5309336 1.3720092,5.167e-4 C 5.9190771,3.8866405 6.021866,3.505471 6.0042847,3.1160889 H 5.1252686 V 3.0980021 L 5.1686768,2.1910807 H 5.3066528 6.016687 C 6.0443012,1.7874478 5.9417761,1.3874685 5.7371175,1.100708 5.5551637,0.84577042 5.3082084,0.70273314 5.0508545,0.70279948 Z"
         id="path10"
       />
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="#000000"
-        d="M 0.67541097,3.1879191 C 0.46192384,3.4141431 0.33480868,3.7783718 0.33331299,4.1671875 0.33320759,4.8369648 0.69970902,5.3800982 1.1518677,5.3800334 1.3512548,5.3795706 1.5435972,5.2713801 1.6929199,5.0756592 h 2.2220866 c 0.046465,0.2280223 0.1299179,0.4353494 0.243396,0.6040975 0.3820429,0.566692 1.001867,0.5674951 1.3844116,0.00155 C 5.7416007,5.3869217 5.9857266,4.720873 5.8487386,4.2167969 L 5.5391968,4.5645793 C 5.1692875,4.8149249 4.7333943,4.7002627 4.4441732,4.2767415 4.330726,4.107764 4.2471008,3.8998318 4.2007772,3.6716105 H 1.9786906 C 1.7955865,3.7879971 0.7838658,3.9388161 0.67541097,3.1879191 Z"
-        id="path9"
-      />
     </svg>
   ),
   [ItemType.Group]: (
@@ -104,6 +95,7 @@ const ICONS = {
       />
     </svg>
   ),
+  // The letters ABC.
   [ItemType.Text]: (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -111,12 +103,12 @@ const ICONS = {
       viewBox="0 0 24 24"
       strokeWidth={1.5}
       stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="m10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 0 1 6-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 0 1-3.827-5.802"
-      />
+      <path d="M2.5 17 5 7l2.5 10M3.4 13.5h3.2" />
+      <path d="M10 7v10h2.75a2.5 2.5 0 0 0 0-5H10h2.25a2.5 2.5 0 0 0 0-5Z" />
+      <path d="M21.5 8.2a4 4.4 0 1 0 0 7.6" />
     </svg>
   ),
   [ItemType.GridfinitySplit]: (
@@ -147,7 +139,7 @@ const ICONS = {
       <g id="layer1" display="none">
         <rect
           fill="none"
-          stroke="#000000"
+          stroke="currentColor"
           strokeWidth="0.312735"
           strokeLinecap="round"
           strokeMiterlimit="4.5"
@@ -161,7 +153,7 @@ const ICONS = {
         />
         <circle
           fill="none"
-          stroke="#000000"
+          stroke="currentColor"
           strokeWidth="0.396875"
           strokeLinecap="round"
           strokeMiterlimit="4.5"
@@ -173,7 +165,7 @@ const ICONS = {
         />
         <circle
           fill="none"
-          stroke="#000000"
+          stroke="currentColor"
           strokeWidth="0.396875"
           strokeLinecap="round"
           strokeMiterlimit="4.5"
@@ -185,7 +177,7 @@ const ICONS = {
         />
         <rect
           fill="none"
-          stroke="#000000"
+          stroke="currentColor"
           strokeWidth="0.312735"
           strokeLinecap="round"
           strokeMiterlimit="4.5"
@@ -200,7 +192,7 @@ const ICONS = {
         <rect
           display="inline"
           fill="none"
-          stroke="#000000"
+          stroke="currentColor"
           strokeWidth="0.396875"
           strokeLinecap="round"
           strokeMiterlimit="4.5"
@@ -217,7 +209,7 @@ const ICONS = {
         <path
           id="circle4"
           fill="none"
-          stroke="#000000"
+          stroke="currentColor"
           strokeWidth="0.342824"
           strokeLinecap="round"
           strokeMiterlimit="4.5"
@@ -226,7 +218,7 @@ const ICONS = {
         />
         <path
           fill="none"
-          stroke="#000000"
+          stroke="currentColor"
           strokeWidth="0.15"
           strokeLinecap="round"
           strokeMiterlimit="4.5"

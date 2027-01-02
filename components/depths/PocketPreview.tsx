@@ -152,12 +152,12 @@ const PocketPreview = ({ item, zones, onDepthChange }: Props) => {
         Drag to turn the view · scroll to zoom
       </div>
       {busy && (
-        <div id="pocket-preview-busy" className="absolute right-2 top-2 text-xs rounded bg-black/60 text-white px-2 py-1">
+        <div id="pocket-preview-busy" className="absolute right-2 top-2 text-xs rounded bg-[rgba(0,0,0,0.6)] text-[#fff] px-2 py-1">
           Updating pocket…
         </div>
       )}
       {error && (
-        <div className="absolute inset-x-2 top-2 text-xs rounded bg-red/80 text-white px-2 py-1">
+        <div className="absolute inset-x-2 top-2 text-xs rounded bg-red/80 text-page px-2 py-1">
           Could not draw the pocket: {error}
         </div>
       )}

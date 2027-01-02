@@ -89,9 +89,12 @@ export const textMovedTo = (text: Item, parent: Item | undefined, target: Item):
 export const settledTexts = (organizer: Item & Gridfinity): Item & Gridfinity => {
   const placed = placedTextsOf(organizer);
   const moves: { text: Item; from?: Item; to?: Item }[] = [];
+  // Text moves only between the organizer and the pockets directly in it;
+  // a group keeps its own contents.
+  const direct = new Set((organizer.items ?? []).map((it) => it.id));
   placed.forEach(({ text, world, cutout }) => {
     const under = pocketItemUnder(organizer, textCentreOf(world as any))?.item;
-    const target = under && holdsText(under) ? under : undefined;
+    const target = under && holdsText(under) && direct.has(under.id) ? under : undefined;
     if ((target?.id ?? undefined) != (cutout?.id ?? undefined)) moves.push({ text, from: cutout, to: target });
   });
   if (moves.length == 0) return organizer;

@@ -351,14 +351,11 @@ const ReferencePointPicker = ({ blob, dots, points, onChange, snapToPaper }: Pro
   const selectedPoint = selected != undefined ? points[selected] : undefined;
 
   const smallButton =
-    "px-2 py-0.5 text-sm rounded-md border border-black dark:border-white disabled:opacity-40";
+    "btn btn-small";
   const arrowButton =
-    "w-8 h-7 text-sm rounded-md border border-black dark:border-white disabled:opacity-40";
+    "btn btn-small w-8 px-0";
   const choiceButton = (active: boolean) =>
-    "px-2 py-0.5 text-xs rounded-md border " +
-    (active
-      ? "bg-black text-white dark:bg-white dark:text-black border-black dark:border-white"
-      : "border-black/30");
+    "btn btn-small text-xs " + (active ? "btn-primary" : "");
 
   return (
     <div
@@ -455,7 +452,7 @@ const ReferencePointPicker = ({ blob, dots, points, onChange, snapToPaper }: Pro
             width={LOUPE_SIZE}
             height={LOUPE_SIZE}
             id="corner-loupe"
-            className="absolute pointer-events-none border-2 border-black dark:border-white rounded-full bg-gray shadow-lg"
+            className="absolute pointer-events-none border-2 border-black rounded-full bg-gray shadow-lg"
             style={{
               width: LOUPE_SIZE / 1.2,
               height: LOUPE_SIZE / 1.2,

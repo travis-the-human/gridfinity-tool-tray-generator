@@ -32,6 +32,7 @@ import PocketPreview from "./PocketPreview";
 import Link from "next/link";
 import { useZoneColors } from "./ZoneColors";
 import { useThemeColors } from "@/lib/theme/ThemeColors";
+import { startingDepthOf } from "@/lib/Details";
 
 type Props = {
   dictionary: Dictionary;
@@ -70,10 +71,10 @@ const largestOutlineIndexOf = (context: Context) => {
 };
 
 // Starting zones for a tool without saved ones: the axis set while tracing,
-// or else found from the outline, one split where it narrows most, every zone at the tool thickness.
+// or else found from the outline, one split where it narrows most, every zone at the starting pocket depth.
 const initialZonesOf = (context: Context): ToolZones => {
   const rings = ringsOf(context);
-  const depth = context.details?.thickness && context.details.thickness > 0 ? context.details.thickness : 15;
+  const depth = startingDepthOf(context.details) ?? 15;
   // An axis set by hand while tracing the tool wins over finding one.
   const traced = (context.settings as any)?.[StepName.TRACE_INK]?.axisAngle as number | undefined;
   const angle = traced ?? toolAxisOf(rings);
@@ -196,7 +197,7 @@ const ToolDepths = ({ dictionary }: Props) => {
   const leave = () => {
     const lastRoute = getHistory().pop();
     clearHistory();
-    router.push(!lastRoute || lastRoute == "/details" || lastRoute == "/calibration" ? "/contours" : lastRoute);
+    router.push(!lastRoute || lastRoute == "/from-image" || lastRoute == "/tool-details" ? "/tools" : lastRoute);
   };
 
   const save = () => {
@@ -220,7 +221,7 @@ const ToolDepths = ({ dictionary }: Props) => {
     return (
       <div className="p-4 max-w-xl mx-auto">
         <p className="mb-4">This tool could not be found.</p>
-        <Link className="underline" href="/contours">
+        <Link className="underline" href="/tools">
           Back to Tools
         </Link>
       </div>

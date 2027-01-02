@@ -1,13 +1,5 @@
-import { getDictionary } from "../dictionaries";
-import DetailsForm from "@/components/details/DetailsForm";
+import MovedPage from "@/components/MovedPage";
 
-export default async function Details() {
-  const dictionary = await getDictionary("en");
-
-  return (
-    <>
-      <h1 className="page-title">{dictionary.details.title}</h1>
-      <DetailsForm dictionary={dictionary}></DetailsForm>
-    </>
-  );
+export default function Page() {
+  return <MovedPage to="/from-image"></MovedPage>;
 }

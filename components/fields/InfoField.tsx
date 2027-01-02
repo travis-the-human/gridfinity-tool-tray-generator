@@ -14,7 +14,7 @@ type Props = {
 
 const InfoField = ({ value, label, name, className, tooltip }: Props) => {
   return (
-    <div className={"flex flex-col " + className}>
+    <div className={"field flex flex-col " + (className ?? "")}>
       {label && <label className="field-label ml-4 mb-1">{label}</label>}
       <div className="flex flex-row flex-grow">
         <label className="my-auto ml-6" id={name}>

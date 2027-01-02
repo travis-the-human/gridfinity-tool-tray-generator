@@ -60,11 +60,45 @@ const DrawerEdit = ({ item }: Props) => {
 
   return (
     <>
-      <div className="span-all flex flex-row items-center gap-2 text-xs">
-        <span className="opacity-70">Drawer sizes in</span>
-        <UnitToggle></UnitToggle>
-        <span className="opacity-70">(the grid stays in mm)</span>
+      <div className="field">
+        <span className="field-label">Drawer sizes in</span>
+        <div className="flex flex-col items-start gap-0.5">
+          <UnitToggle></UnitToggle>
+          <span className="muted text-xs">(the grid stays in mm)</span>
+        </div>
       </div>
+      <EditField
+        value={length.toUnit(params.drawerLength ?? 0)}
+        onChange={handleLengthChange("drawerLength")}
+        label={`Drawer length (${length.unit})`}
+        name={"drawerLength"}
+        numberRange={{ min: 0, max: 5000, step: length.step(0.1) }}
+        tooltip="Inside front-to-back length of the drawer; 0 if not known."
+      ></EditField>
+      <EditField
+        value={length.toUnit(params.drawerWidth ?? 0)}
+        onChange={handleLengthChange("drawerWidth")}
+        label={`Drawer width (${length.unit})`}
+        name={"drawerWidth"}
+        numberRange={{ min: 0, max: 5000, step: length.step(0.1) }}
+        tooltip="Inside width of the drawer; 0 if not known. The grid is centred in it."
+      ></EditField>
+      <EditField
+        value={length.toUnit(params.depth)}
+        onChange={handleLengthChange("depth")}
+        label={`Height (${length.unit})`}
+        name={"drawerDepth"}
+        numberRange={{ min: 0, max: 1000, step: length.step(0.5) }}
+        tooltip="Usable height inside the drawer, measured from the top of the baseplate"
+      ></EditField>
+      <EditField
+        value={params.gridSize}
+        onChange={handleNumberChange("gridSize")}
+        label={"Grid size (mm)"}
+        name={"drawerGridSize"}
+        numberRange={{ min: 10, max: 200, step: 0.1 }}
+        tooltip="Grid pitch shared by every organizer. Standard Gridfinity is 42 mm."
+      ></EditField>
       <EditField
         value={params.xCount}
         onChange={handleNumberChange("xCount")}
@@ -81,53 +115,24 @@ const DrawerEdit = ({ item }: Props) => {
         numberRange={{ min: 1, max: 200, step: 1 }}
         tooltip="Number of grid cells front to back"
       ></EditField>
-      <EditField
-        value={params.gridSize}
-        onChange={handleNumberChange("gridSize")}
-        label={"Grid size (mm)"}
-        name={"drawerGridSize"}
-        numberRange={{ min: 10, max: 200, step: 0.1 }}
-        tooltip="Grid pitch shared by every organizer. Standard Gridfinity is 42 mm."
-      ></EditField>
-      <EditField
-        value={length.toUnit(params.depth)}
-        onChange={handleLengthChange("depth")}
-        label={`Height (${length.unit})`}
-        name={"drawerDepth"}
-        numberRange={{ min: 0, max: 1000, step: length.step(0.5) }}
-        tooltip="Usable height inside the drawer, measured from the top of the baseplate"
-      ></EditField>
-      <EditField
-        value={length.toUnit(params.drawerWidth ?? 0)}
-        onChange={handleLengthChange("drawerWidth")}
-        label={`Drawer width (${length.unit})`}
-        name={"drawerWidth"}
-        numberRange={{ min: 0, max: 5000, step: length.step(0.1) }}
-        tooltip="Inside width of the drawer; 0 if not known. The grid is centred in it."
-      ></EditField>
-      <EditField
-        value={length.toUnit(params.drawerLength ?? 0)}
-        onChange={handleLengthChange("drawerLength")}
-        label={`Drawer length (${length.unit})`}
-        name={"drawerLength"}
-        numberRange={{ min: 0, max: 5000, step: length.step(0.1) }}
-        tooltip="Inside front-to-back length of the drawer; 0 if not known."
-      ></EditField>
-      <div className="span-all flex flex-row items-center gap-2 text-xs">
-        <button
-          id="fill-drawer-with-cells"
-          type="button"
-          className="px-2 py-1 rounded-md border border-black dark:border-white disabled:opacity-40"
-          disabled={!fill}
-          onClick={() => fill && onParamsChange({ ...params, xCount: fill.x, yCount: fill.y })}
-        >
-          Fill drawer with cells
-        </button>
-        <span className="opacity-70">
-          {fill
-            ? `As many ${params.gridSize} mm cells as fit: ${fill.x} × ${fill.y}.`
-            : "Enter the drawer width and length to fill it with cells."}
-        </span>
+      <div className="field">
+        <span></span>
+        <div className="flex flex-col items-start gap-0.5">
+          <button
+            id="fill-drawer-with-cells"
+            type="button"
+            className="btn btn-small"
+            disabled={!fill}
+            onClick={() => fill && onParamsChange({ ...params, xCount: fill.x, yCount: fill.y })}
+          >
+            Fill drawer with cells
+          </button>
+          <span className="muted text-xs">
+            {fill
+              ? `As many ${params.gridSize} mm cells as fit: ${fill.x} × ${fill.y}.`
+              : "Enter the drawer width and length to fill it with cells."}
+          </span>
+        </div>
       </div>
       <p className="span-all text-xs opacity-70">
         Grid area {(params.xCount * params.gridSize).toFixed(1)} ×{" "}

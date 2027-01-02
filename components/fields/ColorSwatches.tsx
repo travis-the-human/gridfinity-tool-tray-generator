@@ -41,7 +41,7 @@ const ColorSwatches = ({ id, label = "Colour", value, onChange, exclude = [] }: 
               data-color={color.hex}
               className={
                 "color-swatch size-6 rounded-full border " +
-                (selected ? "ring-2 ring-offset-1 ring-black dark:ring-white border-black " : "border-black/30 dark:border-white/40 ") +
+                (selected ? "ring-2 ring-offset-1 ring-selected border-black " : "border-black/30 ") +
                 (disabled ? "opacity-25 cursor-not-allowed" : "")
               }
               style={{ background: color.hex }}

@@ -46,7 +46,7 @@ const SimpleSettingsEditor = ({
             href="/settings-guide"
             target="_blank"
             title="Settings guide: what each setting does (opens in a new tab)"
-            className="w-8 h-8 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center font-bold"
+            className="btn btn-primary btn-icon w-8 min-h-8 h-8 rounded-full font-bold"
           >
             ?
           </Link>

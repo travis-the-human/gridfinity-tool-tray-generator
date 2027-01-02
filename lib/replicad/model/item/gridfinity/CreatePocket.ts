@@ -8,6 +8,7 @@ import { defaultCutoutParams } from "../contour/CutoutParams";
 import { pointInPolygon, textFootprintOf } from "../TextSurface";
 import Gridfinity, { organizerTopOf } from "./Gridfinity";
 import { placedTextsOf } from "../PlacedText";
+import { placedChildrenOf, toOrganizerFrame, worldChildrenOf } from "../GroupFrames";
 
 // "Create bonus pocket": the largest X/Y-aligned rectangular pocket that fits in an
 // organizer's free space, the wall thickness away from its walls and from
@@ -17,10 +18,24 @@ const STEP = 0.5;
 export const POCKET_CORNER_RADIUS = 2;
 export const MIN_POCKET_SIZE = 10;
 
+// Texts inside groups (on the group, or in a pocket in it), in the organizer's frame.
+const textsInGroupsOf = (organizer: Item & Gridfinity, skip?: string): Item[] =>
+  placedChildrenOf(organizer)
+    .filter((it) => it.group && it.item.id != skip)
+    .flatMap(({ world }) => {
+      if (world.type == ItemType.Text) return [world];
+      const inside = ((world as any).items ?? []) as Item[];
+      return inside.filter((it) => it.type == ItemType.Text).map((it) => toOrganizerFrame(it, world as any));
+    });
+
 // Each item's footprint at the organizer's top, in the organizer's frame.
-const footprintsOf = (organizer: Item & Gridfinity): Point[][] => [
-  ...placedTextsOf(organizer).map(({ world }) => textFootprintOf(world as any)),
-  ...(organizer.items ?? []).flatMap((child): Point[][] => {
+// `skip` leaves one pocket (and any text in it) out: the one being refitted.
+const footprintsOf = (organizer: Item & Gridfinity, skip?: string): Point[][] => [
+  ...textsInGroupsOf(organizer, skip).map((world) => textFootprintOf(world as any)),
+  ...placedTextsOf(organizer)
+    .filter(({ cutout }) => cutout?.id != skip || !skip)
+    .map(({ world }) => textFootprintOf(world as any)),
+  ...worldChildrenOf(organizer).filter((child) => child.id != skip).flatMap((child): Point[][] => {
     if (child.type == ItemType.Contour) {
       const outline = pocketOutlineOf(child as any);
       return outline.length >= 3 ? [outline] : [];
@@ -122,12 +137,15 @@ export type PocketPlan = {
   center: Point;
 };
 
-export const planPocket = (organizer: Item & Gridfinity): PocketPlan | undefined => {
+export const planPocket = (
+  organizer: Item & Gridfinity,
+  options: { skip?: string; chamfer?: number } = {}
+): PocketPlan | undefined => {
   const params = organizer.params;
   const wall = Math.max(0, params.wallThickness ?? 0);
-  const chamfer = defaultCutoutParams().chamfer;
+  const chamfer = options.chamfer ?? defaultCutoutParams().chamfer;
   const inside = insideBoundsOf(params);
-  const obstacles: Obstacle[] = footprintsOf(organizer)
+  const obstacles: Obstacle[] = footprintsOf(organizer, options.skip)
     .map((points) => (wall > 0 ? offsetPolygon(points, wall) : points))
     .filter((it) => it.length >= 3)
     .map((polygon) => ({ polygon, bounds: boundsOf(polygon) }));

@@ -23,9 +23,9 @@ type Props = {
   dictionary: Dictionary;
 };
 
-type Form = MeasuredTool & { name: string; thickness: number };
+type Form = MeasuredTool & { name: string; thickness: number; pocketDepth: number };
 
-const EMPTY: Form = { name: "", length: 100, width: 20, cornerRadius: 3, thickness: 25 };
+const EMPTY: Form = { name: "", length: 100, width: 20, cornerRadius: 3, thickness: 25, pocketDepth: NaN };
 
 const Field = ({
   id,
@@ -48,7 +48,7 @@ const Field = ({
       </span>
       <input
         id={id}
-        className="h-9 rounded-md border border-black/40 dark:border-white/40 bg-transparent px-2"
+        className="field-input h-9 min-h-9 px-2"
         type="number"
         min={0}
         step={length.step(0.5)}
@@ -83,6 +83,7 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
         ...context.measured,
         name: context.details?.name ?? "",
         thickness: context.details?.thickness ?? EMPTY.thickness,
+        pocketDepth: context.details?.pocketDepth ?? NaN,
       });
     });
   }, [getByID, searchParams]);
@@ -99,7 +100,7 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
   const leave = () => {
     const lastRoute = getHistory().pop();
     clearHistory();
-    router.push(lastRoute ?? "/contours");
+    router.push(lastRoute ?? "/tools");
   };
 
   const save = async () => {
@@ -129,6 +130,7 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
         height: sheet.height,
         orientation: Orientation.PORTRAIT,
         thickness: form.thickness,
+        pocketDepth: form.pocketDepth > 0 ? form.pocketDepth : undefined,
       },
       settings: record?.settings ?? settings,
       contours: [measuredOutlineOf(measured)],
@@ -171,7 +173,7 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
             <span className="text-sm font-semibold">Name</span>
             <input
               id="measured-name"
-              className="h-9 rounded-md border border-black/40 dark:border-white/40 bg-transparent px-2"
+              className="field-input h-9 min-h-9 px-2"
               value={form.name}
               placeholder="e.g. Torque wrench"
               onChange={(event) => set({ name: event.target.value })}
@@ -195,10 +197,17 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
             label="Tool height"
             value={form.thickness}
             onChange={(thickness) => set({ thickness })}
-            hint="How tall the tool stands lying down. The pocket starts this deep; set a shallower pocket in the project, or different depths for parts of it next."
+            hint="How tall the tool stands lying down: how tall it is drawn standing in its pocket."
+          ></Field>
+          <Field
+            id="measured-pocket-depth"
+            label="Pocket depth"
+            value={form.pocketDepth}
+            onChange={(pocketDepth) => set({ pocketDepth })}
+            hint="The ideal pocket depth, where the pocket starts (change it in the project, or set depths for parts of it next). Leave blank to start at the tool height."
           ></Field>
         </div>
-        <div className="md:w-1/2 flex items-center justify-center border border-black/30 dark:border-white/30 rounded-xl p-4 min-h-48">
+        <div className="md:w-1/2 flex items-center justify-center border border-black/30 rounded-xl p-4 min-h-48">
           {errors.length == 0 ? (
             <svg
               id="measured-preview"
@@ -213,8 +222,7 @@ const MeasuredToolForm = ({ dictionary }: Props) => {
                 width={w}
                 height={h}
                 rx={radius * previewScale}
-                fill="#cbd5e1"
-                stroke="currentColor"
+                style={{ fill: "var(--tool-fill)", stroke: "var(--view-edge)" }}
               ></rect>
               <text x={boxWidth / 2} y={h + 22} textAnchor="middle" fontSize={12} fill="currentColor">
                 {sizeLabel}

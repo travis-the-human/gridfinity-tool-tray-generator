@@ -19,6 +19,7 @@ import {
   shiftedCutout,
 } from "@/lib/replicad/model/item/contour/CutoutPlacement";
 import { useLengthUnit } from "@/lib/units/LengthUnit";
+import { organizerFrameOf, toContainerFrame, toOrganizerFrame, worldChildrenOf } from "@/lib/replicad/model/item/GroupFrames";
 
 type Props = {
   dictionary: Dictionary;
@@ -26,7 +27,7 @@ type Props = {
 };
 
 const smallButton =
-  "px-2 py-0.5 rounded border border-black/40 dark:border-white/40 text-sm hover:bg-black/10 dark:hover:bg-white/10";
+  "btn btn-small";
 
 const SIDES: { side: EdgeSide; label: string; title: string }[] = [
   { side: "left", label: "←", title: "Left (−X)" },
@@ -41,15 +42,17 @@ const CutoutPlacementActions = ({ item }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
   const { setCutoutPick } = useEditorContext();
   const units = useLengthUnit();
-  const parentId = forModelData(modelData).findParentId(item.id);
-  const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
-  const organizer = parent?.type == ItemType.Gridfinity ? (parent as Item & Gridfinity) : undefined;
+  const { findParentId, findById } = forModelData(modelData);
+  // A tool pocket in a group is worked on in the organizer's frame and put back.
+  const placed = organizerFrameOf(item.id, findParentId, (id) => findById(id));
+  const organizer = placed?.organizer;
   const wall = organizer?.params.wallThickness ?? 1.2;
   const [gap, setGap] = useState<number>(wall);
   useEffect(() => setGap((current) => Math.max(current, wall)), [wall]);
   if (!organizer) return null;
 
-  const siblings = (organizer.items ?? []).filter((it) => it.type == ItemType.Contour && it.id != item.id);
+  const frame = placed!.frame;
+  const siblings = worldChildrenOf(organizer).filter((it) => it.type == ItemType.Contour && it.id != item.id);
   const inset = edgeInsetOf(organizer.params);
   const insetText =
     inset > wall
@@ -57,9 +60,10 @@ const CutoutPlacementActions = ({ item }: Props) => {
       : `${units.toUnit(inset)} ${units.unit} in from the outside (the wall thickness)`;
 
   const alignToEdge = (side: EdgeSide) => {
-    const pocket = pocketBoundsOf(item);
+    const world = toOrganizerFrame(item, frame);
+    const pocket = pocketBoundsOf(world);
     if (!pocket) return;
-    const moved = shiftedCutout(item, edgeAlignShiftOf(pocket, insideBoundsOf(organizer.params), side));
+    const moved = toContainerFrame(shiftedCutout(world, edgeAlignShiftOf(pocket, insideBoundsOf(organizer.params), side)), frame);
     setModelData(forModelData(modelData).updateItem(moved), EditorHistoryType.OBJ_UPDATED, item.id);
   };
 
@@ -106,7 +110,7 @@ const CutoutPlacementActions = ({ item }: Props) => {
           <input
             id="offset-cutout-gap"
             type="number"
-            className="w-20 px-1 border rounded bg-white dark:bg-black"
+            className="field-input min-h-0 w-20 px-1"
             step={units.step(0.5)}
             min={units.toUnit(wall)}
             value={units.toUnit(gap)}

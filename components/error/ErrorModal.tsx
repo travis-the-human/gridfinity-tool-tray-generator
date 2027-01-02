@@ -23,7 +23,7 @@ const ErrorModal = ({ isOpen, onClose, errorMessage }: Props) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.5)]">
       <div className="popup w-full max-w-lg mx-auto p-6 relative">
         <button
           className="absolute top-2 right-2 text-muted"

@@ -185,7 +185,7 @@ const ExportDialog = () => {
                     type="number"
                     min={50}
                     max={1000}
-                    className="w-20 px-1 border rounded bg-white dark:bg-black"
+                    className="field-input min-h-0 w-20 px-1"
                     value={plateSize.width}
                     onChange={(e) => {
                       const width = Number.parseFloat(e.target.value);
@@ -198,7 +198,7 @@ const ExportDialog = () => {
                     type="number"
                     min={50}
                     max={1000}
-                    className="w-20 px-1 border rounded bg-white dark:bg-black"
+                    className="field-input min-h-0 w-20 px-1"
                     value={plateSize.depth}
                     onChange={(e) => {
                       const depth = Number.parseFloat(e.target.value);
@@ -236,7 +236,7 @@ const ExportDialog = () => {
         <div className="flex flex-row gap-2 justify-end">
           <button
             type="button"
-            className="px-4 py-2 rounded-md border-2 border-black dark:border-white font-semibold"
+            className="btn"
             onClick={close}
             disabled={busy}
           >
@@ -245,7 +245,7 @@ const ExportDialog = () => {
           <button
             id="export-run"
             type="button"
-            className="px-4 py-2 rounded-md bg-black text-white dark:bg-white dark:text-black font-semibold disabled:opacity-50"
+            className="btn btn-primary"
             onClick={runExport}
             disabled={busy || partCount == 0}
           >

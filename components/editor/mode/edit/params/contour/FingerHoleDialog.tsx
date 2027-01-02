@@ -20,6 +20,7 @@ import { forModelData } from "@/lib/replicad/model/ForModelData";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 import { queryContourList } from "@/lib/data/contour/ContourPoints";
 import { offsetPolygon } from "@/lib/replicad/draw/PolygonOffset";
+import { organizerFrameOf, toOrganizerFrame, worldChildrenOf } from "@/lib/replicad/model/item/GroupFrames";
 
 type Props = {
   itemId: string;
@@ -74,10 +75,10 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
   const { modelData, setModelData } = useModelDataContext();
   const query = forModelData(modelData);
   const item = query.findById(itemId) as Cutout | undefined;
-  const parentId = query.findParentId(itemId);
-  const parent = parentId ? (query.findById(parentId) as Item | undefined) : undefined;
-  const organizer =
-    parent?.type == ItemType.Gridfinity ? (parent as Organizer) : undefined;
+  // A tool pocket in a group is drawn where it sits in the organizer.
+  const placed = organizerFrameOf(itemId, query.findParentId, (id) => query.findById(id));
+  const organizer = placed?.organizer as Organizer | undefined;
+  const world = item && placed ? toOrganizerFrame(item, placed.frame) : item;
   const svgRef = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<Point>();
 
@@ -92,7 +93,7 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
     : 100;
 
   const outlines = useMemo(() => {
-    const children = (organizer?.items ?? [item]).filter(
+    const children = (organizer ? worldChildrenOf(organizer) : [item]).filter(
       (it): it is Cutout => !!it && it.type == ItemType.Contour
     );
     return children.map((child) => ({
@@ -123,7 +124,7 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
   const onClick = (event: React.MouseEvent) => {
     const p = pointerOf(event);
     if (!p || !insideBin(p)) return;
-    const local = toLocal(item, p);
+    const local = toLocal(world!, p);
     const round = (v: number) => Math.round(v * 10) / 10;
     update({ fingerHoles: [...holes.positions, { x: round(local.x), y: round(local.y) }] });
   };
@@ -153,7 +154,7 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
         <svg
           ref={svgRef}
           id="finger-hole-view"
-          className="w-full max-h-[55vh] border border-black/20 dark:border-white/30 rounded-md bg-white dark:bg-black cursor-crosshair"
+          className="w-full max-h-[55vh] border border-black/20 rounded-md bg-white cursor-crosshair"
           viewBox={`${-binWidth / 2 - margin} ${-binLength / 2 - margin} ${binWidth + 2 * margin} ${binLength + 2 * margin}`}
           onClick={onClick}
           onMouseMove={(event) => setHover(pointerOf(event))}
@@ -165,21 +166,19 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
             width={binWidth}
             height={binLength}
             rx={4}
-            fill="#f1f1ef"
-            stroke="#444"
+            style={{ fill: "var(--view-floor)", stroke: "var(--view-edge)" }}
             strokeWidth={0.6}
           />
           {outlines.map((it) => (
             <path
               key={it.id}
               d={it.path}
-              fill={it.id == item.id ? "#c9d7e3" : "#e3e3e0"}
-              stroke={it.id == item.id ? "#1d4f7a" : "#999"}
+              style={it.id == item.id ? { fill: "var(--tool-fill)", stroke: "var(--view-selected)" } : { fill: "var(--part-top)", stroke: "var(--view-edge)" }}
               strokeWidth={it.id == item.id ? 0.6 : 0.4}
             />
           ))}
           {holes.positions.map((p, i) => {
-            const c = toOrganizer(item, p);
+            const c = toOrganizer(world!, p);
             return (
               <circle
                 key={i}
@@ -187,14 +186,12 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
                 cx={c.x}
                 cy={-c.y}
                 r={r}
-                fill="rgba(217,72,15,0.25)"
-                stroke="#d9480f"
                 strokeWidth={0.6}
                 onClick={(event) => {
                   event.stopPropagation();
                   removeHole(i);
                 }}
-                style={{ cursor: "pointer" }}
+                style={{ cursor: "pointer", fill: "color-mix(in srgb, var(--warning) 25%, transparent)", stroke: "var(--warning)" }}
               />
             );
           })}
@@ -204,7 +201,7 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
               cy={-hover.y}
               r={r}
               fill="none"
-              stroke="#d9480f"
+              style={{ stroke: "var(--warning)" }}
               strokeWidth={0.4}
               strokeDasharray="1.5 1"
               pointerEvents="none"
@@ -216,7 +213,7 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
             Hole diameter (mm)
             <input
               id="hole-diameter"
-              className="border rounded px-2 py-1 w-32 bg-white dark:bg-black"
+              className="field-input min-h-0 px-2 py-1 w-32"
               type="number"
               min={2}
               max={200}
@@ -232,7 +229,7 @@ const FingerHoleDialog = ({ itemId, onClose }: Props) => {
             Depth below the pocket floor (mm)
             <input
               id="hole-depth"
-              className="border rounded px-2 py-1 w-32 bg-white dark:bg-black"
+              className="field-input min-h-0 px-2 py-1 w-32"
               type="number"
               min={0}
               max={200}

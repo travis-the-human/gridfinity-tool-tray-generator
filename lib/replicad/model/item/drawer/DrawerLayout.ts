@@ -5,6 +5,7 @@ import Drawer, { DrawerParams } from "./Drawer";
 import Gridfinity, { convertGridfinityHeightUnits, organizerTopOf, organizerTotalHeightOf } from "../gridfinity/Gridfinity";
 import GridfinityParams from "../gridfinity/GridfinityParams";
 import Point from "@/lib/data/Point";
+import { worldChildrenOf } from "../GroupFrames";
 
 type Organizer = Item & Gridfinity;
 
@@ -240,7 +241,7 @@ export const organizerIssuesOf = (drawer: Drawer): OrganizerIssue[] => {
     // Tools standing up out of their pockets must stay under the drawer's top
     // (the feet stand 5 mm below the organizer's body).
     if (organizer.params.keepFull) {
-      (organizer.items ?? [])
+      worldChildrenOf(organizer)
         .filter((it) => it.type == ItemType.Contour)
         .forEach((cutout) => {
           const toolHeight = (cutout as any).toolHeight as number | undefined;

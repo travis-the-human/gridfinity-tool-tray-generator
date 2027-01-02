@@ -32,9 +32,7 @@ import AddGroup from "./add/AddGroup";
 import AddText from "./add/AddText";
 import { holdsText } from "@/lib/replicad/model/Children";
 import SplitGridfinityBox from "./gridfinity/SplitGridfinityBox";
-import CreatePocket from "./CreatePocket";
 import CenterInPocket from "./CenterInPocket";
-import { isHollowOrganizer } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
 import EditContour from "./contour/EditContour";
 import SplitContour from "./contour/SplitContour";
 import CreateContourShell from "./contour/CreateContourShell";
@@ -239,7 +237,6 @@ const OrganizerActions = ({ dictionary, organizer }: Props & { organizer: Item &
         <AddText dictionary={dictionary} selectedItem={organizer}></AddText>
         <AddPrimitive dictionary={dictionary} selectedItem={organizer}></AddPrimitive>
         <AddGroup dictionary={dictionary} selectedItem={organizer}></AddGroup>
-        {!isHollowOrganizer(organizer) && <CreatePocket dictionary={dictionary} organizer={organizer}></CreatePocket>}
       </ActionGroup>
       <ActionGroup dictionary={dictionary} name="Colour">
         <ColorSwatches

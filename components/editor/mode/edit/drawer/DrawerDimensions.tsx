@@ -22,7 +22,7 @@ const linesGeometry = (segments: number[][]) => {
 const format = (mm: number) => (Number.isInteger(mm) ? `${mm}` : mm.toFixed(1));
 
 const labelClass =
-  "drawer-dimension px-1.5 py-0.5 rounded bg-white/90 dark:bg-black/80 text-xs whitespace-nowrap";
+  "drawer-dimension px-1.5 py-0.5 rounded bg-white/90 text-xs whitespace-nowrap";
 
 // Dimension lines along the front and left edges with the cell counts, and
 // the grid size and height beside the drawer.

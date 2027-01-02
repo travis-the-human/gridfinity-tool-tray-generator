@@ -43,7 +43,7 @@ const ContourPointPreview = ({ context, contourIndex }: Props) => {
     <>
       <div className={`${widthClass} h-32 mx-auto p-2`}>
         <div
-          className="w-full h-full flex items-center justify-center text-black dark:text-white scale-y-[-1]"
+          className="w-full h-full flex items-center justify-center text-black scale-y-[-1]"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       </div>

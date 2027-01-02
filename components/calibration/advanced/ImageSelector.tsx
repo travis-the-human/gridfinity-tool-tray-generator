@@ -50,7 +50,7 @@ export const ImageSelector = ({
         <ArrowLeftIcon className="size-6 m-2"></ArrowLeftIcon>
       </IconButton>
       <select
-        className="flex-grow text-center border rounded-md bg-white dark:bg-black border-black dark:border-white px-2 py-1 text-sm font-semibold"
+        className="field-input flex-grow text-center font-semibold"
         id={name}
         name={name}
         onChange={(event) => handleOnChange(event)}

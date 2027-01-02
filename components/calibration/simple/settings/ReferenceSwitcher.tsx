@@ -125,7 +125,7 @@ const ReferenceSwitcher = ({ dictionary, settings, onSettingsChange }: Props) =>
   };
 
   return (
-    <div id="reference-switcher" className="mb-3 p-2 rounded-md border border-black/20 dark:border-white/30 text-sm">
+    <div id="reference-switcher" className="mb-3 p-2 rounded-md border border-black/20 text-sm">
       <div className="font-semibold">Reference</div>
       <div id="reference-description" className="mb-2">{description}</div>
       <div className="flex flex-row flex-wrap gap-2">

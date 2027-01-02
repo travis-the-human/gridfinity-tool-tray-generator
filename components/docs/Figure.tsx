@@ -18,7 +18,7 @@ const Figure = ({ src, alt, caption, small }: Props) => (
         src={withBasePath(src)}
         alt={alt}
         loading="lazy"
-        className="w-full h-auto rounded-md border border-black/20 dark:border-white/30"
+        className="w-full h-auto rounded-md border border-black/20"
       />
     </a>
     {caption && <figcaption className="text-sm opacity-70 mt-1 text-center">{caption}</figcaption>}

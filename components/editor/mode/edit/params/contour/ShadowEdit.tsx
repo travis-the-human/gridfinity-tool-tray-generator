@@ -22,6 +22,7 @@ import Gridfinity, {
   depthLimitTextOf,
   maxCutoutDepthOf,
 } from "@/lib/replicad/model/item/gridfinity/Gridfinity";
+import { organizerFrameOf, toOrganizerFrame } from "@/lib/replicad/model/item/GroupFrames";
 
 type Props = {
   dictionary: Dictionary;
@@ -47,15 +48,15 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
   const [holesOpen, setHolesOpen] = useState(false);
   // The organizer floor never gets thinner than its wall thickness: deeper
   // pockets and finger holes are cut short (see ModelProcessor).
-  const parentId = forModelData(modelData).findParentId(item.id);
-  const parent = parentId ? forModelData(modelData).findById(parentId) : undefined;
-  const organizer = parent?.type == ItemType.Gridfinity ? (parent as Item & Gridfinity) : undefined;
+  const { findParentId, findById } = forModelData(modelData);
+  const placed = organizerFrameOf(item.id, findParentId, (id) => findById(id));
+  const organizer = placed?.organizer;
   const maxDepth = organizer ? maxCutoutDepthOf(organizer) : undefined;
   const depthLimited = isPocket && maxDepth != undefined && item.height > maxDepth + 1e-6;
   const holes = cutout ? fingerHoleSettingsOf(cutout) : undefined;
   // How far the tool stands above the organizer top, and whether it clears
   // the drawer's top.
-  const standOut = organizer ? toolStandOutOf(organizer, item) : undefined;
+  const standOut = placed ? toolStandOutOf(placed.organizer, toOrganizerFrame(item, placed.frame)) : undefined;
   const drawerId = organizer ? forModelData(modelData).findParentId(organizer.id) : undefined;
   const drawer = drawerId ? forModelData(modelData).findById(drawerId) : undefined;
   const toolIssue =

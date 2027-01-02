@@ -81,7 +81,7 @@ const CalibrationComponent = ({ dictionary }: Props) => {
           return;
         }
         const lastRoute = getHistory().pop();
-        if (!lastRoute || lastRoute == "/details") {
+        if (!lastRoute || lastRoute == "/from-image") {
           router.push("/");
         } else {
           router.push(lastRoute);

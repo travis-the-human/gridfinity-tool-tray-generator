@@ -9,7 +9,7 @@ const GitHubLink = ({}: Props) => {
   return (
     <a href="https://github.com/travis-the-human/gridfinity-tool-tray-generator" className="max-h-8">
       <ExportedImage
-        className="object-contain relative dark:invert"
+        className="object-contain relative"
         src={githubLogo}
         basePath={BASE_PATH}
         alt={"GitHub Logo"}

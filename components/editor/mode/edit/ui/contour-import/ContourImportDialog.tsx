@@ -23,6 +23,7 @@ import {
 } from "@/lib/replicad/model/item/contour/CutoutFit";
 import { defaultCutoutParams } from "@/lib/replicad/model/item/contour/CutoutParams";
 import { alignedPointsOf } from "@/lib/replicad/model/item/contour/AutoAlign";
+import { startingDepthOf } from "@/lib/Details";
 
 type Props = {
   dictionary: Dictionary;
@@ -79,12 +80,12 @@ const ContourImportDialog = ({
     };
   }, [detailsContext, contourIndex, organizer]);
 
-  // The tool thickness recorded with the outline is the default depth.
+  // The tool's ideal pocket depth (else its height) is the default depth.
   useEffect(() => {
     const saved = detailsContext?.zones?.depths;
-    const thickness = detailsContext?.details.thickness;
+    const starting = startingDepthOf(detailsContext?.details);
     if (saved && saved.length > 0) setShadowHeight(Math.max(...saved));
-    else if (thickness && thickness > 0) setShadowHeight(thickness);
+    else if (starting) setShadowHeight(starting);
   }, [detailsContext]);
   const savedDepths = detailsContext?.zones?.depths;
 
@@ -130,7 +131,7 @@ const ContourImportDialog = ({
           <div id="cutout-size-info" className="text-sm my-2 p-2 rounded-md bg-gray/20">
             <p>
               Outline <b>{fitInfo.size.width.toFixed(1)} × {fitInfo.size.length.toFixed(1)} mm</b>
-              {fitInfo.thickness ? `, ${fitInfo.thickness} mm thick` : ""}.
+              {fitInfo.thickness ? `, ${fitInfo.thickness} mm tall` : ""}.
             </p>
             <p className="opacity-80">
               Needs at least {fitInfo.needed.x} × {fitInfo.needed.y} cells

@@ -107,8 +107,10 @@ type Form = {
   pointsKind: PointsKind;
   // Sheet size for paper corners: a PaperSize key or "custom".
   sheet: string;
-  // Tool thickness in mm (0 = not given).
+  // Tool height in mm (0 = not given).
   thickness: number;
+  // Ideal pocket depth in mm (0 = not given: the pocket starts at the tool height).
+  pocketDepth: number;
 };
 
 const sheetOf = (width: number, height: number) => {
@@ -174,6 +176,7 @@ const initialFormDataOf = (context: Context): Form => {
       previousSettings?.pointsKind == PointsKind.GRID ? PointsKind.GRID : PointsKind.PAPER,
     sheet: sheetOf(paperSettings.width, paperSettings.height),
     thickness: context?.details?.thickness ?? 0,
+    pocketDepth: context?.details?.pocketDepth ?? 0,
   };
 };
 
@@ -486,6 +489,7 @@ const DetailsForm = ({ dictionary }: Props) => {
         height,
         orientation: settings.extractPaper.paperSettings.orientation,
         thickness: formData.thickness > 0 ? formData.thickness : undefined,
+        pocketDepth: formData.pocketDepth > 0 ? formData.pocketDepth : undefined,
       },
       settings: settings,
       addDate: new Date(),
@@ -498,8 +502,8 @@ const DetailsForm = ({ dictionary }: Props) => {
     add(newContext).then(
       (dbId) => {
         setDetailsContext({ ...newContext, id: dbId });
-        addHistory("/details");
-        router.push("/calibration" + "?" + idQuery(dbId.toString()));
+        addHistory("/from-image");
+        router.push("/tool-details" + "?" + idQuery(dbId.toString()));
       },
       (error) => {
         showError(error);
@@ -551,6 +555,16 @@ const DetailsForm = ({ dictionary }: Props) => {
         ></NumberField>
         <UnitToggle className="mb-1"></UnitToggle>
       </div>
+      <NumberField
+        value={formData.pocketDepth > 0 ? length.toUnit(formData.pocketDepth) : ""}
+        onChange={(event) => {
+          const value = length.fromUnit(Number.parseFloat(event.target.value));
+          setFormData((current) => ({ ...current, pocketDepth: Number.isFinite(value) && value > 0 ? value : 0 }));
+        }}
+        label={dictionary.details.pocketDepth.replace("mm", length.unit)}
+        name={"pocketDepth"}
+        numberRange={{ min: 0, max: 500, step: length.step(0.1) }}
+      ></NumberField>
 
       <SelectField
         className="w-full"
@@ -650,7 +664,7 @@ const DetailsForm = ({ dictionary }: Props) => {
             <button
               id="detect-grid"
               type="button"
-              className="px-3 py-0.5 text-sm rounded-md border border-black dark:border-white whitespace-nowrap"
+              className="btn btn-small"
               onClick={runGridDetection}
               disabled={gridDetection.status == "running" || !imageBlob}
             >

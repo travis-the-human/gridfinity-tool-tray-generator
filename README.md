@@ -22,6 +22,8 @@ This fork was developed with [Claude](https://claude.ai) (Anthropic), which wrot
 
 The site's colours, fonts and sizes are named values in [`app/theme.css`](app/theme.css). Replace that file (keeping the same value names) to apply a different design; the structure that uses the values is in `app/globals.css`. Organizer and baseplate filament colours are chosen in the app, not in the theme.
 
+A self-hosted copy can also be themed without changing the build: have the web server add `<link rel="stylesheet" href="/shared/theme.css">` to each page and serve a file there that sets the same names inside `html .app { … }` (anything left out keeps the built-in value). The app's offline mode always fetches files under `/shared/` from the server first, so an edit shows on the next page load.
+
 ## License
 
 AGPL-3.0, like the original. See [LICENSE](LICENSE).

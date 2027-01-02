@@ -7,7 +7,8 @@ import PrimitiveType from "./item/PrimitiveType";
 import { textStyleOf } from "./item/TextItem";
 import { textSurfaceOf } from "./item/TextSurface";
 import { isFlatItem } from "./FlatItems";
-import { fromCutoutFrame, settledTexts } from "./item/PlacedText";
+import { settledTexts } from "./item/PlacedText";
+import { Frame, IDENTITY_FRAME, composeFrames, toOrganizerFrame } from "./item/GroupFrames";
 
 // Rules the editor keeps true after every change:
 // - nothing is added to an organizer by a cut/union switch (removed in fork
@@ -16,7 +17,7 @@ import { fromCutoutFrame, settledTexts } from "./item/PlacedText";
 //   turned only about Z; tool cutouts and box/cylinder shapes turn only about Z.
 // Box and cylinder shapes in an organizer open on its top face: their top
 // stays there and Height sets the depth, never below the floor limit.
-const pocketOnTop = (item: Item, organizer: Item & Gridfinity): Item => {
+const pocketOnTop = (item: Item, organizer: Item & Gridfinity, frameZ = 0): Item => {
   if (item.type != ItemType.Primitive) return item;
   const params = (item as any).params;
   if (params?.type != PrimitiveType.BOX && params?.type != PrimitiveType.CYLINDER) return item;
@@ -25,16 +26,18 @@ const pocketOnTop = (item: Item, organizer: Item & Gridfinity): Item => {
   const floor = Math.max(0, organizer.params.wallThickness ?? 0);
   const height = Math.max(0.1, Math.min(params.height, top - floor));
   const translation = item.translation ?? { x: 0, y: 0, z: 0 };
-  const z = top - height;
+  const z = top - height - frameZ;
   if (height == params.height && Math.abs(translation.z - z) < 1e-9) return item;
   return { ...item, params: { ...params, height }, translation: { ...translation, z } } as Item;
 };
 
+// `frame` places the current container (the organizer itself, a group in it,
+// or a pocket) in the organizer's frame; `inPocket` is true inside a pocket.
 const normalizeChildren = (
   items: Item[],
   organizer?: Item & Gridfinity,
-  parentIsOrganizer = false,
-  cutout?: Item
+  frame: Frame = IDENTITY_FRAME,
+  inPocket = false
 ): Item[] => {
   let changed = false;
   const result = items.map((item) => {
@@ -43,11 +46,11 @@ const normalizeChildren = (
       const style = textStyleOf(item as any);
       const translation = item.translation ?? { x: 0, y: 0, z: 0 };
       const rotation = item.rotation ?? { x: 0, y: 0, z: 0 };
-      // On the organizer's top, or on the floor of the cutout under its centre
-      // (text inside a tool cutout is placed in the cutout's frame).
-      const world = cutout ? { ...item, ...fromCutoutFrame(item, cutout) } : item;
+      // On the organizer's top, or on the floor of the pocket under its centre
+      // (text in a pocket or a group is placed in that container's frame).
+      const world = toOrganizerFrame(item, frame);
       const surface = organizer ? textSurfaceOf(organizer, world as any).z : translation.z;
-      const top = cutout ? surface - (cutout.translation?.z ?? 0) : surface;
+      const top = surface - frame.translation.z;
       if (
         (item as any).style != style ||
         item.booleanOperation != BooleanOperation.CUT ||
@@ -71,7 +74,7 @@ const normalizeChildren = (
       if (organizer && isFlatItem(next) && rotation && (rotation.x != 0 || rotation.y != 0)) {
         next = { ...next, rotation: { ...rotation, x: 0, y: 0 } };
       }
-      if (organizer && parentIsOrganizer) next = pocketOnTop(next, organizer);
+      if (organizer && !inPocket) next = pocketOnTop(next, organizer, frame.translation.z);
     }
     // Text belongs to the pocket under its centre (shown under it in the tree).
     if (next.type == ItemType.Gridfinity) {
@@ -80,11 +83,13 @@ const normalizeChildren = (
     }
     if ("items" in next && Array.isArray((next as any).items)) {
       const children = (next as any).items as Item[];
+      const isOrganizer = next.type == ItemType.Gridfinity;
+      const isPocket = (next.type as ItemType) == ItemType.Contour || (next.type as ItemType) == ItemType.Primitive;
       const nested = normalizeChildren(
         children,
-        next.type == ItemType.Gridfinity ? (next as Item & Gridfinity) : organizer,
-        next.type == ItemType.Gridfinity,
-        (next.type as ItemType) == ItemType.Contour || (next.type as ItemType) == ItemType.Primitive ? next : undefined
+        isOrganizer ? (next as Item & Gridfinity) : organizer,
+        isOrganizer || !organizer ? IDENTITY_FRAME : composeFrames(frame, next),
+        isPocket
       );
       if (nested != children) next = { ...next, items: nested } as Item;
     }

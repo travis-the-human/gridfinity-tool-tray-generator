@@ -121,7 +121,7 @@ const ItemName = ({ dictionary, item, onChanged }: Props) => {
           id={id}
           className={
             "flex-grow content-center cursor-pointer hover:bg-gray " +
-            (item.id == selectedId ? "dark:text-black " : "")
+            (item.id == selectedId ? " " : "")
           }
           onClick={handleEditClick}
         >

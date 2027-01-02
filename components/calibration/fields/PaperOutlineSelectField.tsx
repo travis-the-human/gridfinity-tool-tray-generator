@@ -45,8 +45,7 @@ const PaperOutlineSelectField = ({
       )}
       <div className="ml-auto mr-4">
         <input
-          className={`border rounded-md bg-white dark:bg-black border-black dark:border-white 
-          p-1.5 pl-6 w-20 `}
+          className="field-input w-20 pl-6"
           id={name}
           type="number"
           value={value}
