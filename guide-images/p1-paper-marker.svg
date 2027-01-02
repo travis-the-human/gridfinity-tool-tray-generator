@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" font-family="sans-serif">
+<rect width="480" height="360" rx="16" fill="#e8d5b5"/>
+<path d="M0,15 C144.0,7 288.0,25 480,11" stroke="#d6bf98" stroke-width="2" fill="none"/>
+<path d="M0,65 C144.0,57 288.0,75 480,61" stroke="#d6bf98" stroke-width="2" fill="none"/>
+<path d="M0,100 C144.0,92 288.0,110 480,96" stroke="#d6bf98" stroke-width="2" fill="none"/>
+<path d="M0,141 C144.0,133 288.0,151 480,137" stroke="#d6bf98" stroke-width="2" fill="none"/>
+<path d="M0,176 C144.0,168 288.0,186 480,172" stroke="#d6bf98" stroke-width="2" fill="none"/>
+<path d="M0,215 C144.0,207 288.0,225 480,211" stroke="#d6bf98" stroke-width="2" fill="none"/>
+<path d="M0,255 C144.0,247 288.0,265 480,251" stroke="#d6bf98" stroke-width="2" fill="none"/>
+<path d="M0,294 C144.0,286 288.0,304 480,290" stroke="#d6bf98" stroke-width="2" fill="none"/>
+<path d="M0,340 C144.0,332 288.0,350 480,336" stroke="#d6bf98" stroke-width="2" fill="none"/>
+<rect x="114" y="27" width="241.80800000000002" height="312.928" fill="#00000022"/>
+<rect x="110" y="22" width="241.80800000000002" height="312.928" fill="#ffffff" stroke="#cbd5e1"/>
+<g transform="translate(390,250) rotate(-25)"><rect x="-6" y="-70" width="12" height="62" rx="3" fill="#111827"/><rect x="-6" y="-70" width="12" height="14" rx="3" fill="#1d4ed8"/><path d="M-6,-8 L6,-8 L2,0 L-2,0 Z" fill="#1d4ed8"/></g><text x="345" y="300" font-size="14" fill="#1f2937" text-anchor="start">marker</text>
+</svg>
