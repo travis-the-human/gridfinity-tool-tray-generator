@@ -1,6 +1,7 @@
 "use client";
 
 import { Dictionary } from "@/app/dictionaries";
+import FieldNote from "@/components/fields/FieldNote";
 import React, { ChangeEvent } from "react";
 import EditField from "../../EditField";
 import Item from "@/lib/replicad/model/Item";
@@ -55,10 +56,25 @@ const TextItemEdit = ({ item, onItemChange }: Props) => {
     onItemChange({ ...item, style: next, color } as Item);
   };
 
+  const depthCut =
+    !!surface?.onFloor && style != TextStyle.RAISED && item.height > surface.z - floor + 1e-6;
+  const raisedAbove = !!surface?.onFloor && style == TextStyle.RAISED && surface.z + item.height > top + 1e-6;
+
   return (
     <>
       <div className="span-all flex flex-col gap-1" id="text-style">
-        <span className="text-sm">Style</span>
+        <span className="text-sm field-label-row">
+          Style
+          <span className="field-notes">
+            <FieldNote>
+              {STYLES.map((it) => (
+                <p key={it.style}>
+                  <b>{it.label}</b>: {it.hint.toLowerCase()}.
+                </p>
+              ))}
+            </FieldNote>
+          </span>
+        </span>
         <div className="flex flex-row gap-1 flex-wrap">
           {STYLES.map((it) => (
             <button
@@ -108,6 +124,22 @@ const TextItemEdit = ({ item, onItemChange }: Props) => {
         label={style == TextStyle.RAISED ? "Height (mm)" : "Depth (mm)"}
         name={"height"}
         numberRange={{ min: 0.1, max: 20, step: 0.1 }}
+        state={depthCut || raisedAbove ? "warning" : undefined}
+        notes={
+          <>
+            {depthCut && (
+              <FieldNote kind="warning" id="text-depth-note" title="Cut shallower">
+                Only {(surface!.z - floor).toFixed(1)} mm of floor is above the floor limit here, so the text is cut
+                that deep instead of {item.height} mm.
+              </FieldNote>
+            )}
+            {raisedAbove && (
+              <FieldNote kind="warning" id="text-height-note" title="Sticks up">
+                This raised text sticks up above the organizer&apos;s top.
+              </FieldNote>
+            )}
+          </>
+        }
       ></EditField>
       {style != TextStyle.CUT && (
         <div className="span-all">
@@ -117,15 +149,32 @@ const TextItemEdit = ({ item, onItemChange }: Props) => {
             value={item.color ?? (style == TextStyle.EMBEDDED ? contrastingColorOf(organizerColor) : organizerColor)}
             exclude={style == TextStyle.EMBEDDED ? [organizerColor] : []}
             onChange={(color) => onItemChange({ ...item, color } as Item)}
+            notes={
+              <FieldNote>
+                {style == TextStyle.EMBEDDED
+                  ? "Exported as a separate body that sits in a pocket of the same shape, for a second filament."
+                  : "Same colour as the organizer prints as one piece; another colour exports as a separate body."}
+              </FieldNote>
+            }
           ></ColorSwatches>
-          <p className="text-xs opacity-70 mt-1">
-            {style == TextStyle.EMBEDDED
-              ? "Exported as a separate body that sits in a pocket of the same shape, for a second filament."
-              : "Same colour as the organizer prints as one piece; another colour exports as a separate body."}
-          </p>
         </div>
       )}
-      <div className="span-all flex flex-row gap-2">
+      <>
+        <h4 className="span-all mt-1 opacity-70 field-label-row">
+          Position in the organizer
+          <span className="field-notes">
+            <FieldNote id="text-surface-note">
+              Text lies flat on the organizer&apos;s top face, or on the floor of a tool cutout when its middle is over
+              one. {surface?.onFloor ? "It is on a tool pocket's floor now." : ""}
+            </FieldNote>
+            {surface?.spans && (
+              <FieldNote kind="warning" id="text-spans-warning" title="Over two heights">
+                Part of this text is over a different height (a pocket edge or another depth zone), so it will be cut
+                off or hang over a step. Move it fully onto one surface.
+              </FieldNote>
+            )}
+          </span>
+        </h4>
         <EditField
           value={translation.x}
           onChange={(event) => {
@@ -156,30 +205,7 @@ const TextItemEdit = ({ item, onItemChange }: Props) => {
           name={"rotationZ"}
           numberRange={{ min: -360, max: 360, step: 1 }}
         ></EditField>
-      </div>
-      <p id="text-surface-note" className="span-all text-xs opacity-70">
-        Text lies flat on the organizer&apos;s top face, or on the floor of a tool
-        cutout when its middle is over one.{" "}
-        {surface?.onFloor ? "It is on a tool pocket's floor now." : ""}
-      </p>
-      {surface?.spans && (
-        <p id="text-spans-warning" className="span-all text-xs text-warning">
-          Part of this text is over a different height (a pocket edge or another
-          depth zone), so it will be cut off or hang over a step. Move it fully
-          onto one surface.
-        </p>
-      )}
-      {surface?.onFloor && style != TextStyle.RAISED && item.height > surface.z - floor + 1e-6 && (
-        <p id="text-depth-note" className="span-all text-xs text-warning">
-          Only {(surface.z - floor).toFixed(1)} mm of floor is above the floor limit here, so
-          the text is cut that deep instead of {item.height} mm.
-        </p>
-      )}
-      {surface?.onFloor && style == TextStyle.RAISED && surface.z + item.height > top + 1e-6 && (
-        <p id="text-height-note" className="span-all text-xs text-warning">
-          This raised text sticks up above the organizer&apos;s top.
-        </p>
-      )}
+      </>
     </>
   );
 };

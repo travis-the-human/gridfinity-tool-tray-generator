@@ -4,6 +4,14 @@
 
 # Changelog
 
+## 0.22.0 - Beta (2027.01.02)
+
+- **Cleaner properties panels**: notes and warnings are no longer written out under the fields. An **ⓘ** after a field's name (or the panel title) shows its explanation on hover and stays open when clicked; an amber **warning** triangle (something was adjusted, such as a pocket depth limited by the floor) or a red **error** mark (something won't work until fixed, such as a tool taller than the drawer) opens its explanation when clicked. The field's border turns amber or red too. The hover tips that fields already had are now ⓘ icons.
+- **Lined-up fields**: every field starts on the same line. Z (tool pockets, bonus pockets, groups) lines up with X and Y, with its align button beside it; Text's X / Y / Rotation and Split's Bed X / Bed Y / Margin are one per row (they were squashed into one); Split's Auto split for bed and Clear are full width, one above the other; Fit largest free rectangle sits in the field column; Remove all finger pockets is under Place / edit.
+- **Organizer height** no longer shows "= N units"; a warning appears only when the height isn't a multiple of 7 mm.
+- **Fit largest free rectangle** now keeps the wall thickness from finger pockets too (as well as tool pockets, other bonus pockets and text).
+- **Fixed**: dragging a bonus pocket's (or tool pocket's or text's) move arrows over its organizer also dragged the organizer.
+
 ## 0.21.0 - Beta (2027.01.01)
 
 - **New page addresses**: Tools is now `/tools`, adding a tool from a photo `/from-image`, its calibration `/tool-details`, and the project editor `/project`. The old addresses (and the unused `/models` list) send you on to the new ones, so bookmarks keep working.

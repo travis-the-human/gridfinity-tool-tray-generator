@@ -48,6 +48,18 @@ const clamp = (value: number, min: number, max: number) =>
 // An organizer that can be dragged across the drawer with the mouse. It
 // snaps to whole grid cells; a spot that is taken or off the drawer shows
 // red and the organizer springs back when released there.
+// True when any part of a move handle (PivotControls, tagged with the item's
+// id in `TransformControls`) is among the objects under the pointer.
+const handleUnderPointer = (event: ThreeEvent<PointerEvent>) =>
+  event.intersections.some((hit) => {
+    let object: any = hit.object;
+    while (object) {
+      if (object.userData?.itemId) return true;
+      object = object.parent;
+    }
+    return false;
+  });
+
 const DraggableOrganizer = ({ drawer, organizer, children }: Props) => {
   const theme = useThemeColors();
   const { modelData, setModelData } = useModelDataContext();
@@ -75,6 +87,9 @@ const DraggableOrganizer = ({ drawer, organizer, children }: Props) => {
 
   const onPointerDown = (event: ThreeEvent<PointerEvent>) => {
     if (splitPicking || event.button != 0) return;
+    // A move handle under the pointer (drawn on top, even where it is behind
+    // the bin) takes the press instead.
+    if (handleUnderPointer(event)) return;
     // Only the bin itself is a handle; its cutouts keep their own gizmo.
     if (event.object.userData?.id != organizer.id) return;
     const start = floorPointOf(event);
@@ -168,7 +183,7 @@ const DraggableOrganizer = ({ drawer, organizer, children }: Props) => {
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onPointerOver={(event) => {
-          if (!splitPicking && event.object.userData?.id == organizer.id) {
+          if (!splitPicking && event.object.userData?.id == organizer.id && !handleUnderPointer(event)) {
             gl.domElement.style.cursor = drag ? "grabbing" : "grab";
           }
         }}

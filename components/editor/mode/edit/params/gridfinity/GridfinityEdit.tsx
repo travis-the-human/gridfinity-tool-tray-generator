@@ -1,6 +1,7 @@
 "use client";
 
 import ColorSwatches from "@/components/fields/ColorSwatches";
+import FieldNote, { PanelNotes } from "@/components/fields/FieldNote";
 import { DEFAULT_PART_COLOR } from "@/lib/data/FilamentColors";
 
 import { Dictionary } from "@/app/dictionaries";
@@ -179,11 +180,8 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
   };
 
   const mmOf = (units: number) => Math.round(units * HEIGHT_UNIT_MM * 100) / 100;
-  const unitsText = (units: number) => {
-    const rounded = Math.round(units * 100) / 100;
-    const whole = Math.abs(units - Math.round(units)) < 1e-6;
-    return `${rounded} unit${rounded == 1 ? "" : "s"}${whole ? "" : " – not a whole unit, will not stack evenly with standard bins"}`;
-  };
+  const wholeUnits = (units: number) => Math.abs(units - Math.round(units)) < 1e-6;
+  const notWholeUnitsText = `Not a multiple of ${HEIGHT_UNIT_MM} mm, so it won't stack evenly with standard bins.`;
 
   const handleCompartments = (name: "compartmentsX" | "compartmentsY") => {
     return (event: ChangeEvent<HTMLInputElement>) => {
@@ -211,11 +209,15 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
         ></ColorSwatches>
       </div>
       {drawer && (
-        <p id="organizer-position" className="text-xs opacity-80 self-center">
-          Column {cell.x + 1}, row {cell.y + 1} of {drawer.params.xCount} ×{" "}
-          {drawer.params.yCount}. Drag it in the view or use the arrows to
-          move it.
-        </p>
+        <PanelNotes>
+          <FieldNote id="organizer-position">
+            <p>
+              Column {cell.x + 1}, row {cell.y + 1} of {drawer.params.xCount} × {drawer.params.yCount}. Drag it in the
+              view or use the arrows to move it.
+            </p>
+            <p>Grid size {params.gridSize} mm, set on the drawer.</p>
+          </FieldNote>
+        </PanelNotes>
       )}
       <div className="flex flex-row gap-2">
         <EditField
@@ -246,10 +248,15 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
         name={"height"}
         numberRange={{ min: HEIGHT_UNIT_MM, max: 99999, step: 1 }}
         tooltip="Height of the bin without the stacking lip. Gridfinity heights come in 7 mm units; multiples of 7 mm stack evenly with standard bins."
+        state={wholeUnits(params.height) ? undefined : "warning"}
+        notes={
+          !wholeUnits(params.height) && (
+            <FieldNote kind="warning" id="height-units" title="Not a whole Gridfinity unit">
+              {notWholeUnitsText}
+            </FieldNote>
+          )
+        }
       ></EditField>
-      <p id="height-units" className="text-xs opacity-70 self-center">
-        = {unitsText(params.height)}
-      </p>
       <SelectField
         value={params.keepFull ? "solid" : "hollow"}
         label="Type"
@@ -263,6 +270,14 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
             event.target.value == "hollow"
               ? { ...params, keepFull: false, insideHeight: 0 }
               : { ...params, keepFull: true }
+          )
+        }
+        notes={
+          !params.keepFull &&
+          hasCutouts && (
+            <FieldNote kind="warning" id="hollow-cutouts-note" title="Tool pockets won't be cut">
+              This bin is hollow, so its tool pockets have no material to cut into. Choose Solid to pocket tools.
+            </FieldNote>
           )
         }
       ></SelectField>
@@ -297,12 +312,6 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
               numberRange={{ min: HEIGHT_UNIT_MM, max: 99999, step: 1 }}
               tooltip="Height of a solid part filling the bottom of the bin, in mm (7 mm per Gridfinity unit). Choose Solid and then Hollow again to remove it."
             ></EditField>
-          )}
-          {hasCutouts && (
-            <p id="hollow-cutouts-note" className="text-xs text-warning">
-              This bin is hollow, so its tool pockets have no material to cut into.
-              Choose Solid to pocket tools.
-            </p>
           )}
         </>
       )}
@@ -361,11 +370,7 @@ const GridfinityEdit = ({ dictionary, item }: Props) => {
           numberRange={{ min: 0, max: 99999, step: 0.01 }}
         ></EditField>
       )}
-      {drawer ? (
-        <p className="text-xs opacity-70 self-center">
-          Grid size {params.gridSize} mm, set on the drawer.
-        </p>
-      ) : (
+      {!drawer && (
         <EditField
           value={params.gridSize}
           onChange={handleNumberChange("gridSize")}

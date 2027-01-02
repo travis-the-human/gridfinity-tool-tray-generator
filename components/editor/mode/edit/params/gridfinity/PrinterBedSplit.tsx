@@ -1,6 +1,7 @@
 "use client";
 
 import React, { ChangeEvent, useEffect, useMemo, useState } from "react";
+import FieldNote, { PanelNotes } from "@/components/fields/FieldNote";
 import EditField from "../../../EditField";
 import Button from "@/components/Button";
 import GridfinityParams from "@/lib/replicad/model/item/gridfinity/GridfinityParams";
@@ -80,10 +81,9 @@ const PrinterBedSplit = ({ params }: Props) => {
   const tooLarge = currentPieces.filter((it) => !it.fits).length;
 
   return (
-    <div className="flex flex-row flex-wrap items-start gap-x-6 gap-y-2" id="printer-bed-split">
-      <div className="flex flex-row items-end gap-2">
+    <div className="flex flex-col gap-[6px]" id="printer-bed-split">
+      <>
         <EditField
-          className="w-24"
           value={bed.width}
           onChange={handleChange("width")}
           label={"Bed X (mm)"}
@@ -91,7 +91,6 @@ const PrinterBedSplit = ({ params }: Props) => {
           numberRange={{ min: 10, max: 2000, step: 1 }}
         ></EditField>
         <EditField
-          className="w-24"
           value={bed.depth}
           onChange={handleChange("depth")}
           label={"Bed Y (mm)"}
@@ -99,7 +98,6 @@ const PrinterBedSplit = ({ params }: Props) => {
           numberRange={{ min: 10, max: 2000, step: 1 }}
         ></EditField>
         <EditField
-          className="w-24"
           value={bed.margin}
           onChange={handleChange("margin")}
           label={"Margin (mm)"}
@@ -107,6 +105,7 @@ const PrinterBedSplit = ({ params }: Props) => {
           numberRange={{ min: 0, max: 100, step: 0.5 }}
           tooltip="Space kept free on each side of the bed (skirt, brim, clips)."
         ></EditField>
+        <div className="flex flex-col gap-2 mt-1 [&>*]:w-full">
         <Button
           id="auto-split-bed"
           type="button"
@@ -125,9 +124,19 @@ const PrinterBedSplit = ({ params }: Props) => {
         >
           Clear
         </Button>
-      </div>
+        </div>
+      </>
 
-      <div className="text-sm" id="split-pieces">
+      {(!plan.possible || tooLarge > 0) && (
+        <PanelNotes>
+          <FieldNote kind="error" id="split-too-large" title="Too big for the bed">
+            {!plan.possible
+              ? "A single grid cell does not fit on this bed."
+              : `${tooLarge} piece${tooLarge == 1 ? " is" : "s are"} larger than the bed. Add split lines or use Auto split for bed.`}
+          </FieldNote>
+        </PanelNotes>
+      )}
+      <div className="text-sm mt-1" id="split-pieces">
         <p>
           {plan.possible
             ? plan.pieces.length == 1

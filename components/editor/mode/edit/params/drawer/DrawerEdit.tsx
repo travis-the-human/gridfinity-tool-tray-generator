@@ -13,6 +13,7 @@ import { maxHeightUnitsFor } from "@/lib/replicad/model/item/drawer/DrawerLayout
 import { cellsFittingDrawer } from "@/lib/replicad/model/item/drawer/Drawer";
 import { useLengthUnit } from "@/lib/units/LengthUnit";
 import UnitToggle from "@/components/fields/UnitToggle";
+import FieldNote, { FieldNotes, PanelNotes } from "@/components/fields/FieldNote";
 
 type Props = {
   dictionary: Dictionary;
@@ -62,9 +63,11 @@ const DrawerEdit = ({ item }: Props) => {
     <>
       <div className="field">
         <span className="field-label">Drawer sizes in</span>
-        <div className="flex flex-col items-start gap-0.5">
+        <div className="flex flex-row items-center">
           <UnitToggle></UnitToggle>
-          <span className="muted text-xs">(the grid stays in mm)</span>
+          <FieldNotes>
+            <FieldNote>Only the drawer sizes change unit; the Gridfinity grid always stays in mm.</FieldNote>
+          </FieldNotes>
         </div>
       </div>
       <EditField
@@ -117,7 +120,7 @@ const DrawerEdit = ({ item }: Props) => {
       ></EditField>
       <div className="field">
         <span></span>
-        <div className="flex flex-col items-start gap-0.5">
+        <div className="flex flex-row items-center">
           <button
             id="fill-drawer-with-cells"
             type="button"
@@ -127,20 +130,22 @@ const DrawerEdit = ({ item }: Props) => {
           >
             Fill drawer with cells
           </button>
-          <span className="muted text-xs">
-            {fill
-              ? `As many ${params.gridSize} mm cells as fit: ${fill.x} × ${fill.y}.`
-              : "Enter the drawer width and length to fill it with cells."}
-          </span>
+          <FieldNotes>
+            <FieldNote id="fill-drawer-note">
+              {fill
+                ? `As many ${params.gridSize} mm cells as fit: ${fill.x} × ${fill.y}.`
+                : "Enter the drawer width and length to fill it with cells."}
+            </FieldNote>
+          </FieldNotes>
         </div>
       </div>
-      <p className="span-all text-xs opacity-70">
-        Grid area {(params.xCount * params.gridSize).toFixed(1)} ×{" "}
-        {(params.yCount * params.gridSize).toFixed(1)} mm. Organizers up to{" "}
-        {maxHeightUnitsFor(params, true) * 7} mm tall (
-        {maxHeightUnitsFor(params, true)} Gridfinity units, plus the lip) fit
-        the depth.
-      </p>
+      <PanelNotes>
+        <FieldNote id="drawer-summary-note">
+          Grid area {(params.xCount * params.gridSize).toFixed(1)} × {(params.yCount * params.gridSize).toFixed(1)} mm.
+          Organizers up to {maxHeightUnitsFor(params, true) * 7} mm tall ({maxHeightUnitsFor(params, true)} Gridfinity
+          units, plus the lip) fit the depth.
+        </FieldNote>
+      </PanelNotes>
     </>
   );
 };

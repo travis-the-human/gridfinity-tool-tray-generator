@@ -175,6 +175,151 @@ input[type="range"]:focus::-moz-range-thumb {
   grid-column: 1 / -1;
 }
 
+/* A summary line closing a properties panel, set off by a thin rule. */
+.editor-properties .props-summary {
+  border-top: var(--nav-border);
+  padding-top: 6px;
+  margin-top: 4px;
+}
+
+/* Notes after a field's name: info (hover tip), warning and error (pop-up on click). */
+.field-notes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.field-label-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.note-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  background: transparent;
+}
+.note-info {
+  border: 1.3px solid var(--text-muted);
+  color: var(--text-muted);
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.note-info:hover,
+.note-info.is-open {
+  border-color: var(--text);
+  color: var(--text);
+}
+.note-warning {
+  width: 16px;
+  border-radius: 0;
+  color: var(--warning);
+}
+.note-warning svg {
+  width: 16px;
+  height: 15px;
+}
+.note-error {
+  background: var(--danger);
+  color: var(--page);
+}
+.note-icon.is-open:not(.note-info) {
+  outline: 1.5px solid var(--focus);
+  outline-offset: 1px;
+}
+.note-tip,
+.note-pop {
+  position: fixed;
+  z-index: 60;
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: normal;
+  text-align: left;
+}
+.note-tip {
+  background: var(--text);
+  color: var(--page);
+  padding: 7px 9px;
+  border-radius: 2px;
+}
+.note-pop {
+  background: var(--page);
+  color: var(--text);
+  border: var(--popup-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  padding: 10px 24px 10px 12px;
+}
+.note-tip::after,
+.note-pop::before {
+  content: "";
+  position: absolute;
+  left: var(--arrow, 14px);
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+}
+.note-tip::after {
+  background: var(--text);
+  top: -5px;
+}
+.note-tip.is-above::after {
+  top: auto;
+  bottom: -5px;
+}
+.note-pop::before {
+  background: var(--page);
+  border-left: var(--popup-border);
+  border-top: var(--popup-border);
+  top: -6.5px;
+}
+.note-pop.is-above::before {
+  top: auto;
+  bottom: -6.5px;
+  transform: rotate(225deg);
+}
+.note-title {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.note-pop-warning .note-title {
+  color: var(--warning);
+}
+.note-pop-error .note-title {
+  color: var(--danger);
+}
+.note-tip p + p,
+.note-pop p + p {
+  margin-top: 5px;
+}
+.note-close {
+  position: absolute;
+  right: 7px;
+  top: 5px;
+  color: var(--text-muted);
+  font-size: 13px;
+  background: transparent;
+  padding: 0;
+}
+.field-input.is-warning {
+  border-color: var(--warning);
+}
+.field-input.is-error {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+
 /* Actions pull-down in the item tree: groups stack, buttons fill the width. */
 .action-menu .action-group {
   flex-direction: column;

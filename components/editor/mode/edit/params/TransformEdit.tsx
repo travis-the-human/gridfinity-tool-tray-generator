@@ -63,16 +63,14 @@ const TransformEdit = ({ dictionary, item, onItemChange }: Props) => {
           name={"y"}
           numberRange={translationNumberRange}
         ></EditField>
-        <div className="flex flex-row">
-          <EditField
-            value={item.translation!.z}
-            onChange={handleTranslationChange("z")}
-            label={"Z (mm)"}
-            name={"z"}
-            numberRange={translationNumberRange}
-          ></EditField>
-          <AlignWithGridfinityButton item={item}></AlignWithGridfinityButton>
-        </div>
+        <EditField
+          value={item.translation!.z}
+          onChange={handleTranslationChange("z")}
+          label={"Z (mm)"}
+          name={"z"}
+          numberRange={translationNumberRange}
+          addon={<AlignWithGridfinityButton item={item}></AlignWithGridfinityButton>}
+        ></EditField>
       </div>
       <div className="flex flex-row gap-2">
         {!flat && (<>

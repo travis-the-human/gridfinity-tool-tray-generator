@@ -1,4 +1,5 @@
-import React, { ChangeEvent } from "react";
+import React, { ChangeEvent, ReactNode } from "react";
+import { FieldNotes } from "./FieldNote";
 
 export type Option = {
   value: string | number;
@@ -13,6 +14,7 @@ type Props = {
   className?: string;
   options: Array<Option>;
   onChange: (event: ChangeEvent<HTMLSelectElement>) => void;
+  notes?: ReactNode;
 };
 
 const SelectField = ({
@@ -23,13 +25,15 @@ const SelectField = ({
   className,
   options,
   onChange,
+  notes,
 }: Props) => {
   return (
     <div className={"field flex flex-col " + (className ?? "")}>
       {label && (
-        <label className="field-label mb-1" htmlFor={name}>
-          {label}
-        </label>
+        <span className="field-label field-label-row mb-1">
+          <label htmlFor={name}>{label}</label>
+          {notes && <FieldNotes>{notes}</FieldNotes>}
+        </span>
       )}
       {/* TODO add custom chevron to select */}
       <select

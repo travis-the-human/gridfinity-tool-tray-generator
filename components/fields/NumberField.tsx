@@ -1,6 +1,7 @@
 "use client";
 import useDebounced from "@/lib/utils/Debounced";
-import React, { ChangeEvent, useEffect, useState } from "react";
+import React, { ChangeEvent, ReactNode, useEffect, useState } from "react";
+import { FieldNotes } from "./FieldNote";
 
 export type NumberRange = {
   min: number;
@@ -20,6 +21,10 @@ type Props = {
   numberRange?: NumberRange;
   onFocus?: () => void;
   onBlur?: () => void;
+  // Shown to the right of the input, inside the field column.
+  addon?: React.ReactNode;
+  notes?: ReactNode;
+  state?: "warning" | "error";
 };
 
 const NumberField = ({
@@ -38,6 +43,9 @@ const NumberField = ({
   },
   onFocus,
   onBlur,
+  addon,
+  notes,
+  state,
 }: Props) => {
   const [inputValue, setInputValue] = useState<number>(value as number);
 
@@ -77,11 +85,12 @@ const NumberField = ({
   return (
     <div className={"field flex flex-col " + (className ?? "")}>
       {label && (
-        <label className="field-label mb-1" htmlFor={name}>
-          {label}
-        </label>
+        <span className="field-label field-label-row mb-1">
+          <label htmlFor={name}>{label}</label>
+          {notes && <FieldNotes>{notes}</FieldNotes>}
+        </span>
       )}
-      <div className="flex flex-row">
+      <div className="flex flex-row items-center gap-1 min-w-0">
         {slider && (
           <input
             className="flex-grow mr-2"
@@ -98,7 +107,7 @@ const NumberField = ({
 
         <input
           className={
-            "field-input " + inputClass
+            "field-input min-w-0 " + inputClass + (state ? " is-" + state : "")
           }
           id={name}
           type="number"
@@ -113,6 +122,7 @@ const NumberField = ({
           onFocus={onFocus}
           onBlur={onBlur}
         />
+        {addon}
       </div>
     </div>
   );

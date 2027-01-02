@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { ReactNode } from "react";
+import { FieldNotes } from "./FieldNote";
 import { FILAMENT_COLORS } from "@/lib/data/FilamentColors";
 
 type Props = {
@@ -10,10 +11,11 @@ type Props = {
   onChange: (hex: string) => void;
   // Colours that can't be picked here (e.g. the organizer's, for embedded text).
   exclude?: string[];
+  notes?: ReactNode;
 };
 
 // A row of common filament colours.
-const ColorSwatches = ({ id, label = "Colour", value, onChange, exclude = [] }: Props) => {
+const ColorSwatches = ({ id, label = "Colour", value, onChange, exclude = [], notes }: Props) => {
   const excluded = exclude.map((it) => it.toLowerCase());
   return (
     <div id={id} className="flex flex-col gap-1">
@@ -25,6 +27,7 @@ const ColorSwatches = ({ id, label = "Colour", value, onChange, exclude = [] }: 
             {FILAMENT_COLORS.find((it) => it.hex.toLowerCase() == value.toLowerCase())?.name ?? value}
           </span>
         )}
+        {notes && <FieldNotes>{notes}</FieldNotes>}
       </span>
       <div className="flex flex-row flex-wrap gap-1">
         {FILAMENT_COLORS.map((color) => {

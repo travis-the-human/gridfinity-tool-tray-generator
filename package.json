@@ -1,7 +1,7 @@
 {
   "name": "outline-app",
-  "version": "0.21.0",
-  "releaseDate": "2027.01.01",
+  "version": "0.22.0",
+  "releaseDate": "2027.01.02",
   "private": true,
   "scripts": {
     "dev": "next dev",

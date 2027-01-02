@@ -1,5 +1,6 @@
 "use client";
-import React, { ChangeEvent, HTMLInputTypeAttribute } from "react";
+import React, { ChangeEvent, ReactNode } from "react";
+import { FieldNotes } from "./FieldNote";
 
 type Props = {
   value?: boolean;
@@ -8,6 +9,7 @@ type Props = {
   placeholder?: string;
   className?: string;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  notes?: ReactNode;
 };
 
 const CheckboxField = ({
@@ -17,6 +19,7 @@ const CheckboxField = ({
   placeholder,
   className,
   onChange,
+  notes,
 }: Props) => {
   return (
     <div className={"field-checkbox flex items-center gap-2 py-1 " + (className ?? "")}>
@@ -30,10 +33,11 @@ const CheckboxField = ({
         onChange={(event) => onChange(event)}
       />
       {label && (
-        <label className="w-full cursor-pointer" htmlFor={name}>
+        <label className={(notes ? "" : "w-full ") + "cursor-pointer"} htmlFor={name}>
           {label}
         </label>
       )}
+      {notes && <FieldNotes>{notes}</FieldNotes>}
     </div>
   );
 };

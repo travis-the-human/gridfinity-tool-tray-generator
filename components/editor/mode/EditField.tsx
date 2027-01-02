@@ -1,9 +1,9 @@
 "use client";
 
-import React, { ChangeEvent } from "react";
+import React, { ChangeEvent, ReactNode } from "react";
 import { useEditorContext } from "../EditorContext";
 import NumberField, { NumberRange } from "@/components/fields/NumberField";
-import { Tooltip } from "react-tooltip";
+import FieldNote from "@/components/fields/FieldNote";
 
 type Props = {
   value?: string | number;
@@ -13,6 +13,9 @@ type Props = {
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   numberRange?: NumberRange;
   tooltip?: string;
+  addon?: React.ReactNode;
+  notes?: ReactNode;
+  state?: "warning" | "error";
 };
 
 const EditField = ({
@@ -23,6 +26,9 @@ const EditField = ({
   className,
   numberRange,
   tooltip,
+  addon,
+  notes,
+  state,
 }: Props) => {
   const { setInputFieldFocused } = useEditorContext();
 
@@ -45,12 +51,17 @@ const EditField = ({
         numberRange={numberRange}
         onBlur={onBlur}
         onFocus={onFocus}
+        addon={addon}
+        state={state}
+        notes={
+          tooltip || notes ? (
+            <>
+              {tooltip && <FieldNote>{tooltip}</FieldNote>}
+              {notes}
+            </>
+          ) : undefined
+        }
       ></NumberField>
-      {tooltip && (
-        <Tooltip anchorSelect={"#" + name} place="top">
-          {tooltip}
-        </Tooltip>
-      )}
     </>
   );
 };

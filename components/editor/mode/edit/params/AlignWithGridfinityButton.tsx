@@ -36,7 +36,7 @@ const AlignWithGridfinityButton = ({ item }: Props) => {
     <>
       <IconButton
         onClick={onAlign}
-        className="w-7 h-7 rotate-180 self-end ml-1 mb-0.5"
+        className="w-7 h-7 shrink-0 rotate-180"
         id={ID}
       >
         <ArrowUpTrayIcon></ArrowUpTrayIcon>

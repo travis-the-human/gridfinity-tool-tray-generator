@@ -1,7 +1,8 @@
 "use client";
 
 import { Dictionary } from "@/app/dictionaries";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
+import FieldNote, { PanelNotesSlot } from "@/components/fields/FieldNote";
 import { useEditorContext } from "../../EditorContext";
 import ItemTree from "./ui/tree/ItemTree";
 import ParamsEdit from "./params/ParamsEdit";
@@ -42,16 +43,21 @@ const DrawerIssues = () => {
   );
   if (issues.length == 0) return null;
   return (
-    <ul id="drawer-issues" className="text-sm text-red mb-1">
+    <FieldNote
+      kind="error"
+      id="drawer-issues"
+      title={issues.length == 1 ? "Drawer problem" : `${issues.length} drawer problems`}
+    >
       {issues.map((it, index) => (
-        <li key={index}>⚠ {it.message}</li>
+        <p key={index}>{it.message}</p>
       ))}
-    </ul>
+    </FieldNote>
   );
 };
 
 export const EditProperties = ({ dictionary }: Props) => {
   const selected = useSelectedItem();
+  const [notesSlot, setNotesSlot] = useState<HTMLElement | null>(null);
   const { drawer } = useActiveDrawer();
   // With nothing selected, the drawer on screen is edited.
   const selectedItem = selected ?? drawer;
@@ -73,10 +79,14 @@ export const EditProperties = ({ dictionary }: Props) => {
           {typeLabelOf(selectedItem)}
           <span className="font-normal opacity-60"> · {selectedItem.name}</span>
         </h2>
+        <span ref={setNotesSlot} id="panel-notes" className="field-notes ml-0">
+          {showsLayout && <DrawerIssues></DrawerIssues>}
+        </span>
       </div>
-      {showsLayout && <DrawerIssues></DrawerIssues>}
       <div className="editor-properties">
-        <ParamsEdit dictionary={dictionary} item={selectedItem}></ParamsEdit>
+        <PanelNotesSlot value={notesSlot}>
+          <ParamsEdit dictionary={dictionary} item={selectedItem}></ParamsEdit>
+        </PanelNotesSlot>
       </div>
     </div>
   );

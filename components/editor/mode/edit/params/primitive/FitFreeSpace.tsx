@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import FieldNote, { FieldNotes } from "@/components/fields/FieldNote";
 import { useEditorContext } from "@/components/editor/EditorContext";
 import EditorHistoryType from "@/components/editor/history/EditorHistoryType";
 import { useModelDataContext } from "@/components/editor/ModelDataContext";
@@ -61,18 +62,31 @@ const FitFreeSpace = ({ item }: Props) => {
   };
 
   return (
-    <div className="span-all flex flex-col gap-1">
+    <div className="field">
+      <span></span>
+      <div className="flex flex-row items-center">
       <button
         type="button"
         id="fit-free-space-button"
         className="btn btn-small self-start"
         disabled={hollow}
-        title="Resize and move this pocket to the largest rectangle of free space, keeping the wall thickness from the walls, tool pockets and text"
         onClick={fit}
       >
         Fit largest free rectangle
       </button>
-      {hollow && <span className="muted">Hollow bins have no solid top to cut into.</span>}
+      <FieldNotes>
+        {hollow ? (
+          <FieldNote kind="warning" title="Not in a hollow bin">
+            Hollow bins have no solid top to cut into.
+          </FieldNote>
+        ) : (
+          <FieldNote>
+            Resizes and moves this pocket to the largest rectangle of free space, keeping the wall thickness from the
+            walls, tool pockets, finger pockets, other pockets and text.
+          </FieldNote>
+        )}
+      </FieldNotes>
+      </div>
     </div>
   );
 };

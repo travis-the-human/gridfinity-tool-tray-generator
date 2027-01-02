@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import FieldNote, { PanelNotes } from "@/components/fields/FieldNote";
 import Item from "@/lib/replicad/model/Item";
 import ItemType from "@/lib/replicad/model/ItemType";
 import Contour from "@/lib/replicad/model/item/contour/Contour";
@@ -26,10 +27,8 @@ const FingerPocketsEdit = ({ contourId }: Props) => {
   const parent = parentId ? findById(parentId) : undefined;
   const maxDepth = parent?.type == ItemType.Gridfinity ? maxCutoutDepthOf(parent as Item & Gridfinity) : undefined;
   const room = maxDepth != undefined ? Math.max(0, maxDepth - Math.min(contour.height, maxDepth)) : undefined;
-  const depthText =
-    room != undefined && holes.depth > room + 1e-6
-      ? `${room.toFixed(1)} mm below the pocket floor (limited from ${holes.depth} mm by the organizer floor)`
-      : `${holes.depth} mm below the pocket floor`;
+  const limited = room != undefined && holes.depth > room + 1e-6;
+  const depthText = `${limited ? room!.toFixed(1) : holes.depth} mm below the pocket floor`;
 
   return (
     <>
@@ -37,7 +36,15 @@ const FingerPocketsEdit = ({ contourId }: Props) => {
         {holes.positions.length} finger pocket{holes.positions.length == 1 ? "" : "s"} in {contour.name},{" "}
         {holes.diameter} mm across, {depthText}.
       </p>
-      <div className="span-all flex flex-row gap-2">
+      {limited && (
+        <PanelNotes>
+          <FieldNote kind="warning" id="finger-pockets-limited" title="Finger pockets shallower">
+            Limited from {holes.depth} mm to {room!.toFixed(1)} mm below the pocket floor by the organizer floor (its
+            wall thickness).
+          </FieldNote>
+        </PanelNotes>
+      )}
+      <div className="span-all flex flex-col items-start gap-2">
         <Button id="edit-finger-pockets" size="medium" style="secondary" type="button" onClick={() => setOpen(true)}>
           Place / edit finger pockets…
         </Button>

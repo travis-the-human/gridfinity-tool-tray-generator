@@ -4,7 +4,7 @@ import Item from "../../Item";
 import ItemType from "../../ItemType";
 import PrimitiveType from "../PrimitiveType";
 import { Bounds, insideBoundsOf, pocketOutlineOf } from "../contour/CutoutPlacement";
-import { defaultCutoutParams } from "../contour/CutoutParams";
+import { defaultCutoutParams, fingerHoleSettingsOf } from "../contour/CutoutParams";
 import { pointInPolygon, textFootprintOf } from "../TextSurface";
 import Gridfinity, { organizerTopOf } from "./Gridfinity";
 import { placedTextsOf } from "../PlacedText";
@@ -28,6 +28,30 @@ const textsInGroupsOf = (organizer: Item & Gridfinity, skip?: string): Item[] =>
       return inside.filter((it) => it.type == ItemType.Text).map((it) => toOrganizerFrame(it, world as any));
     });
 
+// A tool pocket's finger pockets: round holes cut from the top, positions in
+// the tool pocket's own frame, turned and moved with it into the organizer's.
+const fingerHoleCirclesOf = (contour: Item): Point[][] => {
+  const cutout = (contour as any).cutout;
+  if (!cutout) return [];
+  const { positions, diameter } = fingerHoleSettingsOf(cutout);
+  if (diameter <= 0) return [];
+  const angle = ((contour.rotation?.z ?? 0) * Math.PI) / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const t = contour.translation ?? { x: 0, y: 0, z: 0 };
+  const radius = diameter / 2;
+  return positions.map((c: Point) => {
+    const x = c.x * cos - c.y * sin + t.x;
+    const y = c.x * sin + c.y * cos + t.y;
+    return Array.from({ length: 32 }, (_, i) => {
+      const a = (i / 32) * 2 * Math.PI;
+      // Slightly outside the true circle so the polygon never cuts inside it.
+      const r = radius / Math.cos(Math.PI / 32);
+      return { x: x + r * Math.cos(a), y: y + r * Math.sin(a) };
+    });
+  });
+};
+
 // Each item's footprint at the organizer's top, in the organizer's frame.
 // `skip` leaves one pocket (and any text in it) out: the one being refitted.
 const footprintsOf = (organizer: Item & Gridfinity, skip?: string): Point[][] => [
@@ -38,7 +62,7 @@ const footprintsOf = (organizer: Item & Gridfinity, skip?: string): Point[][] =>
   ...worldChildrenOf(organizer).filter((child) => child.id != skip).flatMap((child): Point[][] => {
     if (child.type == ItemType.Contour) {
       const outline = pocketOutlineOf(child as any);
-      return outline.length >= 3 ? [outline] : [];
+      return [...(outline.length >= 3 ? [outline] : []), ...fingerHoleCirclesOf(child)];
     }
     if (child.type == ItemType.Primitive) {
       const params = (child as any).params;

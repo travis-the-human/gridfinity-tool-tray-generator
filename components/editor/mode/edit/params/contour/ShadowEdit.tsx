@@ -1,6 +1,7 @@
 "use client";
 
 import { Dictionary } from "@/app/dictionaries";
+import FieldNote from "@/components/fields/FieldNote";
 import React, { ChangeEvent, useState } from "react";
 import TransformEdit from "../TransformEdit";
 import EditField from "../../../EditField";
@@ -116,6 +117,22 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
         name={"height"}
         numberRange={{ min: 0.1, max: 1000, step: 0.1 }}
         tooltip="How deep the pocket is. It starts at the tool's height (full depth); a shallower pocket still holds most tools."
+        state={depthLimited ? "warning" : undefined}
+        notes={
+          <>
+            {item.zones && item.zones.lines.length > 0 && isPocket && (
+              <FieldNote id="zone-depths">
+                Depth zones: {item.zones.depths.join(" / ")} mm (changing the depth keeps their proportions; edit them on
+                the Tools page, Depths, and add the tool again).
+              </FieldNote>
+            )}
+            {depthLimited && (
+              <FieldNote kind="warning" id="depth-limited" title={`Pocket depth limited to ${maxDepth!.toFixed(1)} mm`}>
+                {depthLimitTextOf(organizer!, organizer!.name)}
+              </FieldNote>
+            )}
+          </>
+        }
       ></EditField>
       {isPocket && (
         <EditField
@@ -128,29 +145,22 @@ const ContourEdit = ({ dictionary, item, onItemChange }: Props) => {
           name={"toolHeight"}
           numberRange={{ min: 0.1, max: 1000, step: 0.1 }}
           tooltip="How tall the tool stands lying in the pocket (as measured). Shown as a faint ghost in the view and checked against the drawer height."
+          state={toolIssue ? "error" : undefined}
+          notes={
+            <>
+              {organizer && standOut != undefined && standOut > 0.05 && (
+                <FieldNote id="tool-stands-out">
+                  The tool sticks up {standOut.toFixed(1)} mm ({(standOut / 25.4).toFixed(2)} in) above the organizer.
+                </FieldNote>
+              )}
+              {toolIssue && (
+                <FieldNote kind="error" id="tool-height-warning" title="Too tall for the drawer">
+                  {toolIssue}
+                </FieldNote>
+              )}
+            </>
+          }
         ></EditField>
-      )}
-      {item.zones && item.zones.lines.length > 0 && isPocket && (
-        <p id="zone-depths" className="span-all text-sm">
-          Depth zones: {item.zones.depths.join(" / ")} mm (changing the depth keeps their proportions; edit
-          them on the Tools page, Depths, and add the tool again).
-        </p>
-      )}
-      {isPocket && organizer && standOut != undefined && standOut > 0.05 && (
-        <p id="tool-stands-out" className="span-all text-sm opacity-80">
-          The tool sticks up {standOut.toFixed(1)} mm ({(standOut / 25.4).toFixed(2)} in) above the organizer.
-        </p>
-      )}
-      {toolIssue && (
-        <p id="tool-height-warning" className="span-all text-sm text-red">
-          ⚠ {toolIssue}
-        </p>
-      )}
-      {depthLimited && (
-        <p id="depth-limited" className="span-all text-sm text-red">
-          {depthLimitTextOf(organizer!, organizer!.name)} This tool cutout is
-          limited to {maxDepth!.toFixed(1)} mm.
-        </p>
       )}
 
       {isPocket && !hasShell && (
